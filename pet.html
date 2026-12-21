@@ -17,14 +17,7 @@
   --mint:#d5f0e0;
   --ink:#46305c;
   --ink-soft:#69527c;
-  /* 라떼 사진에서 뽑은 색조를 밝게 맞춘 값 */
-  --fur:#efc594;       /* 뺨, 등 */
-  --deep:#c98f60;      /* 털결 */
-  --ear:#dba673;
-  --cream:#fbe9d0;     /* 이마, 목털 */
-  --white:#fffdfa;     /* 주둥이, 발, 꼬리 끝 */
-  --nose:#322f40;
-  --leash:#17a2ab;     /* 청록 목줄 */
+  --leash:#17a2ab;     /* 산책줄 */
   --bow:#f07f9b;
   --display:"Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
@@ -39,11 +32,6 @@ h2{font-size:clamp(36px,5vw,60px)}
 .wrap{width:min(1120px,100% - 40px);margin-inline:auto}
 :focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:12px}
 
-.f{fill:var(--fur)} .d{fill:var(--deep)} .e{fill:var(--ear)} .gh{fill:url(#gHead)} .ge{fill:url(#gEar)} .w{fill:var(--cream)} .p{fill:var(--bow)} .m{fill:var(--white)} .n{fill:var(--nose)} .i{fill:var(--ink)}
-.s,.l{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.s{stroke:var(--deep);stroke-width:6}
-.l{stroke:var(--ink);stroke-width:4}
-
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:36px 10px;position:relative}
 .back{position:absolute;top:6px;padding:5px 0;font-size:14px;line-height:1.4;color:inherit;text-decoration:none}
 .back:hover{text-decoration:underline;text-underline-offset:4px}
@@ -54,8 +42,8 @@ nav a:hover{text-decoration:underline wavy var(--bow) 2px;text-underline-offset:
 @media(max-width:480px){.home{font-size:19px}nav a{font-size:16px}}
 
 /* 히어로: 강아지가 이름 글자 위에 엎드려 있다 */
-.hero{--size:min(38vw,300px,calc(86vw / var(--n,2)));--dog:min(84vw,500px);text-align:center;padding:clamp(12px,3vh,40px) 0 clamp(72px,10vw,120px)}
-.hero svg{position:relative;width:var(--dog);margin:0 auto calc(var(--dog) * -.064 - var(--size) * .155);overflow:visible}
+.hero{--size:min(50.4vw,300px,calc(100.8vw / var(--n,2)));--dog:min(84vw,500px);text-align:center;padding:clamp(12px,3vh,40px) 0 clamp(72px,10vw,120px)}
+.hero img{display:block;position:relative;width:var(--dog);height:auto;margin:0 auto calc(var(--dog) * -.03 - var(--size) * .13)}
 h1{font-size:var(--size);line-height:1;white-space:nowrap}
 .hero p{margin-top:18px;padding-inline:20px;font-size:clamp(20px,2.4vw,28px);line-height:1.5;text-wrap:balance}
 
@@ -68,19 +56,20 @@ section{padding-bottom:clamp(88px,11vw,150px);scroll-margin-top:32px}
 .cards p{margin-inline:14px;color:var(--ink-soft)}
 @media(max-width:640px){.cards{grid-template-columns:1fr}}
 
-/* 하루 일과: 등 돌린 강아지의 깃털 꼬리가 시간선이 된다 */
-.dayhead{display:flex;align-items:flex-end;gap:clamp(12px,3vw,36px);padding-left:clamp(0px,2vw,28px)}
-.dayhead svg{flex:none;width:clamp(120px,17vw,176px);position:relative;z-index:1;margin-bottom:-12px}
+/* 하루 일과: 라떼가 판 위에 엎드려 있고, 앞발에서 내려온 산책줄이 시간선이 된다 */
+#day{--dog:min(280px,max(25vw,min(43vw,168px)));--in:clamp(0px,2vw,28px);--x:calc(var(--in) + var(--dog) * .236)}
+.dayhead{display:flex;align-items:flex-end;gap:clamp(10px,2vw,28px);padding-left:var(--in)}
+.dayhead img{flex:none;width:var(--dog);height:auto;position:relative;z-index:1;margin-bottom:calc(var(--dog) * -.13)}
 .dayhead h2{padding-bottom:26px}
-.day{--dog:clamp(120px,17vw,176px);--x:calc(clamp(0px,2vw,28px) + var(--dog) / 2);position:relative;background:var(--butter);border-radius:44px;padding:44px clamp(20px,4vw,56px) 44px calc(var(--x) + clamp(40px,6vw,84px))}
-.tail{position:absolute;left:calc(var(--x) - 24px);top:0;bottom:112px;width:48px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='52'%3E%3Cpath fill='%23efc594' d='M7 0C8 18 5 34 0 47Q6 46 7 52H41Q42 46 48 47C43 34 40 18 41 0Z'/%3E%3Cpath d='M16 6q2 16-5 30M33 18q-1 15 5 28M25 26q0 9-3 16' fill='none' stroke='%23dba673' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E") 0 0/48px 52px round}
-.tail svg{position:absolute;top:calc(100% - 1px);left:0;width:48px;overflow:visible}
+.day{position:relative;background:var(--butter);border-radius:44px;padding:clamp(44px,5vw,60px) clamp(20px,4vw,56px) 44px calc(var(--x) + clamp(40px,6vw,84px))}
+.leash{position:absolute;left:calc(var(--x) - 5px);top:0;bottom:104px;width:10px;background:linear-gradient(90deg,var(--leash) 4px,#0000 4px 6px,var(--leash) 6px),repeating-linear-gradient(#9fe0e2 0 8px,var(--leash) 8px 14px)}
+.leash svg{position:absolute;top:calc(100% - 2px);left:-17px;width:44px}
 .day li{display:grid;grid-template-columns:112px minmax(0,1fr) minmax(0,1.35fr);gap:4px 20px;align-items:baseline;padding:17px 0}
 .day time{font-size:28px}
 .day h3{font-size:25px}
 .day p{color:var(--ink-soft)}
 @media(max-width:900px){.day li{grid-template-columns:92px 1fr}.day p{grid-column:2}}
-@media(max-width:560px){.day li{display:block;padding:13px 0}.day time{font-size:22px}.day h3{font-size:24px}.day{border-radius:36px;--x:46px}.dayhead{padding-left:0}.dayhead svg{margin-left:-14px}}
+@media(max-width:560px){.day li{display:block;padding:13px 0}.day time{font-size:22px}.day h3{font-size:24px}.day{border-radius:36px}}
 
 .photos{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,1.8vw,22px);margin-top:32px}
 .photos li{aspect-ratio:1;background:#d5d6dc;color:#4b4c55;border-radius:32px;overflow:hidden;display:grid;place-items:center}
@@ -96,10 +85,6 @@ section{padding-bottom:clamp(88px,11vw,150px);scroll-margin-top:32px}
 @media screen and (prefers-reduced-motion:no-preference){
   .js .rise{opacity:0;transform:translateY(70px)}
   .js .in .rise{opacity:1;transform:none;transition:opacity .8s ease-out,transform .9s cubic-bezier(.2,.8,.3,1)}
-  .wag{transform-origin:440px 210px;animation:wag 3.6s ease-in-out infinite alternate}
-  .blink{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
-  @keyframes wag{from{transform:rotate(-5deg)}to{transform:rotate(6deg)}}
-  @keyframes blink{0%,95%,100%{transform:none}97.5%{transform:scaleY(.08)}}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
@@ -118,46 +103,7 @@ section{padding-bottom:clamp(88px,11vw,150px);scroll-margin-top:32px}
 
 <main>
 <div class="hero">
-  <svg viewBox="0 0 520 330" aria-hidden="true">
-    <defs>
-      <linearGradient id="gHead" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe9d0"/><stop offset=".2" stop-color="#f8ddb8"/><stop offset=".5" stop-color="#efc594"/></linearGradient>
-      <linearGradient id="gEar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d0a3"/><stop offset=".45" stop-color="#e0ad7a"/><stop offset="1" stop-color="#d29a69"/></linearGradient>
-    </defs>
-    <g class="wag">
-      <path class="m" d="M428 186C474 158 520 196 516 262Q514 306 496 330Q493 318 487 311Q483 324 470 328Q472 312 466 303Q458 310 446 308Q455 290 450 268Q446 240 428 234Z"/>
-      <path class="f" d="M428 186C470 160 512 196 508 250Q506 264 502 272Q498 264 494 262Q490 276 482 284Q480 270 474 264Q468 274 458 276Q456 238 428 236Z"/>
-      <path class="s" d="M458 196q22 10 26 40M446 214q16 10 19 34"/>
-    </g>
-    <path class="w" d="M150 240H440Q434 264 418 271Q414 260 404 255Q396 270 378 275Q376 262 366 256Q356 271 338 273Q337 262 327 256Q317 269 300 271Q297 258 288 253H150Z"/>
-    <path class="f" d="M110 252C100 170 180 116 296 110C410 106 468 152 462 222Q460 252 430 252Z"/>
-    <path class="e" opacity=".45" d="M250 116C330 100 420 108 450 170C400 138 320 136 250 150Z"/>
-    <path class="s" d="M300 152q18 7 22 24M344 146q18 8 21 27M292 198q16 7 18 24M336 204q15 8 16 22M378 240C360 196 388 160 428 170M404 128q15 7 20 20"/>
-    <path class="f" d="M90 200h62v66a31 30 0 0 1-62 0ZM190 200h62v66a31 30 0 0 1-62 0Z"/>
-    <path class="m" d="M90 262Q98 254 104 260Q112 252 121 259Q130 252 138 260Q146 254 152 262V268a31 29 0 0 1-62 0ZM190 262Q198 254 204 260Q212 252 221 259Q230 252 238 260Q246 254 252 262V268a31 29 0 0 1-62 0Z"/>
-    <path class="l" style="stroke:var(--deep)" d="M111 282v11M131 282v11M211 282v11M231 282v11"/>
-    <path class="w" d="M84 150C70 176 66 200 74 222Q80 216 86 217Q84 234 94 246Q100 238 107 238Q108 256 124 268Q128 256 136 252Q144 270 166 282Q172 264 182 256Q192 270 212 270Q212 254 220 244Q232 250 246 246Q244 232 250 222Q260 224 268 218Q274 186 256 150Z"/>
-    <path class="s" style="stroke:var(--fur)" d="M88 196q0 14 5 24M106 214q3 12 9 20M250 198q-2 12-8 22M228 222q-3 10-9 16M146 246q4 10 10 16M196 246q-3 8-9 14"/>
-    <path fill="none" stroke="#2c2833" stroke-width="9" stroke-linecap="round" d="M96 210Q122 253 172 254Q220 253 246 210"/>
-    <circle cx="172" cy="268" r="12.5" fill="#dfe8ee" stroke="#9fb0bd" stroke-width="2.5"/><path d="M165 264q4-5 9-4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
-    <g id="face">
-      <path class="gh" d="M170 20C204 20 232 34 243 66C252 92 254 122 246 150C238 180 214 204 170 204S102 180 94 150C86 122 88 92 97 66C108 34 136 20 170 20Z"/>
-      <path class="n" d="M108 150Q104 152 107 160Q112 170 114 182Q124 236 170 237Q216 236 226 182Q228 170 233 160Q236 152 232 150Q204 176 170 172Q136 176 108 150Z"/>
-      <path fill="#b27f9f" d="M136 170H204V212Q204 245 170 245T136 212Z"/>
-      <path fill="#ef8fb0" d="M136 206Q145 199 155 207Q163 214 170 211Q177 214 185 207Q195 199 204 206V212Q204 245 170 245T136 212Z"/>
-      <path fill="none" stroke="#8d5f7e" stroke-width="3" stroke-linecap="round" d="M170 182v40"/>
-      <path class="m" d="M154 102C140 106 126 122 118 142C108 162 122 180 146 180Q162 179 170 171Q178 179 194 180C218 180 232 162 222 142C214 122 200 106 186 102Q179 114 170 114T154 102Z"/>
-      <path fill="#a8968f" opacity=".85" d="M166 95Q173 91 177 97Q176 102 179 106Q175 113 169 110Q163 108 166 102Q163 98 166 95Z"/>
-      <path class="l" style="stroke:var(--nose)" d="M170 158v14"/>
-      <path class="n" d="M170 113C191 113 203 121 203 135C203 151 186 164 170 164S137 151 137 135C137 121 149 113 170 113Z"/>
-      <ellipse cx="158" cy="143" rx="6" ry="5" fill="#16141d"/><ellipse cx="182" cy="143" rx="6" ry="5" fill="#16141d"/><path d="M157 125q12-5 24-1" fill="none" stroke="#8a8aa3" stroke-width="4" stroke-linecap="round"/>
-      <ellipse cx="124" cy="90" rx="17" ry="15" class="e" opacity=".5"/><ellipse cx="216" cy="90" rx="17" ry="15" class="e" opacity=".5"/>
-      <g class="blink"><circle class="n" cx="124" cy="91" r="13"/><circle cx="128" cy="86" r="4" fill="#fff"/><circle cx="120" cy="95" r="2" fill="#9bb0d8"/></g>
-      <g class="blink"><circle class="n" cx="216" cy="91" r="13"/><circle cx="220" cy="86" r="4" fill="#fff"/><circle cx="212" cy="95" r="2" fill="#9bb0d8"/></g>
-      <g id="ear"><path class="ge" d="M108 44C84 42 66 58 60 86C52 112 48 140 54 166Q60 162 65 162Q66 174 74 182Q79 174 85 171Q90 175 96 172C102 150 92 128 95 104C97 82 116 62 108 44Z"/><path class="s" style="stroke-width:4.5" d="M76 92q-9 26-7 52M88 102q-6 24-3 50"/></g>
-      <g transform="translate(340) scale(-1 1)"><use href="#ear"/></g>
-      <g transform="translate(240 50) scale(1.15)"><g id="flower"><g class="p"><circle cy="-9" r="7.5"/><circle cx="8.6" cy="-2.8" r="7.5"/><circle cx="5.3" cy="7.3" r="7.5"/><circle cx="-5.3" cy="7.3" r="7.5"/><circle cx="-8.6" cy="-2.8" r="7.5"/></g><circle r="5.5" fill="#ffdf7a"/></g></g>
-    </g>
-  </svg>
+  <img src="latte.webp" width="1000" height="831" alt="앞발을 뻗고 엎드려 활짝 웃는 골든 리트리버" fetchpriority="high">
 
   <!-- ▼ 강아지 이름은 여기 한 곳만 바꾸면 됩니다 (글자 크기와 브라우저 탭 제목도 따라 바뀜) -->
   <h1 id="name">라떼</h1>
@@ -167,39 +113,26 @@ section{padding-bottom:clamp(88px,11vw,150px);scroll-margin-top:32px}
 
 <section id="likes"><div class="wrap rise">
   <h2>좋아하는 것</h2>
+  <!-- 카드 그림: latte.webp 한 장을 카드마다 다르게 잘라 쓴다 -->
   <ul class="cards">
     <li>
       <svg viewBox="0 0 300 220" aria-hidden="true">
-        <path fill="var(--mint)" d="M0 0h300v220H0z"/><path fill="#a9dcbd" d="M0 186Q150 170 300 186V220H0Z"/>
-        <path class="m" d="M90 116C56 114 24 88 18 40Q28 44 34 54Q37 42 44 36Q48 50 56 58Q62 50 70 50C72 72 84 88 100 94Z"/>
-        <path class="f" d="M90 114C64 108 46 90 40 66Q50 70 54 76Q58 70 64 68C70 82 82 92 100 94Z"/>
-        <path class="e" d="M106 136h20l-6 52h-19ZM182 136h20l6 50h-20Z"/><path class="m" d="M101 184h20v10q0 6-7 6h-8q-6 0-6-6ZM188 184h20l1 9q0 7-7 7h-8q-6 0-6-6Z"/>
-        <path class="w" d="M90 134H206Q198 164 182 170Q180 160 172 158Q164 172 152 172Q150 163 142 159Q134 170 118 170Q117 160 92 150Z"/>
-        <path class="f" d="M80 116C82 90 108 90 136 92C160 94 176 86 188 68L228 92C226 126 214 152 188 154H128C120 160 112 168 110 186H88C90 162 78 142 80 116ZM166 140h25l-2 46h-22Z"/>
-        <path class="e" opacity=".55" d="M88 98C112 88 150 92 176 86C168 106 120 100 86 108Z"/>
-        <path class="m" d="M88 184h22v10q0 6-7 6h-9q-6 0-6-6ZM167 184h22v10q0 6-6 6h-10q-6 0-6-6Z"/>
-        <path class="w" d="M186 84Q232 70 230 92Q234 130 214 154Q208 146 203 144Q199 156 186 160Q184 150 178 145Q170 150 164 148Q180 118 186 84Z"/>
-        <path class="s" style="stroke:var(--fur);stroke-width:4" d="M196 118q-2 14-8 24M210 116q0 14-6 24M222 112q0 12-5 22"/>
-        <path fill="none" stroke="#2c2833" stroke-width="7" stroke-linecap="round" d="M188 98Q206 114 228 104"/><circle cx="222" cy="116" r="7" fill="#dfe8ee" stroke="#9fb0bd" stroke-width="2"/>
-        <path fill="none" stroke="var(--leash)" stroke-width="6" d="M196 104Q140 72 124 0"/>
-        <path class="n" d="M236 82L276 84Q270 104 250 108Q236 108 230 96Z"/><path fill="#ef8fb0" d="M246 90H268Q268 116 257 116T246 98Z"/>
-        <path class="gh" d="M184 72C180 44 198 28 220 30C236 31 246 42 250 52L264 58L246 98C216 106 188 98 184 72Z"/>
-        
-        <path class="m" d="M250 56L276 59Q287 62 286 73Q284 86 268 89Q250 92 236 87Q238 66 250 56Z"/><path fill="#a8968f" d="M260 56q6-1 8 3q-3 5-8 3Z"/>
-        <path class="n" d="M271 56Q289 55 289 67Q286 76 277 73Q269 68 271 56Z"/>
-        <circle class="n" cx="236" cy="55" r="6"/><circle cx="238" cy="53" r="2.2" fill="#fff"/>
-        <path class="ge" d="M208 38C192 40 182 62 184 92Q189 91 192 90Q195 98 202 100Q204 92 210 90C216 76 220 48 208 38Z"/><path class="s" style="stroke-width:3.5" d="M198 62q-4 12-3 22M206 60q-3 12-2 22"/>
-        <use href="#flower" transform="translate(206 38) scale(.62)"/>
+        <path fill="var(--mint)" d="M0 0h300v220H0z"/><path fill="#a9dcbd" d="M0 150Q150 126 300 150V220H0Z"/>
+        <path fill="none" stroke="#86c8a1" stroke-width="4" stroke-linecap="round" d="M22 178l-4-12M22 178l5-13M276 196l-4-12M276 196l5-13M252 164l-3-9M252 164l4-10"/>
+        <g transform="translate(28 10) scale(.242)"><image href="latte.webp" width="1000" height="831"/>
+          <g fill="none" stroke="var(--leash)" stroke-linecap="round"><path stroke-width="26" d="M250 372Q398 500 556 380"/><path stroke-width="18" d="M500 428C640 560 800 330 860 -60"/></g>
+          <circle cx="500" cy="426" r="17" fill="#e8eef2" stroke="#8fa3b0" stroke-width="7"/>
+        </g>
       </svg>
       <h3>동네 산책</h3>
       <p>목줄 꺼내는 소리에 벌써 현관 앞. 아는 길도 매번 새로 맡아 봅니다.</p>
     </li>
     <li>
       <svg viewBox="0 0 300 220" aria-hidden="true">
+        <defs><radialGradient id="ball" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#eef88f"/><stop offset=".55" stop-color="#d3e552"/><stop offset="1" stop-color="#a3b82f"/></radialGradient></defs>
         <path fill="var(--pink)" d="M0 0h300v220H0z"/>
-        <path class="f" d="M84 220C84 170 110 140 150 140S216 170 216 220Z"/><path class="w" d="M92 120H208Q220 160 202 188Q196 182 190 182Q186 198 172 208Q166 200 160 198Q156 210 148 216Q142 206 136 202Q130 206 122 204Q116 194 110 184Q104 188 98 188Q80 160 92 120Z"/>
-        <use href="#face" transform="translate(27.6 -4) scale(.72)"/>
-        <circle cx="150" cy="143" r="22" fill="#d6e85c"/><path fill="none" stroke="#fff" stroke-width="4" d="M135 127Q149 143 135 159M165 127Q151 143 165 159"/><path class="m" d="M122 125Q136 128 150 119Q164 128 178 125Q166 135 150 125Q134 135 122 125Z"/>
+        <image href="latte.webp" width="1000" height="831" transform="translate(28 19) rotate(-5) scale(.38)"/>
+        <g transform="translate(-1 32) scale(.86)"><circle cx="58" cy="168" r="40" fill="url(#ball)"/><path fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" d="M31 139Q58 165 35 200M80 135Q59 166 88 194"/></g>
       </svg>
       <h3>테니스공</h3>
       <p>던지면 꼭 물어 옵니다. 돌려주는 건 그날 기분에 따라.</p>
@@ -207,12 +140,11 @@ section{padding-bottom:clamp(88px,11vw,150px);scroll-margin-top:32px}
     <li>
       <svg viewBox="0 0 300 220" aria-hidden="true">
         <path fill="var(--butter)" d="M0 0h300v220H0z"/>
-        <path fill="#bfe0fa" d="M0 132Q25 120 50 132T100 132T150 132T200 132T250 132T300 132V220H0Z"/>
-        <path class="f" d="M92 170C96 138 120 126 150 126S204 138 208 170Z"/>
-        <use href="#face" transform="translate(27.6 -6) scale(.72)"/>
-        <path fill="#93c6f3" d="M0 164Q25 150 50 164T100 164T150 164T200 164T250 164T300 164V220H0Z"/>
-        <path fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" d="M84 186q16-10 32 0t32 0M190 200q14-9 28 0M34 198q12-8 24 0"/>
-        <path fill="#93c6f3" d="M46 104q-12 16 0 20q12-4 0-20ZM258 92q-12 16 0 20q12-4 0-20ZM236 126q-8 11 0 14q8-3 0-14Z"/>
+        <path fill="#bfe0fa" d="M0 112Q25 100 50 112T100 112T150 112T200 112T250 112T300 112V220H0Z"/>
+        <image href="latte.webp" width="1000" height="831" transform="translate(288 20) scale(-.295 .295)"/>
+        <path fill="#93c6f3" d="M0 158Q25 144 50 158T100 158T150 158T200 158T250 158T300 158V220H0Z"/>
+        <path fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" d="M84 184q16-10 32 0t32 0M194 196q14-9 28 0M30 194q12-8 24 0"/>
+        <path fill="#93c6f3" d="M36 40q-12 16 0 20q12-4 0-20ZM262 42q-12 16 0 20q12-4 0-20ZM240 14q-8 11 0 14q8-3 0-14Z"/>
       </svg>
       <h3>물놀이</h3>
       <p>물만 보이면 일단 첨벙. 말리는 데는 수건 세 장이 듭니다.</p>
@@ -222,22 +154,11 @@ section{padding-bottom:clamp(88px,11vw,150px);scroll-margin-top:32px}
 
 <section id="day"><div class="wrap rise">
   <div class="dayhead">
-    <svg viewBox="0 0 180 190" aria-hidden="true">
-      <path class="w" d="M90 76C134 76 150 106 156 130C172 142 177 160 172 177Q168 190 150 190H30Q12 190 8 177C3 160 8 142 24 130C30 106 46 76 90 76Z"/>
-      <path class="f" d="M90 78C126 78 138 106 144 134C160 146 164 166 156 190H24C16 166 20 146 36 134C42 106 54 78 90 78Z"/>
-      <path class="e" opacity=".35" d="M90 84C112 84 118 116 116 146Q112 176 90 180Q68 176 64 146C62 116 68 84 90 84Z"/>
-      <path class="s" style="stroke-width:5" d="M76 122q-1 12-6 20M104 122q1 12 6 20M90 136v18M32 184Q26 160 46 150M148 184Q154 160 134 150"/>
-      <path class="gh" d="M90 4C120 4 134 22 135 48Q136 70 146 86Q137 88 131 85Q127 98 116 96Q106 106 90 105T64 96Q53 98 49 85Q43 88 34 86Q44 70 45 48C46 22 60 4 90 4Z"/>
-      
-      <path class="s" style="stroke-width:5" d="M90 30v14M76 56q-1 9-5 14M104 56q1 9 5 14"/>
-      <path fill="none" stroke="#2c2833" stroke-width="7" stroke-linecap="round" d="M56 92Q90 112 124 92"/>
-      <path class="ge" d="M56 18C38 18 28 38 25 60Q22 78 26 92Q31 88 34 87Q38 94 43 96Q46 88 50 84C54 66 64 34 56 18ZM124 18C142 18 152 38 155 60Q158 78 154 92Q149 88 146 87Q142 94 137 96Q134 88 130 84C126 66 116 34 124 18Z"/>
-      <use href="#flower" transform="translate(128 22) scale(.75)"/>
-    </svg>
+    <img src="latte.webp" width="1000" height="831" alt="">
     <h2>하루 일과</h2>
   </div>
   <div class="day">
-    <div class="tail" aria-hidden="true"><svg viewBox="0 0 48 84"><path class="m" style="stroke:var(--fur);stroke-width:2;stroke-linejoin:round" d="M8 0C8 14 4 24-2 38Q7 37 10 41Q9 54 5 62Q14 61 17 65Q19 78 24 88Q28 76 31 65Q35 61 43 62Q39 52 38 41Q41 37 50 38C44 24 40 14 40 0Z"/><path class="f" d="M7 0H41Q42 14 46 24Q39 23 36 26Q35 36 31 42Q27 36 24 34Q21 38 17 42Q13 36 12 26Q9 23 2 24Q6 14 7 0Z"/><path class="s" style="stroke-width:3.5" d="M17 4q1 9 0 15M31 4q-1 9 1 15"/></svg></div>
+    <div class="leash" aria-hidden="true"><svg viewBox="0 0 44 66"><path fill="none" stroke="var(--leash)" stroke-width="10" stroke-linejoin="round" d="M22 0V6C22 18 6 24 6 42A16 16 0 0 0 38 42C38 24 22 18 22 6"/></svg></div>
     <ol>
       <li><time>06:30</time><h3>아침 산책</h3><p>전봇대마다 들러 밤사이 소식을 확인합니다.</p></li>
       <li><time>08:00</time><h3>아침밥</h3><p>삼십 초면 끝. 빈 그릇을 한 번 더 핥습니다.</p></li>
