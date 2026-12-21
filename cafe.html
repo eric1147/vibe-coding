@@ -4,105 +4,116 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>달빛 다방</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <meta name="description" content="오늘도 천천히, 따뜻한 한 잔. 동네 카페 달빛 다방의 메뉴와 오시는 길.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Song+Myung&family=IBM+Plex+Sans+KR:wght@400;500&display=swap">
 <style>
+/* 색은 모두 커피 사진에서 가져옴 */
 :root{
-  --jade:#c4d9cd;      /* 옥색 찻잔 */
-  --jade-pale:#dfebe3;
-  --wine:#431222;      /* 다방 소파 */
-  --wine-soft:#6b2b3d;
-  --yolk:#f6bd3c;      /* 쌍화차 노른자 = 달 */
-  --display:"Do Hyeon","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --espresso:#1a0f0a;  /* 잔 바닥 */
+  --coffee:#2d1a11;
+  --caramel:#e2a25a;   /* 크레마 가장자리 */
+  --foam:#f3dfcb;      /* 우유 거품 */
+  --saucer:#2f5d75;    /* 푸른 받침 접시 */
+  --rim:#dcc3a1;       /* 접시 테두리 */
+  --display:"Song Myung","AppleMyungjo","Batang",serif;
   --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --pad:clamp(20px,5vw,72px);
 }
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{background:var(--jade);color:var(--wine);font:400 17px/1.7 var(--body);word-break:keep-all;overflow-wrap:break-word}
+body{background:var(--espresso);color:var(--foam);font:400 17px/1.7 var(--body);word-break:keep-all;overflow-wrap:break-word}
 a{color:inherit}
-h1,h2,h3,.name{font-family:var(--display);font-weight:400;line-height:1.2}
-h2{font-size:clamp(34px,4vw,52px)}
-:focus-visible{outline:3px solid var(--wine);outline-offset:4px;border-radius:4px}
-.dark :focus-visible{outline-color:var(--yolk)}
-svg{display:block}
+h1,h2,h3,.name{font-family:var(--display);font-weight:400;line-height:1.25}
+h2{font-size:clamp(38px,5vw,68px)}
+:focus-visible{outline:3px solid var(--caramel);outline-offset:4px;border-radius:4px}
+.btn{display:inline-block;padding:14px 30px;border:0;border-radius:999px;background:var(--caramel);color:var(--espresso);font:500 18px/1.5 var(--body);text-decoration:none;cursor:pointer;transition:background .2s}
+.btn:hover{background:var(--foam)}
 
-header{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:36px var(--pad) 12px}
+/* 히어로 */
+.top{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:linear-gradient(90deg,rgba(26,15,10,.82),rgba(26,15,10,.4) 48%,rgba(26,15,10,0) 74%),linear-gradient(rgba(26,15,10,.65),rgba(26,15,10,0) 170px),linear-gradient(0deg,var(--espresso),rgba(26,15,10,0) 22%),var(--espresso) url("img/coffee.jpg") 50% 78%/cover no-repeat}
+header{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:36px var(--pad) 12px}
 .back{position:absolute;top:6px;left:var(--pad);padding:5px 0;font-size:14px;line-height:1.4;text-decoration:none}
-.back:hover{text-decoration:underline;text-underline-offset:4px}
+.back:hover,nav a:hover{text-decoration:underline;text-underline-offset:5px}
 .name{font-size:28px;text-decoration:none;white-space:nowrap}
 nav{display:flex;gap:clamp(14px,3vw,36px)}
 nav a{display:flex;align-items:center;min-height:44px;font-weight:500;text-decoration:none;white-space:nowrap}
-nav a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
-
-.top{position:relative;overflow:hidden}
-.hero{position:relative;min-height:min(680px,calc(100vh - 92px));display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:40px var(--pad) 96px}
-h1{position:relative;font-size:clamp(46px,7.6vw,118px);line-height:1.12}
+.hero{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:24px var(--pad) 12vh}
+h1{font-size:clamp(46px,7.4vw,116px);line-height:1.18}
 h1 span{display:block}
-.btn{position:relative;display:inline-block;margin-top:36px;padding:14px 32px;background:var(--wine);color:#fff;font-weight:500;font-size:18px;text-decoration:none;border-radius:999px;transition:background .2s}
-.btn:hover{background:var(--wine-soft)}
-.bigcup{position:absolute;width:min(54vw,660px,calc(100vh - 100px));right:-4vw;top:50%;transform:translateY(-50%)}
-.drift{transform-origin:200px 200px;animation:drift 90s linear infinite}
-@keyframes drift{to{transform:rotate(360deg)}}
+.hero .btn{margin-top:36px}
 
-.pick{background:var(--yolk);padding:28px var(--pad);display:flex;align-items:center;gap:16px 32px}
-.pick .btn{margin:0;border:0;cursor:pointer;font-family:inherit;line-height:inherit;flex:none}
-.pick p{font:400 clamp(23px,3vw,40px)/1.3 var(--display);min-height:1.3em}
+/* 맛: 기본은 차례로 쌓인 글. 스크립트가 있으면 잔 속으로 내려가는 장면이 된다 */
+.taste .pic{display:block;width:100%;height:60vh;object-fit:cover}
+.taste .glass{display:none}
+.note{padding:48px var(--pad)}
+.note h2{font-size:clamp(44px,8vw,120px);line-height:1.15}
+.note p{margin-top:14px;font-size:clamp(19px,2vw,27px);line-height:1.6}
+.live{height:420vh}
+.live .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--espresso)}
+.live .pic{position:absolute;inset:0;height:100%}
+.live .crema{clip-path:ellipse(calc(var(--open)*1%) calc(var(--open)*.62%) at 50% 50%);transform:scale(var(--zoom))}
+.live .glass{display:block;opacity:var(--glass)}
+.live .stage::after{content:"";position:absolute;inset:0;background:var(--espresso);opacity:var(--dark)}
+.live .note{position:absolute;z-index:1;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;opacity:0;transform:translateY(26px);transition:opacity .5s,transform .5s}
+.live .note.on{opacity:1;transform:none}
+.live .note:first-of-type{color:#2b120a}
+.live .note:nth-of-type(2){text-shadow:0 0 28px rgba(26,15,10,.9),0 0 8px rgba(26,15,10,.55)}
 
-section{padding:clamp(72px,9vw,128px) var(--pad)}
-.menu{background:var(--jade-pale)}
-.cards{list-style:none;padding:0;margin-top:44px;display:grid;grid-template-columns:repeat(5,1fr);gap:20px}
-.card{background:#fff;border-radius:14px;padding:26px 24px 24px;display:flex;flex-direction:column}
-.card svg{width:76%;max-width:210px;margin:0 auto 26px}
-.card h3{font-size:27px}
-.card p{margin-top:6px;color:var(--wine-soft);line-height:1.55}
-.card .price{margin-top:auto;padding-top:20px;color:var(--wine);font:400 24px/1.2 var(--display)}
+section{padding:clamp(72px,9vw,132px) var(--pad)}
+.taste{padding:0}
 
-.about{background:var(--wine);color:#fff}
-.about h2{color:var(--yolk)}
-.about p{margin-top:36px;font:400 clamp(21px,3.7vw,54px)/1.6 var(--display)}
-.about p span{display:block}
+/* 메뉴 */
+.pick{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;margin-top:26px}
+.pick p{font:400 clamp(22px,2.4vw,32px)/1.35 var(--display);color:var(--caramel)}
+.cards{list-style:none;padding:0;margin-top:48px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.card{background:var(--coffee);border-radius:16px;padding:26px 24px;display:flex;flex-direction:column}
+.card svg{width:76%;max-width:200px;margin:0 auto 24px}
+.card h3{font-size:28px}
+.card p{margin-top:4px}
+.card .price{margin-top:auto;padding-top:16px;color:var(--caramel);font:400 25px/1.2 var(--display)}
+.lead{grid-column:1/-1;min-height:clamp(360px,38vw,540px);padding:clamp(26px,4vw,56px);justify-content:flex-end;background:linear-gradient(90deg,rgba(26,15,10,.88),rgba(26,15,10,.25) 55%,rgba(26,15,10,0)),url("img/coffee.jpg") 50% 76%/cover}
+.lead h3{font-size:clamp(40px,5.4vw,76px)}
+.lead p{font-size:19px}
+.lead .price{margin-top:0;font-size:34px}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){.card{transition:transform .25s}.card:hover{transform:translateY(-8px)}}
 
-.way dl{margin-top:40px;display:grid;grid-template-columns:3fr 2fr;gap:40px clamp(32px,6vw,96px)}
-.way dt{font-weight:500;color:var(--wine-soft)}
-.way dd{font:400 clamp(25px,2.8vw,38px)/1.4 var(--display);margin-top:6px}
-.way dd small{display:block;font:400 17px/1.7 var(--body);margin-top:8px}
+/* 소개: 푸른 접시와 크림색 테두리 */
+.about{background:var(--saucer);border-block:14px solid var(--rim);color:#fff;display:grid;grid-template-columns:1fr minmax(240px,34vw);gap:clamp(32px,7vw,110px);align-items:center}
+.about p{margin-top:26px;font:400 clamp(23px,2.7vw,38px)/1.6 var(--display)}
+.about span{display:block}
+.about i{display:block;aspect-ratio:4/5;border-radius:16px;background:url("img/coffee.jpg") 38% 14%/210% no-repeat}
 
-footer{background:var(--wine);color:#fff;padding:28px var(--pad);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 24px}
-footer a{display:inline-flex;align-items:center;min-height:44px;font:400 24px/1 var(--display);text-decoration:none}
-footer a:hover{text-decoration:underline;text-underline-offset:6px}
+/* 오시는 길 */
+.way dl{margin-top:34px;display:grid;grid-template-columns:1fr 1fr;gap:28px clamp(28px,6vw,90px)}
+.way dt{color:var(--caramel);font-weight:500}
+.way dd{margin:4px 0 0;font:400 clamp(24px,2.8vw,38px)/1.4 var(--display)}
+.way small{display:block;font:400 17px/1.7 var(--body)}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 24px;padding:28px var(--pad) 36px;background:#120a06}
+footer a{font:400 28px/1.4 var(--display);text-decoration:none}
 
-@media (hover:hover) and (prefers-reduced-motion:no-preference){
-  .card{transition:transform .25s ease-out}
-  .card:hover{transform:translateY(-8px)}
-}
-/* 5개를 3개 + 2개로 나눠 빈칸 없이 채운다 */
-@media (max-width:1100px){
-  .cards{grid-template-columns:repeat(6,1fr)}
-  .card{grid-column:span 2}
-  .card:nth-child(n+4){grid-column:span 3}
-}
+@media (max-width:1000px){.cards{grid-template-columns:1fr 1fr}}
 @media (max-width:760px){
   .name{font-size:25px}
-  .hero{min-height:0;padding:36px var(--pad) 0}
-  .btn{margin-top:26px}
-  .pick{flex-direction:column;align-items:flex-start}
-  .bigcup{position:relative;right:auto;top:auto;transform:none;width:118vw;margin:36px 0 -34vw 2vw}
-  .cards{grid-template-columns:1fr;gap:14px;margin-top:32px}
-  .card,.card:nth-child(n+4){grid-column:auto}
-  .card{display:grid;grid-template-columns:104px 1fr;column-gap:20px;padding:20px}
-  .card svg{width:104px;margin:0;grid-row:1/4;align-self:center}
-  .card .price{padding-top:10px}
+  .top{background:linear-gradient(rgba(26,15,10,.78),rgba(26,15,10,.5) 42%,rgba(26,15,10,0) 64%),linear-gradient(0deg,var(--espresso),rgba(26,15,10,0) 14%),var(--espresso) url("img/coffee.jpg") 72% 100%/cover no-repeat}
+  .hero{justify-content:flex-start;padding-top:36px}
+  .hero .btn{margin-top:26px}
+  .cards{gap:12px;margin-top:34px}
+  .card{padding:18px 16px}
+  .card h3{font-size:23px}
+  .card p{font-size:16px;line-height:1.5}
+  .lead{padding:22px;min-height:400px;background:linear-gradient(0deg,rgba(26,15,10,.92),rgba(26,15,10,0) 62%),url("img/coffee.jpg") 66% 88%/112%}
+  .lead h3{font-size:42px}
+  .about{grid-template-columns:1fr}
+  .about i{aspect-ratio:4/3;background-position:38% 20%}
   .way dl{grid-template-columns:1fr}
 }
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.drift{animation:none}.btn{transition:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
 </style>
 </head>
 <body>
-
-<!-- 위에서 내려다본 찻잔: 모든 음료 그림이 함께 쓴다 -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="cup" viewBox="0 0 400 400">
     <circle cx="200" cy="200" r="196" fill="#8fb3a1"/>
@@ -123,8 +134,7 @@ footer a:hover{text-decoration:underline;text-underline-offset:6px}
     <circle cx="200" cy="200" r="104" fill="none" stroke="#4d241b" stroke-width="3"/>
   </symbol>
 </svg>
-
-<div class="top">
+<div class="top" id="top">
   <header>
     <a class="back" href="index.html">← 목록</a>
     <a class="name" href="#top">달빛 다방</a>
@@ -134,36 +144,35 @@ footer a:hover{text-decoration:underline;text-underline-offset:6px}
       <a href="#way">오시는 길</a>
     </nav>
   </header>
-
-  <div class="hero" id="top">
+  <div class="hero">
     <h1><span>오늘도 천천히,</span><span>따뜻한 한 잔</span></h1>
     <a class="btn" href="#menu">메뉴 보기</a>
-    <svg class="bigcup" viewBox="0 0 400 400" role="img" aria-label="달처럼 노른자를 띄운 쌍화차 한 잔">
-      <use href="#ssanghwa"/>
-      <g class="drift">
-        <use href="#jujube" x="112" y="176" width="34" height="34"/>
-        <use href="#jujube" x="236" y="258" width="28" height="28"/>
-        <use href="#nut" x="150" y="262" width="22" height="13"/>
-        <use href="#nut" x="176" y="282" width="22" height="13" transform="rotate(-24 187 288)"/>
-        <use href="#nut" x="140" y="136" width="22" height="13" transform="rotate(40 151 142)"/>
-        <use href="#nut" x="272" y="222" width="22" height="13" transform="rotate(70 283 228)"/>
-      </g>
-      <circle cx="214" cy="180" r="53" fill="#5a2c1d"/>
-      <circle cx="214" cy="180" r="46" fill="#f6bd3c"/>
-      <path d="M184 168a33 33 0 0 1 22-20" fill="none" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/>
-    </svg>
   </div>
 </div>
 
 <main>
-  <div class="pick">
-    <button class="btn" type="button" id="pick">오늘의 추천</button>
-    <p id="pick-result" aria-live="polite">오늘은 뭐 마실까요?</p>
-  </div>
+  <section class="taste" id="taste" aria-label="커피의 맛">
+    <div class="stage">
+      <img class="pic crema" src="img/crema.jpg" width="1500" height="643" alt="우유 거품으로 무늬를 그린 커피 표면">
+      <img class="pic glass" src="img/glass.jpg" width="1500" height="1147" alt="">
+      <article class="note"><h2>향</h2><p>볶은 견과와 캐러멜 향이 먼저 올라옵니다.</p></article>
+      <article class="note"><h2>첫 모금</h2><p>부드러운 거품 아래로 진한 커피가 밀려옵니다.</p></article>
+      <article class="note"><h2>끝맛</h2><p>쌉쌀하다가, 다크 초콜릿처럼 달게 남습니다.</p></article>
+    </div>
+  </section>
 
   <section class="menu" id="menu">
     <h2>메뉴</h2>
+    <div class="pick">
+      <button class="btn" type="button" id="pick">오늘의 추천</button>
+      <p id="pick-result" aria-live="polite">오늘은 뭐 마실까요?</p>
+    </div>
     <ul class="cards">
+      <li class="card lead">
+        <h3>달빛 라떼</h3>
+        <p>거품에 초승달을 그린 라떼</p>
+        <p class="price">5,500원</p>
+      </li>
       <li class="card">
         <svg viewBox="0 0 400 400" aria-hidden="true">
           <use href="#ssanghwa"/>
@@ -202,25 +211,19 @@ footer a:hover{text-decoration:underline;text-underline-offset:6px}
         <p>새알심 넣은 달콤한 팥죽</p>
         <p class="price">7,000원</p>
       </li>
-      <li class="card">
-        <svg viewBox="0 0 400 400" aria-hidden="true">
-          <use href="#cup"/><circle cx="200" cy="200" r="114" fill="#c4935f"/>
-          <path d="M222 126a76 76 0 1 0 50 104a60 60 0 1 1-50-104z" fill="#fff6e6"/>
-        </svg>
-        <h3>달빛 라떼</h3>
-        <p>거품에 초승달을 그린 라떼</p>
-        <p class="price">5,500원</p>
-      </li>
     </ul>
   </section>
 
-  <section class="about dark" id="about">
-    <h2>소개</h2>
-    <p>
-      <span>골목 끝, 달이 잘 보이는 다방입니다.</span>
-      <span>쌍화차는 아침마다 직접 달입니다.</span>
-      <span>한 잔 시키고 오래 앉아 계셔도 됩니다.</span>
-    </p>
+  <section class="about" id="about">
+    <div>
+      <h2>소개</h2>
+      <p>
+        <span>골목 끝, 달이 잘 보이는 다방입니다.</span>
+        <span>쌍화차는 아침마다 직접 달입니다.</span>
+        <span>한 잔 시키고 오래 앉아 계셔도 됩니다.</span>
+      </p>
+    </div>
+    <i role="img" aria-label="유리병에 꽂은 마른 꽃"></i>
   </section>
 
   <section class="way" id="way">
@@ -232,7 +235,7 @@ footer a:hover{text-decoration:underline;text-underline-offset:6px}
   </section>
 </main>
 
-<footer class="dark">
+<footer>
   <a href="tel:02-000-0000">02-000-0000</a>
   <p>© 2026 달빛 다방</p>
 </footer>
@@ -246,6 +249,25 @@ document.getElementById("pick").addEventListener("click", () => {
   last = choices[Math.floor(Math.random() * choices.length)];
   document.getElementById("pick-result").textContent = `오늘은 ${last} 어떠세요?`;
 });
+// 스크롤한 만큼 잔 속으로 내려간다. 움직임 줄이기 설정이면 그냥 차례로 보여 준다.
+if (!matchMedia("(prefers-reduced-motion:reduce)").matches) {
+  const taste = document.getElementById("taste"), stage = taste.firstElementChild;
+  const notes = [...stage.querySelectorAll(".note")];
+  const span = (p, a, b) => Math.min(1, Math.max(0, (p - a) / (b - a)));
+  taste.classList.add("live");
+  const draw = () => {
+    const p = span(-taste.getBoundingClientRect().top, -innerHeight * .5, taste.offsetHeight - innerHeight);
+    stage.style.setProperty("--open", 14 + 90 * span(p, .02, .24));
+    stage.style.setProperty("--zoom", 1 + .3 * p);
+    stage.style.setProperty("--glass", span(p, .44, .54));
+    stage.style.setProperty("--dark", .25 * span(p, .44, .54) + .75 * span(p, .7, .82));
+    const now = p < .2 ? -1 : p < .47 ? 0 : p < .75 ? 1 : 2;
+    notes.forEach((n, i) => n.classList.toggle("on", i === now));
+  };
+  addEventListener("scroll", draw, { passive: true });
+  addEventListener("resize", draw);
+  draw();
+}
 </script>
 </body>
 </html>
