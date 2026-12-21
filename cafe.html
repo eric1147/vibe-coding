@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>달빛 다방</title>
+<meta name="description" content="오늘도 천천히, 따뜻한 한 잔. 동네 카페 달빛 다방의 메뉴와 오시는 길.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500&display=swap">
+<style>
+:root{
+  --jade:#c4d9cd;      /* 옥색 찻잔 */
+  --jade-pale:#dfebe3;
+  --wine:#431222;      /* 다방 소파 */
+  --wine-soft:#6b2b3d;
+  --yolk:#f6bd3c;      /* 쌍화차 노른자 = 달 */
+  --display:"Do Hyeon","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --pad:clamp(20px,5vw,72px);
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--jade);color:var(--wine);font:400 17px/1.7 var(--body);word-break:keep-all;overflow-wrap:break-word}
+a{color:inherit}
+h1,h2,h3,.name{font-family:var(--display);font-weight:400;line-height:1.2}
+h2{font-size:clamp(34px,4vw,52px)}
+:focus-visible{outline:3px solid var(--wine);outline-offset:4px;border-radius:4px}
+.dark :focus-visible{outline-color:var(--yolk)}
+svg{display:block}
+
+header{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:36px var(--pad) 12px}
+.back{position:absolute;top:6px;left:var(--pad);padding:5px 0;font-size:14px;line-height:1.4;text-decoration:none}
+.back:hover{text-decoration:underline;text-underline-offset:4px}
+.name{font-size:28px;text-decoration:none;white-space:nowrap}
+nav{display:flex;gap:clamp(14px,3vw,36px)}
+nav a{display:flex;align-items:center;min-height:44px;font-weight:500;text-decoration:none;white-space:nowrap}
+nav a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+
+.top{position:relative;overflow:hidden}
+.hero{position:relative;min-height:min(680px,calc(100vh - 92px));display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:40px var(--pad) 96px}
+h1{position:relative;font-size:clamp(46px,7.6vw,118px);line-height:1.12}
+h1 span{display:block}
+.btn{position:relative;display:inline-block;margin-top:36px;padding:14px 32px;background:var(--wine);color:#fff;font-weight:500;font-size:18px;text-decoration:none;border-radius:999px;transition:background .2s}
+.btn:hover{background:var(--wine-soft)}
+.bigcup{position:absolute;width:min(54vw,660px,calc(100vh - 100px));right:-4vw;top:50%;transform:translateY(-50%)}
+.drift{transform-origin:200px 200px;animation:drift 90s linear infinite}
+@keyframes drift{to{transform:rotate(360deg)}}
+
+.pick{background:var(--yolk);padding:28px var(--pad);display:flex;align-items:center;gap:16px 32px}
+.pick .btn{margin:0;border:0;cursor:pointer;font-family:inherit;line-height:inherit;flex:none}
+.pick p{font:400 clamp(23px,3vw,40px)/1.3 var(--display);min-height:1.3em}
+
+section{padding:clamp(72px,9vw,128px) var(--pad)}
+.menu{background:var(--jade-pale)}
+.cards{list-style:none;padding:0;margin-top:44px;display:grid;grid-template-columns:repeat(5,1fr);gap:20px}
+.card{background:#fff;border-radius:14px;padding:26px 24px 24px;display:flex;flex-direction:column}
+.card svg{width:76%;max-width:210px;margin:0 auto 26px}
+.card h3{font-size:27px}
+.card p{margin-top:6px;color:var(--wine-soft);line-height:1.55}
+.card .price{margin-top:auto;padding-top:20px;color:var(--wine);font:400 24px/1.2 var(--display)}
+
+.about{background:var(--wine);color:#fff}
+.about h2{color:var(--yolk)}
+.about p{margin-top:36px;font:400 clamp(21px,3.7vw,54px)/1.6 var(--display)}
+.about p span{display:block}
+
+.way dl{margin-top:40px;display:grid;grid-template-columns:3fr 2fr;gap:40px clamp(32px,6vw,96px)}
+.way dt{font-weight:500;color:var(--wine-soft)}
+.way dd{font:400 clamp(25px,2.8vw,38px)/1.4 var(--display);margin-top:6px}
+.way dd small{display:block;font:400 17px/1.7 var(--body);margin-top:8px}
+
+footer{background:var(--wine);color:#fff;padding:28px var(--pad);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 24px}
+footer a{display:inline-flex;align-items:center;min-height:44px;font:400 24px/1 var(--display);text-decoration:none}
+footer a:hover{text-decoration:underline;text-underline-offset:6px}
+
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .card{transition:transform .25s ease-out}
+  .card:hover{transform:translateY(-8px)}
+}
+/* 5개를 3개 + 2개로 나눠 빈칸 없이 채운다 */
+@media (max-width:1100px){
+  .cards{grid-template-columns:repeat(6,1fr)}
+  .card{grid-column:span 2}
+  .card:nth-child(n+4){grid-column:span 3}
+}
+@media (max-width:760px){
+  .name{font-size:25px}
+  .hero{min-height:0;padding:36px var(--pad) 0}
+  .btn{margin-top:26px}
+  .pick{flex-direction:column;align-items:flex-start}
+  .bigcup{position:relative;right:auto;top:auto;transform:none;width:118vw;margin:36px 0 -34vw 2vw}
+  .cards{grid-template-columns:1fr;gap:14px;margin-top:32px}
+  .card,.card:nth-child(n+4){grid-column:auto}
+  .card{display:grid;grid-template-columns:104px 1fr;column-gap:20px;padding:20px}
+  .card svg{width:104px;margin:0;grid-row:1/4;align-self:center}
+  .card .price{padding-top:10px}
+  .way dl{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.drift{animation:none}.btn{transition:none}}
+</style>
+</head>
+<body>
+
+<!-- 위에서 내려다본 찻잔: 모든 음료 그림이 함께 쓴다 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="cup" viewBox="0 0 400 400">
+    <circle cx="200" cy="200" r="196" fill="#8fb3a1"/>
+    <circle cx="200" cy="200" r="184" fill="#eef5f0"/>
+    <circle cx="200" cy="200" r="172" fill="none" stroke="#8fb3a1" stroke-width="2"/>
+    <path d="M318 186h52a14 14 0 0 1 0 28h-52z" fill="#6f9886"/>
+    <circle cx="200" cy="200" r="134" fill="#6f9886"/>
+    <circle cx="200" cy="200" r="126" fill="#fff"/>
+  </symbol>
+  <symbol id="nut" viewBox="0 0 24 14"><path d="M1 7C5 0 17-1 23 7 17 15 5 14 1 7z" fill="#f3dfae"/></symbol>
+  <symbol id="jujube" viewBox="0 0 40 40">
+    <path d="M20 2c7 0 9 4 13 7s5 8 4 13-5 8-9 12-10 4-15 2S4 29 3 23s1-10 5-14S14 2 20 2z" fill="#a5361f"/>
+    <circle cx="20" cy="20" r="11" fill="#dc8a4d"/><circle cx="20" cy="20" r="4" fill="#5a1a10"/>
+  </symbol>
+  <symbol id="ssanghwa" viewBox="0 0 400 400">
+    <use href="#cup"/>
+    <circle cx="200" cy="200" r="114" fill="#2b1210"/>
+    <circle cx="200" cy="200" r="104" fill="none" stroke="#4d241b" stroke-width="3"/>
+  </symbol>
+</svg>
+
+<div class="top">
+  <header>
+    <a class="back" href="index.html">← 목록</a>
+    <a class="name" href="#top">달빛 다방</a>
+    <nav aria-label="주요 메뉴">
+      <a href="#menu">메뉴</a>
+      <a href="#about">소개</a>
+      <a href="#way">오시는 길</a>
+    </nav>
+  </header>
+
+  <div class="hero" id="top">
+    <h1><span>오늘도 천천히,</span><span>따뜻한 한 잔</span></h1>
+    <a class="btn" href="#menu">메뉴 보기</a>
+    <svg class="bigcup" viewBox="0 0 400 400" role="img" aria-label="달처럼 노른자를 띄운 쌍화차 한 잔">
+      <use href="#ssanghwa"/>
+      <g class="drift">
+        <use href="#jujube" x="112" y="176" width="34" height="34"/>
+        <use href="#jujube" x="236" y="258" width="28" height="28"/>
+        <use href="#nut" x="150" y="262" width="22" height="13"/>
+        <use href="#nut" x="176" y="282" width="22" height="13" transform="rotate(-24 187 288)"/>
+        <use href="#nut" x="140" y="136" width="22" height="13" transform="rotate(40 151 142)"/>
+        <use href="#nut" x="272" y="222" width="22" height="13" transform="rotate(70 283 228)"/>
+      </g>
+      <circle cx="214" cy="180" r="53" fill="#5a2c1d"/>
+      <circle cx="214" cy="180" r="46" fill="#f6bd3c"/>
+      <path d="M184 168a33 33 0 0 1 22-20" fill="none" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/>
+    </svg>
+  </div>
+</div>
+
+<main>
+  <div class="pick">
+    <button class="btn" type="button" id="pick">오늘의 추천</button>
+    <p id="pick-result" aria-live="polite">오늘은 뭐 마실까요?</p>
+  </div>
+
+  <section class="menu" id="menu">
+    <h2>메뉴</h2>
+    <ul class="cards">
+      <li class="card">
+        <svg viewBox="0 0 400 400" aria-hidden="true">
+          <use href="#ssanghwa"/>
+          <use href="#jujube" x="112" y="206" width="42" height="42"/>
+          <use href="#nut" x="170" y="262" width="30" height="18"/><use href="#nut" x="214" y="268" width="30" height="18" transform="rotate(-30 229 277)"/>
+          <circle cx="214" cy="180" r="50" fill="#f6bd3c"/>
+        </svg>
+        <h3>달빛 쌍화차</h3>
+        <p>노른자 달을 띄운 한 잔</p>
+        <p class="price">8,000원</p>
+      </li>
+      <li class="card">
+        <svg viewBox="0 0 400 400" aria-hidden="true">
+          <use href="#cup"/><circle cx="200" cy="200" r="114" fill="#a8683c"/>
+          <path d="M200 200c0-22 34-22 34 4 0 38-66 40-68-6-2-56 100-62 104 6" fill="none" stroke="#f4e3c8" stroke-width="11" stroke-linecap="round"/>
+        </svg>
+        <h3>다방 커피</h3>
+        <p>커피 둘, 설탕 둘, 프림 둘</p>
+        <p class="price">4,500원</p>
+      </li>
+      <li class="card">
+        <svg viewBox="0 0 400 400" aria-hidden="true">
+          <use href="#cup"/><circle cx="200" cy="200" r="114" fill="#f0b63a"/>
+          <g fill="none" stroke-linecap="round" stroke-width="12"><path d="M136 170q30-34 66-18" stroke="#d98613"/><path d="M226 146q36 14 38 50" stroke="#fbe08a"/><path d="M146 226q20 40 62 36" stroke="#fbe08a"/><path d="M190 208q28 18 58-2" stroke="#d98613"/><path d="M232 252q18-6 28-22" stroke="#d98613"/></g>
+        </svg>
+        <h3>생강 유자차</h3>
+        <p>알싸하고 새콤달콤하게</p>
+        <p class="price">6,000원</p>
+      </li>
+      <li class="card">
+        <svg viewBox="0 0 400 400" aria-hidden="true">
+          <use href="#cup"/><circle cx="200" cy="200" r="114" fill="#6e2530"/>
+          <g fill="#fff8ec"><circle cx="172" cy="174" r="29"/><circle cx="236" cy="190" r="29"/><circle cx="190" cy="240" r="29"/></g>
+        </svg>
+        <h3>새알 단팥죽</h3>
+        <p>새알심 넣은 달콤한 팥죽</p>
+        <p class="price">7,000원</p>
+      </li>
+      <li class="card">
+        <svg viewBox="0 0 400 400" aria-hidden="true">
+          <use href="#cup"/><circle cx="200" cy="200" r="114" fill="#c4935f"/>
+          <path d="M222 126a76 76 0 1 0 50 104a60 60 0 1 1-50-104z" fill="#fff6e6"/>
+        </svg>
+        <h3>달빛 라떼</h3>
+        <p>거품에 초승달을 그린 라떼</p>
+        <p class="price">5,500원</p>
+      </li>
+    </ul>
+  </section>
+
+  <section class="about dark" id="about">
+    <h2>소개</h2>
+    <p>
+      <span>골목 끝, 달이 잘 보이는 다방입니다.</span>
+      <span>쌍화차는 아침마다 직접 달입니다.</span>
+      <span>한 잔 시키고 오래 앉아 계셔도 됩니다.</span>
+    </p>
+  </section>
+
+  <section class="way" id="way">
+    <h2>오시는 길</h2>
+    <dl>
+      <div><dt>주소</dt><dd>서울시 달빛구 다방길 12, 1층</dd></div>
+      <div><dt>영업시간</dt><dd>화–일 11:00 – 22:00<small>월요일은 쉽니다</small></dd></div>
+    </dl>
+  </section>
+</main>
+
+<footer class="dark">
+  <a href="tel:02-000-0000">02-000-0000</a>
+  <p>© 2026 달빛 다방</p>
+</footer>
+
+<script>
+// 메뉴 이름은 카드 제목에서 읽는다. 카드를 고치면 추천도 함께 바뀐다.
+let last = "";
+document.getElementById("pick").addEventListener("click", () => {
+  const names = [...document.querySelectorAll(".card h3")].map(h => h.textContent.trim());
+  const choices = names.filter(n => n !== last);
+  last = choices[Math.floor(Math.random() * choices.length)];
+  document.getElementById("pick-result").textContent = `오늘은 ${last} 어떠세요?`;
+});
+</script>
+</body>
+</html>

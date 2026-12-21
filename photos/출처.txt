@@ -1,0 +1,24 @@
+동물 사진 출처 (위키미디어 공용, CC0 또는 퍼블릭 도메인)
+
+rabbit-1.jpg | 토끼 | CC0 | Yu-Chan Chen | https://commons.wikimedia.org/wiki/File:Rabbit_-_wild_rabbit_leaping.jpg
+rabbit-2.jpg | 토끼 | Public domain | Mmm Daffodils | https://commons.wikimedia.org/wiki/File:Rabbit_Licking_Back_Leg.jpg
+squirrel-1.jpg | 다람쥐 | CC0 | Wilfredo Rodríguez (Wilfredor) | https://commons.wikimedia.org/wiki/File:Squirrel_in_Jardin_botanique_Roger-Van_den_Hende,_Quebec_city,_Canada.jpg
+squirrel-2.jpg | 다람쥐 | Public domain | Ma2bara, Edited by Laitche | https://commons.wikimedia.org/wiki/File:Japanese_Squirrel_edited_version.jpg
+squirrel-3.jpg | 다람쥐 | CC0 | Sohom Datta | https://commons.wikimedia.org/wiki/File:Squirrel_in_kolkata.jpg
+cat-1.jpg | 고양이 | CC0 | COOLPIX P530 | https://commons.wikimedia.org/wiki/File:Red_tabby_DLH_cat_in_snow.jpg
+cat-2.jpg | 고양이 | CC0 | Vyshnavi medicharla | https://commons.wikimedia.org/wiki/File:Cat_is_sitting_on_the_wall.jpg
+sheep-1.jpg | 양 | CC0 | W.carter | https://commons.wikimedia.org/wiki/File:Sheep_lounging_in_the_shade_of_a_tree_at_R%C3%B6e_Castle.jpg
+sheep-2.jpg | 양 | CC0 | Fermion | https://commons.wikimedia.org/wiki/File:Black_Sheep_Closeup.jpg
+duck.jpg | 원앙 | Public domain | Adrian Pingstone | https://commons.wikimedia.org/wiki/File:Mandarin.duck.arp.jpg
+giraffe.jpg | 기린 | Public domain | Matthew Luizza / U.S. Fish and Wildlife Service | https://commons.wikimedia.org/wiki/File:Kordofan_giraffe_in_Garamba_National_Park.jpg
+lion.jpg | 사자 | Public domain | Sumit.pamnani at English Wikipedia | https://commons.wikimedia.org/wiki/File:Lion_in_masai_mara.jpg
+tiger.jpg | 호랑이 | Public domain | Dave Pape | https://commons.wikimedia.org/wiki/File:Panthera_tigris_altaica_13_-_Buffalo_Zoo.jpg
+zebra-1.jpg | 얼룩말 | CC0 | safaritravelplus | https://commons.wikimedia.org/wiki/File:Zebras_Grazing.jpg
+zebra-2.jpg | 얼룩말 | CC0 | safaritravelplus | https://commons.wikimedia.org/wiki/File:Zebras_In_South_Africa.jpg
+kangaroo.jpg | 캥거루 | CC0 | cogdogblog | https://commons.wikimedia.org/wiki/File:Damn,_I_am_CUTE!_(6492543653).jpg
+hedgehog-1.jpg | 고슴도치 | Public domain | George Chernilevsky | https://commons.wikimedia.org/wiki/File:Erinaceus_roumanicus_2020_G2.jpg
+hedgehog-2.jpg | 고슴도치 | CC0 | Christian Kahle | https://commons.wikimedia.org/wiki/File:Erinaceus_europaeus_5.jpg
+raccoon-1.jpg | 너구리 | Public domain | USFWS Mountain-Prairie | https://commons.wikimedia.org/wiki/File:Baby_Bandits_(15086307402).jpg
+raccoon-2.jpg | 너구리 | Public domain | USFWS Mountain-Prairie | https://commons.wikimedia.org/wiki/File:Raccoon_and_Trumpeter_Swan_on_Seedskadee_National_Wildlife_Refuge_(26495310774).jpg
+cow-1.jpg | 소 | Public domain | Keith Weller/USDA | https://commons.wikimedia.org/wiki/File:Cow_female_black_white.jpg
+cow-2.jpg | 소 | Public domain | dr. Plamen Ivanov | https://commons.wikimedia.org/wiki/File:Bulgarian_gray_cattle.jpg

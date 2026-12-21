@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이근호의 바이브코딩 연습 페이지</title>
+<meta name="description" content="이근호가 바이브코딩으로 만든 페이지 모음.">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#fff;color:#1f2933;font:400 17px/1.6 "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:break-word}
+main{max-width:1120px;margin:0 auto;padding:clamp(40px,7vw,88px) clamp(20px,4vw,40px)}
+h1{font-size:clamp(32px,5vw,56px);line-height:1.2;letter-spacing:-.02em;text-wrap:balance}
+ul{list-style:none;padding:0;margin-top:clamp(32px,5vw,56px);display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+/* 카드 색은 각 페이지의 색을 따름: --bg 바탕, --fg 글자 */
+a{display:flex;flex-direction:column;height:100%;background:var(--bg);color:var(--fg);text-decoration:none;border-radius:18px;overflow:hidden;transition:transform .2s}
+a:hover{transform:translateY(-5px)}
+a:focus-visible{outline:3px solid #1f2933;outline-offset:4px}
+svg{display:block;width:100%;height:auto}
+.t{padding:22px 26px 28px}
+h2{font-size:clamp(23px,2.6vw,30px);line-height:1.25;letter-spacing:-.01em}
+p{margin-top:8px}
+.cafe{--bg:#c4d9cd;--fg:#431222}
+.pet{--bg:#dfe7fc;--fg:#46305c}
+.site{--bg:#3d464b;--fg:#fff}
+@media(max-width:640px){ul{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){a{transition:none}a:hover{transform:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>이근호의 바이브코딩 연습 페이지</h1>
+<!-- 페이지를 추가하려면 <li> 한 덩어리를 복사해 주소, 이름, 설명을 바꾸세요 -->
+<ul>
+<li><a class="cafe" href="cafe.html">
+<svg viewBox="0 0 520 220" aria-hidden="true"><circle cx="260" cy="112" r="96" fill="#dfebe3"/><path d="M350 84c44-6 48 56-8 58" fill="none" stroke="#fff" stroke-width="16"/><circle cx="260" cy="112" r="78" fill="#fff"/><circle cx="260" cy="112" r="64" fill="#431222"/><circle cx="260" cy="112" r="30" fill="#f6bd3c"/></svg>
+<div class="t"><h2>달빛 다방</h2><p>메뉴와 오시는 길이 있는 동네 카페 소개 페이지</p></div></a></li>
+<li><a class="pet" href="pet.html">
+<svg viewBox="0 0 520 220" aria-hidden="true"><path d="M170 220c0-50 40-66 90-66s90 16 90 66z" fill="#fbe9d0"/><path d="M196 176q64 34 128 0l4 16q-68 34-136 0z" fill="#17a2ab"/><ellipse cx="260" cy="104" rx="80" ry="76" fill="#efc594"/><path d="M260 28c-26 0-34 34-26 62h52c8-28 0-62-26-62z" fill="#fbe9d0"/><path d="M196 52c-40 2-52 60-34 96 26 4 40-30 42-60zM324 52c40 2 52 60 34 96-26 4-40-30-42-60z" fill="#c98f60"/><ellipse cx="260" cy="130" rx="46" ry="36" fill="#fffdfa"/><path d="M234 138q26 14 52 0-4 34-26 34t-26-34z" fill="#8e3f5c"/><path d="M246 156q14-10 28 0-2 16-14 16t-14-16z" fill="#f07f9b"/><ellipse cx="260" cy="114" rx="16" ry="11" fill="#322f40"/><circle cx="226" cy="92" r="9" fill="#322f40"/><circle cx="294" cy="92" r="9" fill="#322f40"/><circle cx="229" cy="89" r="3" fill="#fff"/><circle cx="297" cy="89" r="3" fill="#fff"/></svg>
+<div class="t"><h2>라떼</h2><p>골든 리트리버 라떼가 좋아하는 것과 하루 일과</p></div></a></li>
+<li><a class="site" href="개량공사.html">
+<svg viewBox="0 0 520 220" aria-hidden="true"><path fill="#e8dccd" d="M0 0h210v66H0zM310 0h210v66H310zM0 166h210v54H0zM310 166h210v54H310z"/><path d="M0 116h210M310 116h210M260 0v66M260 166v54" stroke="#e0a800" stroke-width="4"/><path d="M60 128l200-24 190 22" fill="none" stroke="#fff" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/><path d="M60 128l200-24 190 22" fill="none" stroke="#7c3aed" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><g fill="#115e6b" stroke="#fff" stroke-width="5"><circle cx="60" cy="128" r="19"/><circle cx="260" cy="104" r="19"/><circle cx="450" cy="126" r="19"/></g></svg>
+<div class="t"><h2>맑은길 하수관로 개량공사</h2><p>지도에서 작업구간, 공종율, 작업 사진을 관리하는 웹사이트</p></div></a></li>
+</ul>
+</main>
+</body>
+</html>
