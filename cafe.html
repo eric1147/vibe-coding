@@ -60,36 +60,20 @@ section{padding:clamp(72px,9vw,132px) var(--pad)}
 .big{display:grid;place-items:center;height:clamp(380px,42vw,540px);padding:32px;background:#120a06}
 .big svg{width:min(100%,380px);max-height:100%}
 
-/* 달빛 라떼의 맛: 옆으로 넘기는 세 장 */
-.taste{position:relative;height:clamp(380px,42vw,540px)}
-.slides{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
-.slides::-webkit-scrollbar{display:none}
-.slides:focus-visible{outline-offset:-6px}
-.note{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px 72px 84px;background:var(--espresso) 50%/cover}
-.note h4{font:400 clamp(46px,6vw,84px)/1.2 var(--display)}
-.note p{margin-top:10px;font-size:clamp(18px,1.6vw,22px);line-height:1.6}
-.aroma{color:#2b120a;background-image:linear-gradient(rgba(243,223,203,.3),rgba(243,223,203,.3)),url("img/crema.jpg")}
-.sip{background-image:linear-gradient(rgba(26,15,10,.45),rgba(26,15,10,.45)),url("img/glass.jpg")}
-.finish{background-image:linear-gradient(rgba(26,15,10,.8),rgba(26,15,10,.92)),url("img/glass.jpg")}
-.steps{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);display:flex;padding:4px;border-radius:999px;background:rgba(26,15,10,.85)}
-.steps button,.arrow{border:0;color:var(--foam);font:500 16px/1 var(--body);cursor:pointer}
-.steps button{min-height:44px;padding:0 18px;border-radius:999px;background:none;white-space:nowrap}
-.steps [aria-current]{background:var(--caramel);color:var(--espresso)}
-.arrow{position:absolute;top:calc(50% - 22px);width:44px;height:44px;border-radius:50%;background:rgba(26,15,10,.85);font-size:20px}
-.arrow:disabled{visibility:hidden}
-.prev{left:14px}.next{right:14px}
+/* 달빛 라떼: 사진과 전용 페이지로 가는 버튼 */
+.photo{display:flex;justify-content:center;align-items:flex-end;height:clamp(380px,42vw,540px);padding:28px;background:linear-gradient(0deg,rgba(26,15,10,.7),rgba(26,15,10,0) 45%),url("img/coffee.jpg") 60% 74%/cover}
 
 .cards{list-style:none;padding:0;margin-top:20px;display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
 .card{position:relative;background:var(--coffee);border-radius:16px;padding:22px 20px;display:flex;flex-direction:column}
 .card svg{width:70%;max-width:150px;margin:0 auto 18px}
 .card h3{font-size:24px}
-.card button{padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
-.card button::after{content:"";position:absolute;inset:0;border-radius:16px}
-.card button:focus-visible{outline:0}
-.card button:focus-visible::after{outline:3px solid var(--caramel);outline-offset:4px}
+.card h3>*{padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;text-decoration:none;cursor:pointer}
+.card h3>*::after{content:"";position:absolute;inset:0;border-radius:16px}
+.card h3>*:focus-visible{outline:0}
+.card h3>*:focus-visible::after{outline:3px solid var(--caramel);outline-offset:4px}
 .card p{margin-top:4px;font-size:16px;line-height:1.5}
 .card .price{margin-top:auto;padding-top:12px;color:var(--caramel);font:400 22px/1.2 var(--display)}
-.card:has([aria-pressed=true]){box-shadow:inset 0 0 0 3px var(--caramel)}
+.card:has([aria-current=true]){box-shadow:inset 0 0 0 3px var(--caramel)}
 @media (hover:hover) and (prefers-reduced-motion:no-preference){.card{transition:transform .25s}.card:hover{transform:translateY(-6px)}}
 
 /* 소개: 푸른 접시와 크림색 테두리 */
@@ -115,8 +99,7 @@ footer a{font:400 28px/1.4 var(--display);text-decoration:none}
   .view{grid-template-columns:1fr;margin-top:34px}
   .info{padding:22px}
   .info .price{margin-top:12px;font-size:28px}
-  .taste,.big{height:360px}
-  .note{padding-inline:62px}
+  .photo,.big{height:360px}
   .cards{grid-template-columns:1fr 1fr;gap:12px}
   .card{padding:18px 16px}
   .card h3{font-size:22px}
@@ -177,29 +160,18 @@ footer a{font:400 28px/1.4 var(--display);text-decoration:none}
         <p id="v-desc">거품에 초승달을 그린 라떼</p>
         <p class="price" id="v-price">5,500원</p>
       </div>
-      <div class="taste" id="taste" role="group" aria-label="달빛 라떼의 맛">
-        <div class="slides" tabindex="0" aria-label="향, 첫 모금, 끝맛">
-          <article class="note aroma"><h4>향</h4><p>볶은 견과와 캐러멜 향이 먼저 올라옵니다.</p></article>
-          <article class="note sip"><h4>첫 모금</h4><p>부드러운 거품 아래로 진한 커피가 밀려옵니다.</p></article>
-          <article class="note finish"><h4>끝맛</h4><p>쌉쌀하다가, 다크 초콜릿처럼 달게 남습니다.</p></article>
-        </div>
-        <button class="arrow prev" type="button" aria-label="이전 맛" disabled>←</button>
-        <button class="arrow next" type="button" aria-label="다음 맛">→</button>
-        <div class="steps">
-          <button type="button" aria-current="true">향</button>
-          <button type="button">첫 모금</button>
-          <button type="button">끝맛</button>
-        </div>
+      <div class="photo" id="photo">
+        <a class="btn" href="moonlight-latte.html" target="_blank">향, 첫 모금, 끝맛 보기</a>
       </div>
       <div class="big" id="big" hidden></div>
     </div>
     <ul class="cards" aria-label="메뉴 선택">
-      <li class="card" data-taste>
+      <li class="card" data-photo>
         <svg viewBox="0 0 400 400" aria-hidden="true">
           <use href="#cup"/><circle cx="200" cy="200" r="114" fill="#c07a45"/>
           <path d="M226 128a76 76 0 1 0 46 104 62 62 0 1 1-46-104z" fill="#f8e8d2"/>
         </svg>
-        <h3><button type="button" aria-pressed="true">달빛 라떼</button></h3>
+        <h3><a href="moonlight-latte.html" target="_blank" aria-current="true">달빛 라떼</a></h3>
         <p>거품에 초승달을 그린 라떼</p>
         <p class="price">5,500원</p>
       </li>
@@ -210,7 +182,7 @@ footer a{font:400 28px/1.4 var(--display);text-decoration:none}
           <use href="#nut" x="170" y="262" width="30" height="18"/><use href="#nut" x="214" y="268" width="30" height="18" transform="rotate(-30 229 277)"/>
           <circle cx="214" cy="180" r="50" fill="#f6bd3c"/>
         </svg>
-        <h3><button type="button" aria-pressed="false">달빛 쌍화차</button></h3>
+        <h3><button type="button">달빛 쌍화차</button></h3>
         <p>노른자 달을 띄운 한 잔</p>
         <p class="price">8,000원</p>
       </li>
@@ -219,7 +191,7 @@ footer a{font:400 28px/1.4 var(--display);text-decoration:none}
           <use href="#cup"/><circle cx="200" cy="200" r="114" fill="#a8683c"/>
           <path d="M200 200c0-22 34-22 34 4 0 38-66 40-68-6-2-56 100-62 104 6" fill="none" stroke="#f4e3c8" stroke-width="11" stroke-linecap="round"/>
         </svg>
-        <h3><button type="button" aria-pressed="false">다방 커피</button></h3>
+        <h3><button type="button">다방 커피</button></h3>
         <p>커피 둘, 설탕 둘, 프림 둘</p>
         <p class="price">4,500원</p>
       </li>
@@ -228,7 +200,7 @@ footer a{font:400 28px/1.4 var(--display);text-decoration:none}
           <use href="#cup"/><circle cx="200" cy="200" r="114" fill="#f0b63a"/>
           <g fill="none" stroke-linecap="round" stroke-width="12"><path d="M136 170q30-34 66-18" stroke="#d98613"/><path d="M226 146q36 14 38 50" stroke="#fbe08a"/><path d="M146 226q20 40 62 36" stroke="#fbe08a"/><path d="M190 208q28 18 58-2" stroke="#d98613"/><path d="M232 252q18-6 28-22" stroke="#d98613"/></g>
         </svg>
-        <h3><button type="button" aria-pressed="false">생강 유자차</button></h3>
+        <h3><button type="button">생강 유자차</button></h3>
         <p>알싸하고 새콤달콤하게</p>
         <p class="price">6,000원</p>
       </li>
@@ -237,7 +209,7 @@ footer a{font:400 28px/1.4 var(--display);text-decoration:none}
           <use href="#cup"/><circle cx="200" cy="200" r="114" fill="#6e2530"/>
           <g fill="#fff8ec"><circle cx="172" cy="174" r="29"/><circle cx="236" cy="190" r="29"/><circle cx="190" cy="240" r="29"/></g>
         </svg>
-        <h3><button type="button" aria-pressed="false">새알 단팥죽</button></h3>
+        <h3><button type="button">새알 단팥죽</button></h3>
         <p>새알심 넣은 달콤한 팥죽</p>
         <p class="price">7,000원</p>
       </li>
@@ -277,37 +249,19 @@ const cards = [...document.querySelectorAll(".card")];
 const nameOf = c => c.querySelector("h3").textContent.trim();
 const behavior = matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth";
 
-// 달빛 라떼의 맛 슬라이드
-const slides = document.querySelector(".slides");
-const steps = [...document.querySelectorAll(".steps button")];
-const prev = document.querySelector(".prev"), next = document.querySelector(".next");
-const now = () => Math.round(slides.scrollLeft / (slides.clientWidth || 1));
-const go = (i, how = behavior) => slides.scrollTo({ left: i * slides.clientWidth, behavior: how });
-const mark = () => {
-  const i = now();
-  steps.forEach((b, n) => n === i ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current"));
-  prev.disabled = i === 0;
-  next.disabled = i === steps.length - 1;
-};
-slides.addEventListener("scroll", mark, { passive: true });
-steps.forEach((b, i) => b.addEventListener("click", () => go(i)));
-prev.addEventListener("click", () => go(now() - 1));
-next.addEventListener("click", () => go(now() + 1));
-
-// 메뉴 선택: 맛 슬라이드는 달빛 라떼(data-taste)에서만 보인다
+// 메뉴 선택: 달빛 라떼(data-photo) 카드는 링크라서 전용 페이지도 새 창으로 열린다
 const choose = card => {
-  cards.forEach(c => c.querySelector("button").setAttribute("aria-pressed", c === card));
+  cards.forEach(c => c.querySelector("h3>*").setAttribute("aria-current", c === card));
   $("v-name").textContent = nameOf(card);
   $("v-desc").textContent = card.querySelector("p").textContent;
   $("v-price").textContent = card.querySelector(".price").textContent;
-  const taste = "taste" in card.dataset;
-  $("taste").hidden = !taste;
-  $("big").hidden = taste;
-  if (taste) { go(0, "auto"); mark(); }
-  else $("big").replaceChildren(card.querySelector("svg").cloneNode(true));
+  const photo = "photo" in card.dataset;
+  $("photo").hidden = !photo;
+  $("big").hidden = photo;
+  if (!photo) $("big").replaceChildren(card.querySelector("svg").cloneNode(true));
   $("view").scrollIntoView({ block: "nearest", behavior });
 };
-cards.forEach(c => c.querySelector("button").addEventListener("click", () => choose(c)));
+cards.forEach(c => c.querySelector("h3>*").addEventListener("click", () => choose(c)));
 
 // 오늘의 추천: 고른 메뉴를 바로 보여 준다
 let last;
