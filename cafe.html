@@ -55,6 +55,9 @@ section{padding:clamp(72px,9vw,132px) var(--pad)}
 .info h3{font-size:clamp(38px,4.4vw,64px)}
 .info p{margin-top:8px;font-size:19px}
 .info .price{margin-top:22px;color:var(--caramel);font:400 34px/1.2 var(--display)}
+.kind{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.kind button{min-height:44px;padding:8px 18px;border:2px solid var(--caramel);border-radius:999px;background:none;color:inherit;font:500 16px/1.4 var(--body);cursor:pointer}
+.kind button[aria-pressed=true]{background:var(--caramel);color:var(--espresso)}
 .view>*{min-width:0}
 .view [hidden]{display:none}
 .big{display:grid;place-items:center;height:clamp(380px,42vw,540px);padding:32px;background:#120a06}
@@ -63,7 +66,7 @@ section{padding:clamp(72px,9vw,132px) var(--pad)}
 /* 달빛 라떼: 사진과 전용 페이지로 가는 버튼 */
 .photo{display:flex;justify-content:center;align-items:flex-end;height:clamp(380px,42vw,540px);padding:28px;background:linear-gradient(0deg,rgba(26,15,10,.7),rgba(26,15,10,0) 45%),url("img/coffee.jpg") 60% 74%/cover}
 
-.cards{list-style:none;padding:0;margin-top:20px;display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.cards{list-style:none;padding:0;margin-top:20px;display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
 .card{position:relative;background:var(--coffee);border-radius:16px;padding:22px 20px;display:flex;flex-direction:column}
 .card svg{width:70%;max-width:150px;margin:0 auto 18px}
 .card h3{font-size:24px}
@@ -90,7 +93,7 @@ section{padding:clamp(72px,9vw,132px) var(--pad)}
 footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 24px;padding:28px var(--pad) 36px;background:#120a06}
 footer a{font:400 28px/1.4 var(--display);text-decoration:none}
 
-@media (max-width:1000px){.cards{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:1300px){.cards{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:760px){
   .name{font-size:25px}
   .top{background:linear-gradient(rgba(26,15,10,.78),rgba(26,15,10,.5) 42%,rgba(26,15,10,0) 64%),linear-gradient(0deg,var(--espresso),rgba(26,15,10,0) 14%),var(--espresso) url("img/coffee.jpg") 72% 100%/cover no-repeat}
@@ -159,6 +162,7 @@ footer a{font:400 28px/1.4 var(--display);text-decoration:none}
         <h3 id="v-name">달빛 라떼</h3>
         <p id="v-desc">거품에 초승달을 그린 라떼</p>
         <p class="price" id="v-price">5,500원</p>
+        <div class="kind" id="v-kinds" role="group" aria-label="종류 선택" hidden></div>
       </div>
       <div class="photo" id="photo">
         <a class="btn" href="moonlight-latte.html" target="_blank">향, 첫 모금, 끝맛 보기</a>
@@ -177,6 +181,45 @@ footer a{font:400 28px/1.4 var(--display);text-decoration:none}
       </li>
       <li class="card">
         <svg viewBox="0 0 400 400" aria-hidden="true">
+          <use href="#cup"/><circle cx="200" cy="200" r="114" fill="#b06a34"/><circle cx="200" cy="200" r="105" fill="#2b150c"/>
+          <path d="M126 178a80 80 0 0 1 58-54" fill="none" stroke="#7a4a2c" stroke-width="10" stroke-linecap="round"/>
+        </svg>
+        <h3><button type="button">아메리카노</button></h3>
+        <p>진하게 내려 깔끔하게</p>
+        <p class="price">4,500원</p>
+      </li>
+      <li class="card">
+        <svg viewBox="0 0 400 400" aria-hidden="true">
+          <use href="#cup"/><circle cx="200" cy="200" r="114" fill="#a8683c"/>
+          <g transform="rotate(35 200 200)"><ellipse cx="200" cy="200" rx="50" ry="70" fill="#f4e3c8"/><path d="M200 132c-26 34 26 68 0 136" fill="none" stroke="#a8683c" stroke-width="11" stroke-linecap="round"/></g>
+        </svg>
+        <h3><button type="button">디카페인 커피</button></h3>
+        <p>늦은 밤에도 편하게</p>
+        <p class="price">5,000원부터</p>
+        <!-- 종류: 고르면 큰 화면의 이름, 설명, 가격이 바뀐다 -->
+        <ul class="kinds" hidden>
+          <li data-desc="카페인 걱정 없이 깔끔하게" data-price="5,000원">디카페인 아메리카노</li>
+          <li data-desc="따뜻한 우유를 넣어 부드럽게" data-price="5,500원">디카페인 라떼</li>
+          <li data-desc="달빛 라떼를 디카페인으로" data-price="6,000원">디카페인 달빛 라떼</li>
+        </ul>
+      </li>
+      <li class="card">
+        <svg viewBox="0 0 400 400" aria-hidden="true">
+          <circle cx="200" cy="200" r="196" fill="#8fb3a1"/><circle cx="200" cy="200" r="184" fill="#eef5f0"/>
+          <path d="M226 128l22-88" stroke="#2f5d75" stroke-width="14" stroke-linecap="round"/>
+          <path d="M130 150h140l-18 186a14 14 0 0 1-14 12h-76a14 14 0 0 1-14-12z" fill="#b9794a"/>
+          <path d="M139 240q30-22 61 0t61 0l-9 96a14 14 0 0 1-14 12h-76a14 14 0 0 1-14-12z" fill="#8a4f2a"/>
+          <g fill="#e3b68c"><rect x="152" y="182" width="26" height="26" rx="6" transform="rotate(14 165 195)"/><rect x="212" y="190" width="26" height="26" rx="6" transform="rotate(-18 225 203)"/><rect x="180" y="272" width="26" height="26" rx="6" transform="rotate(24 193 285)"/></g>
+          <path d="M126 152c-10-30 14-44 32-40 6-28 62-34 74-6 28-6 50 16 42 46z" fill="#fff"/>
+          <path d="M150 136q16-16 30 0t30 0 34-2" fill="none" stroke="#b5652b" stroke-width="8" stroke-linecap="round"/>
+          <rect x="118" y="146" width="164" height="16" rx="8" fill="#6f9886"/>
+        </svg>
+        <h3><button type="button">아이스 블렌디드</button></h3>
+        <p>얼음과 커피를 곱게 갈아서</p>
+        <p class="price">6,500원</p>
+      </li>
+      <li class="card">
+        <svg viewBox="0 0 400 400" aria-hidden="true">
           <use href="#ssanghwa"/>
           <use href="#jujube" x="112" y="206" width="42" height="42"/>
           <use href="#nut" x="170" y="262" width="30" height="18"/><use href="#nut" x="214" y="268" width="30" height="18" transform="rotate(-30 229 277)"/>
@@ -188,30 +231,12 @@ footer a{font:400 28px/1.4 var(--display);text-decoration:none}
       </li>
       <li class="card">
         <svg viewBox="0 0 400 400" aria-hidden="true">
-          <use href="#cup"/><circle cx="200" cy="200" r="114" fill="#a8683c"/>
-          <path d="M200 200c0-22 34-22 34 4 0 38-66 40-68-6-2-56 100-62 104 6" fill="none" stroke="#f4e3c8" stroke-width="11" stroke-linecap="round"/>
-        </svg>
-        <h3><button type="button">다방 커피</button></h3>
-        <p>커피 둘, 설탕 둘, 프림 둘</p>
-        <p class="price">4,500원</p>
-      </li>
-      <li class="card">
-        <svg viewBox="0 0 400 400" aria-hidden="true">
           <use href="#cup"/><circle cx="200" cy="200" r="114" fill="#f0b63a"/>
           <g fill="none" stroke-linecap="round" stroke-width="12"><path d="M136 170q30-34 66-18" stroke="#d98613"/><path d="M226 146q36 14 38 50" stroke="#fbe08a"/><path d="M146 226q20 40 62 36" stroke="#fbe08a"/><path d="M190 208q28 18 58-2" stroke="#d98613"/><path d="M232 252q18-6 28-22" stroke="#d98613"/></g>
         </svg>
         <h3><button type="button">생강 유자차</button></h3>
         <p>알싸하고 새콤달콤하게</p>
         <p class="price">6,000원</p>
-      </li>
-      <li class="card">
-        <svg viewBox="0 0 400 400" aria-hidden="true">
-          <use href="#cup"/><circle cx="200" cy="200" r="114" fill="#6e2530"/>
-          <g fill="#fff8ec"><circle cx="172" cy="174" r="29"/><circle cx="236" cy="190" r="29"/><circle cx="190" cy="240" r="29"/></g>
-        </svg>
-        <h3><button type="button">새알 단팥죽</button></h3>
-        <p>새알심 넣은 달콤한 팥죽</p>
-        <p class="price">7,000원</p>
       </li>
     </ul>
   </section>
@@ -255,6 +280,22 @@ const choose = card => {
   $("v-name").textContent = nameOf(card);
   $("v-desc").textContent = card.querySelector("p").textContent;
   $("v-price").textContent = card.querySelector(".price").textContent;
+  // 종류가 있는 메뉴(디카페인 커피)는 첫 번째 종류부터 보여 준다
+  const kinds = [...card.querySelectorAll(".kinds li")].map(k => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = k.textContent;
+    b.addEventListener("click", () => {
+      kinds.forEach(o => o.setAttribute("aria-pressed", o === b));
+      $("v-name").textContent = k.textContent;
+      $("v-desc").textContent = k.dataset.desc;
+      $("v-price").textContent = k.dataset.price;
+    });
+    return b;
+  });
+  $("v-kinds").replaceChildren(...kinds);
+  $("v-kinds").hidden = !kinds.length;
+  if (kinds.length) kinds[0].click();
   const photo = "photo" in card.dataset;
   $("photo").hidden = !photo;
   $("big").hidden = photo;
