@@ -4158,7 +4158,9 @@ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catc
     $("gForm").innerHTML=form?form.html:""}
   function gateBlock(){gate("저장 공간을 열 수 없습니다","브라우저의 비공개(시크릿) 창이거나 저장이 막혀 있습니다. 일반 창에서 다시 열어 주세요.")}
   function gField(id,label,type,extra){return '<label for="'+id+'">'+label+'</label><input id="'+id+'" type="'+type+'" autocapitalize="none" spellcheck="false" '+(extra||"")+'>'}
-  function showSetup(){var again=!!Object.keys(USERS).length;
+  /* 처음 온 브라우저: 계정을 만든 적도 로그인한 적도 없고, 미리 넣어 둔 기본 계정(created 값으로 구분)만 있는 상태 */
+  function firstVisit(){var id="";try{id=localStorage.getItem(KEY+":lastid")||""}catch(e){}return !id&&Object.keys(USERS).every(function(k){return USERS[k].created===1797897600000})}
+  function showSetup(){var again=!firstVisit();
     gate(again?"비밀번호 다시 정하기":"처음 한 번만 계정 만들기",again?"쓰던 아이디를 적고 새 비밀번호를 정하세요. 등록된 자료는 그대로 남습니다.":"이 브라우저에는 아직 계정이 없습니다. 한 번 만들면 저장되어 다음부터는 바로 들어갑니다. 계정과 자료는 이 브라우저에만 저장됩니다.",{mode:"setup",
     html:gField("gName","이름","text",'autocomplete="name"')+gField("gId","아이디 (영문·숫자 3자 이상)","text",'autocomplete="username"')+gField("gPw","비밀번호 (4자 이상)","password",'autocomplete="new-password"')+gField("gPw2","비밀번호 확인","password",'autocomplete="new-password"')+
       '<button class="btn primary" type="submit" id="gGo">'+(again?"저장하고 들어가기":"계정 만들기")+'</button>'+'<button class="glink" type="button" id="gBack">로그인 화면으로</button>'})}
@@ -4175,12 +4177,13 @@ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catc
   document.addEventListener("visibilitychange",function(){if(!document.hidden&&ME&&!ME.view&&USERS[ME.id])keepLogin(ME.id,ME.hash)});
   function showLogin(msg){ME=null;if(!(NET&&NET.viewer))document.documentElement.classList.remove("guview");
     if(!msg&&!VIEWSKIP&&viewLink()&&NET){enterView();return}
-    /* 저장된 계정이 없어도 계정 만들기 화면을 바로 띄우지 않고 늘 로그인 화면을 먼저 보여 줌 */
-    var none=!Object.keys(USERS).length;if(none&&!NET.owner){gate("계정 없음","관리자가 아직 사용자 계정을 만들지 않았습니다.");return}
+    /* 처음 온 브라우저에서는 계정 만들기 화면을, 그 뒤로는 늘 로그인 화면을 보여 줌 */
+    var none=firstVisit();if(!Object.keys(USERS).length&&!NET.owner){gate("계정 없음","관리자가 아직 사용자 계정을 만들지 않았습니다.");return}
     var s=savedLogin("sessionStorage");if(!valid(s))s=savedLogin("localStorage");var old=expired(s);
     if(!msg&&valid(s)){enter(s.id);return}
+    if(!msg&&none&&NET.owner){showSetup();return}
     gate("로그인","",{mode:"login",html:gField("gId","아이디","text",'autocomplete="username"')+gField("gPw","비밀번호","password",'autocomplete="current-password"')+'<label class="gkeep"><input type="checkbox" id="gKeep" checked> 로그인 유지 (마지막 접속 후 '+LOGIN_DAYS+'일 동안 바로 입장)</label><button class="btn primary" type="submit" id="gGo">로그인</button>'+(NET.owner?'<button class="glink" type="button" id="gSetup">'+(none?"처음이신가요? 계정 만들기":"비밀번호를 잊으셨나요?")+'</button>':'')});
-    $("gId").value=lastId();if(old&&!msg)$("gMsg").textContent="오랫동안 접속하지 않아 로그아웃되었습니다. 다시 로그인해 주세요.";if(msg)$("gErr").textContent=msg}
+    $("gId").value=none?"":lastId();if(old&&!msg)$("gMsg").textContent="오랫동안 접속하지 않아 로그아웃되었습니다. 다시 로그인해 주세요.";if(msg)$("gErr").textContent=msg}
   function hashPw(pw,salt){var enc=new TextEncoder();return crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveBits"]).then(function(key){
     return crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode(salt),iterations:100000,hash:"SHA-256"},key,256)}).then(function(b){return [].map.call(new Uint8Array(b),function(x){return ("0"+x.toString(16)).slice(-2)}).join("")})}
   function newSalt(){return [].map.call(crypto.getRandomValues(new Uint8Array(16)),function(x){return ("0"+x.toString(16)).slice(-2)}).join("")}
