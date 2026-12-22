@@ -1914,7 +1914,11 @@ var first=null;
 function seed(){var D=window.SITE_SEED;if(!D)return Promise.resolve();return write(function(s){var q=s.get("meta/seed");q.onsuccess=function(){if(q.result)return;
   var a=s.get("meta/app");a.onsuccess=function(){if(!a.result)s.put({init:Date.now(),old:true},"meta/app");
     Object.keys(D).forEach(function(p){var g=s.get(p);g.onsuccess=function(){if(!g.result)s.put(D[p],p)}});s.put({at:Date.now()},"meta/seed")}}})}
-function docs(){return first||(first=seed().then(function(){return all("docs")}))}
+/* 기본 계정: 어느 브라우저에서나 로그인할 수 있게 한 번만 넣는다. 같은 아이디가 이미 있으면 그대로 두고, 삭제한 뒤에는 다시 넣지 않는다. 비밀번호는 원문 대신 해시만 적는다 */
+var ACCT={id:"aaa",name:"이순신",role:"super",team:"",salt:"3dd5531ed9553bbded502fa89495c489",hash:"70d34c8e627b4d535af6fff1394cd31da8d20bbaca24fe9e2196087ec7987c37",active:true,created:1797897600000};
+function acct(){return write(function(s){var q=s.get("meta/acct");q.onsuccess=function(){if(q.result)return;
+  var g=s.get("users/"+ACCT.id);g.onsuccess=function(){if(!g.result)s.put(ACCT,"users/"+ACCT.id);s.put({at:Date.now()},"meta/acct")}}})}
+function docs(){return first||(first=seed().then(acct).then(function(){return all("docs")}))}
 try{bc=new BroadcastChannel(NAME);bc.onmessage=function(e){var m=e.data;if(!m||m.from===TAB)return;
   if(m.reload){location.reload();return}
   if(m.blob){addUrl(m.blob);return}
@@ -4190,7 +4194,7 @@ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catc
     if(!name){err.textContent="이름을 입력하세요.";return}if(!ID_RULE.test(id)){err.textContent="아이디는 영문·숫자로 시작하는 3자 이상이어야 합니다.";return}
     if(pw.length<4){err.textContent="비밀번호는 4자 이상이어야 합니다.";return}if(pw!==$("gPw2").value){err.textContent="비밀번호 확인이 다릅니다.";return}
     if(!NET.owner)return;err.textContent="저장 중…";var salt=newSalt();
-    hashPw(pw,salt).then(function(h){var old=USERS[id]||{},u={id:id,name:name,role:"admin",team:old.team||"",salt:salt,hash:h,active:true,created:old.created||Date.now()};
+    hashPw(pw,salt).then(function(h){var old=USERS[id]||{},u={id:id,name:name,role:old.role==="super"?"super":"admin",team:old.team||"",salt:salt,hash:h,active:true,created:old.created||Date.now()};
       return NET.db.doc("users/"+id).set(u).then(function(){USERS[id]=u;enter(id,true)})}).catch(function(){err.textContent="계정을 저장하지 못했습니다. 브라우저 저장 공간을 확인하세요."})}
   $("gate").addEventListener("click",function(e){if(e.target.closest("#gSetup"))showSetup();else if(e.target.closest("#gBack"))showLogin(" ")});
   $("gForm").addEventListener("submit",function(e){e.preventDefault();gateGo()});
