@@ -60,6 +60,7 @@ section{padding:clamp(72px,9vw,132px) var(--pad)}
 .kind button[aria-pressed=true]{background:var(--caramel);color:var(--espresso)}
 .view>*{min-width:0}
 .view [hidden]{display:none}
+.view:has(.big[hidden]){grid-template-columns:1fr;min-height:clamp(380px,42vw,540px);text-align:center}
 .big{display:grid;place-items:center;height:clamp(380px,42vw,540px);padding:32px;background:#120a06}
 .big svg{width:min(100%,380px);max-height:100%}
 
@@ -73,6 +74,9 @@ section{padding:clamp(72px,9vw,132px) var(--pad)}
 .card h3>*:focus-visible::after{outline:3px solid var(--caramel);outline-offset:4px}
 .card p{margin-top:4px;font-size:16px;line-height:1.5}
 .card .price{margin-top:auto;padding-top:12px;color:var(--caramel);font:400 22px/1.2 var(--display)}
+.card.text{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 20px}
+.card.text p{margin-top:0}
+.card.text .price{margin-left:auto;padding-top:0}
 .card:has([aria-current=true]){box-shadow:inset 0 0 0 3px var(--caramel)}
 @media (hover:hover) and (prefers-reduced-motion:no-preference){.card{transition:transform .25s}.card:hover{transform:translateY(-6px)}}
 
@@ -108,6 +112,9 @@ footer a{font:400 28px/1.4 var(--display);text-decoration:none}
   .info{padding:22px}
   .info .price{margin-top:12px;font-size:28px}
   .big{height:360px}
+  .view:has(.big[hidden]){min-height:0;text-align:left}
+  .card.text{flex-direction:column}
+  .card.text .price{margin-left:0;padding-top:8px}
   .sig{justify-content:flex-start;min-height:680px;padding-top:56px;background:linear-gradient(rgba(26,15,10,.9),rgba(26,15,10,.6) 48%,rgba(26,15,10,0) 72%),var(--espresso) url("img/coffee.jpg") 76% 100%/cover no-repeat}
   .cards{grid-template-columns:1fr 1fr;gap:12px}
   .card{padding:18px 16px}
@@ -249,6 +256,12 @@ footer a{font:400 28px/1.4 var(--display);text-decoration:none}
         <p>알싸하고 새콤달콤하게</p>
         <p class="price">6,000원</p>
       </li>
+      <!-- 달빛 라떼는 그림 없이 문구만. 사진은 아래 시그니처 섹션에 있다 -->
+      <li class="card text">
+        <h3><button type="button">달빛 라떼</button></h3>
+        <p>거품에 초승달을 그린 라떼</p>
+        <p class="price">5,500원</p>
+      </li>
     </ul>
   </section>
 
@@ -315,7 +328,10 @@ const choose = (card, scroll = true) => {
   $("v-kinds").replaceChildren(...kinds);
   $("v-kinds").hidden = !kinds.length;
   if (kinds.length) kinds[0].click();
-  $("big").replaceChildren(card.querySelector("svg").cloneNode(true));
+  // 그림이 없는 메뉴(달빛 라떼)는 문구만 보여 준다
+  const art = card.querySelector("svg");
+  $("big").hidden = !art;
+  $("big").replaceChildren(...(art ? [art.cloneNode(true)] : []));
   if (scroll) $("view").scrollIntoView({ block: "nearest", behavior });
 };
 cards.forEach(c => c.querySelector("h3>*").addEventListener("click", () => choose(c)));
