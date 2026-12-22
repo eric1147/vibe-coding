@@ -82,6 +82,139 @@ section{padding-bottom:clamp(88px,11vw,150px);scroll-margin-top:32px}
   .photos li:first-child,.photos li:last-child{grid-area:auto/span 2;aspect-ratio:3/2}
 }
 
+/* 추억 기록: 데일리 · 위클리 · 라떼의 하루 · 산책 */
+.jump{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:30px;padding-inline:20px}
+.jump a,.b{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:8px 22px;border:0;border-radius:999px;font:400 18px/1.3 var(--display);text-decoration:none;cursor:pointer}
+.jump a{background:#fff;color:var(--ink)}
+.b{background:var(--ink);color:#fff}
+.b.soft{background:#fff;color:var(--ink)}
+.b.del{background:none;color:#b3264a;margin-right:auto;padding-inline:4px}
+.jump a:hover,.b.soft:hover{background:var(--butter)}
+.b:not(.soft,.del):hover{background:var(--ink-soft)}
+.top2{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px 24px}
+.sub{margin-top:8px;color:var(--ink-soft)}
+.none{color:var(--ink-soft)}
+.shot{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;border-radius:26px;overflow:hidden}
+.shot img{display:block;width:100%;height:100%;object-fit:cover}
+
+.today{margin-top:32px;background:var(--pink);border-radius:44px;padding:clamp(20px,3vw,36px)}
+.today .none{padding:clamp(30px,6vw,70px) 0;text-align:center;font-size:20px}
+.moments{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:22px}
+.moments .shot{aspect-ratio:4/3}
+.moments h3{font-size:25px;margin-top:12px}
+.moments p{color:var(--ink-soft);white-space:pre-line}
+.edit{padding:6px 0;border:0;background:none;color:var(--ink-soft);font:400 16px/1.4 var(--body);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.more{display:flex;gap:8px;margin-top:8px}
+.more .shot{width:64px;height:64px;aspect-ratio:auto;border-radius:16px}
+
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:clamp(8px,1vw,14px);margin-top:28px}
+.week button{display:flex;flex-direction:column;width:100%;height:100%;padding:0;border:0;border-radius:26px;overflow:hidden;background:#fff;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.week button[aria-current]{box-shadow:0 0 0 4px var(--bow)}
+.week i{display:grid;place-items:center;width:100%;aspect-ratio:3/4;background:var(--mint);font:400 34px/1 var(--display);color:#3f8a62}
+.week img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
+.week b{padding:10px 14px 0;font:400 20px/1.2 var(--display)}
+.week small{padding:2px 14px 12px;font-size:15px;color:var(--ink-soft)}
+.week button:disabled{opacity:.5;cursor:default}
+.sum{margin-top:20px;font:400 22px/1.5 var(--display)}
+
+.find{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.find input,.find select{flex:1 1 200px;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips button{min-height:44px;padding:6px 18px;border:2px solid var(--ink);border-radius:999px;background:none;color:inherit;font:400 17px/1.3 var(--body);cursor:pointer}
+.chips [aria-pressed=true]{background:var(--ink);color:#fff}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:16px;margin-top:24px}
+.days button{display:block;width:100%;height:100%;padding:10px 10px 18px;border:0;border-radius:30px;background:#fff;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.days [aria-pressed=true]{box-shadow:0 0 0 4px var(--leash)}
+.days img,.days i{display:grid;place-items:center;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:22px;background:var(--butter);font:400 26px/1 var(--display)}
+.days b,.days span{display:block;margin:10px 8px 0;font:400 21px/1.3 var(--display)}
+.days span{margin-top:2px;font:400 16px/1.5 var(--body);color:var(--ink-soft)}
+.one{margin-top:28px;background:var(--butter);border-radius:44px;padding:clamp(24px,4vw,48px);scroll-margin:20px}
+.one h3{font-size:clamp(26px,3vw,36px);margin-bottom:22px}
+.line{border-left:8px solid var(--leash);padding-left:clamp(18px,3vw,36px)}
+.line li+li{margin-top:34px}
+.line time{font-size:22px;color:#0d7078}
+.line h4{font:400 25px/1.3 var(--display)}
+.line p{color:var(--ink-soft);white-space:pre-line}
+.pics{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
+.pics .shot{width:min(100%,250px);aspect-ratio:4/3}
+
+.total{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px;background:var(--mint);border-radius:44px;padding:clamp(22px,3vw,36px)}
+.total dd{margin:0;font:400 clamp(30px,5vw,56px)/1.1 var(--display)}
+.total dt{color:#2f6b4c}
+.walks li{display:grid;grid-template-columns:110px 1fr auto;gap:4px 22px;align-items:center;padding:20px 0;border-bottom:2px solid #c3cff0}
+.walks .shot,.walks i{width:110px;height:84px;border-radius:20px}
+.walks i{display:block;background:var(--mint)}
+.walks h3{font-size:23px}
+.walks p{color:var(--ink-soft);white-space:pre-line}
+.walks+.b{margin-top:22px}
+
+.since{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin-top:22px;padding:6px 20px;border:0;background:none;color:inherit;font:400 clamp(20px,2.2vw,26px)/1.4 var(--display);cursor:pointer;text-decoration:underline wavy var(--bow) 2px;text-underline-offset:8px}
+.like{position:relative}
+.like .shot{aspect-ratio:300/220}
+.like .edit{margin:8px 14px 0}
+#story{--x:clamp(30px,4vw,56px)}
+#story .day{margin-top:32px;padding-left:calc(var(--x) + clamp(34px,5vw,70px));background:#fff}
+#story .day li{display:grid;grid-template-columns:minmax(150px,.7fr) 1fr auto;align-items:center;gap:8px 24px}
+#story .shot{width:150px;aspect-ratio:4/3}
+#story time{font-size:22px}
+.letters{columns:3 300px;column-gap:20px;margin-top:32px}
+.letters li{break-inside:avoid;margin-bottom:20px;background:var(--pink);border-radius:32px;padding:26px 26px 16px}
+.letters li:nth-child(3n+2){background:var(--butter)}
+.letters li:nth-child(3n){background:var(--mint)}
+.letters p{white-space:pre-line}
+.letters b{display:block;margin-top:14px;font:400 20px/1.3 var(--display)}
+.letters small{font-size:15px;color:var(--ink-soft)}
+.letters .edit{display:block}
+#photos>.wrap>.b{margin-top:20px}
+
+.keep{background:#fff;border-radius:36px;padding:clamp(22px,3vw,36px)}
+.keep h2{font-size:28px}
+.keep p{margin:8px 0 18px;color:var(--ink-soft)}
+.keep div{display:flex;flex-wrap:wrap;gap:10px}
+.keep .b.soft{background:var(--sky)}
+#msg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9;max-width:calc(100% - 32px);padding:12px 24px;border-radius:999px;background:var(--ink);color:#fff}
+#msg:empty{display:none}
+
+dialog{margin:auto;border:0;padding:0;color:var(--ink);max-width:calc(100% - 24px)}
+dialog::backdrop{background:rgba(48,30,66,.72)}
+#form,#letter,#dates{width:560px;border-radius:36px;background:#fff}
+:is(#form,#letter,#dates) form{padding:clamp(20px,4vw,34px);display:grid;gap:16px}
+:is(#form,#letter,#dates) h2{font-size:32px}
+:is(#form,#letter,#dates) label,#form legend{font:400 17px/1.4 var(--display)}
+:is(#form,#letter,#dates) fieldset{border:0;padding:0;min-width:0}
+input,select,textarea{display:block;width:100%;min-height:48px;padding:10px 16px;border:2px solid #b9add0;border-radius:18px;background:#fff;color:var(--ink);font:400 17px/1.5 var(--body)}
+:is(#form,#letter,#dates) label>:is(input,select,textarea){margin-top:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two>*{min-width:0}
+.kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.kinds label{position:relative;display:grid;place-items:center;min-height:48px;border-radius:18px;background:var(--sky);cursor:pointer}
+.kinds input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.kinds label:has(:checked){background:var(--ink);color:#fff}
+.kinds label:has(:focus-visible){outline:3px solid var(--bow);outline-offset:3px}
+.pre{display:flex;flex-wrap:wrap;gap:10px}
+.pre button{position:relative;width:84px;height:84px;padding:0;border:0;border-radius:18px;overflow:hidden;cursor:pointer}
+.pre img{width:100%;height:100%;object-fit:cover}
+.pre span{position:absolute;inset:auto 0 0;background:rgba(48,30,66,.8);color:#fff;font:400 14px/1.7 var(--body)}
+.err{color:#b3264a}
+.err:empty{display:none}
+.acts{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+dialog .acts .soft{background:var(--sky)}
+[hidden]{display:none!important}
+#big{background:none;text-align:center}
+#big img{display:block;max-width:100%;max-height:calc(100dvh - 130px);border-radius:26px}
+#big p{margin-top:12px;color:#fff;white-space:pre-line}
+#big .b{margin-top:14px}
+@media(max-width:760px){
+  .week{grid-template-columns:repeat(7,42vw);overflow-x:auto;margin-inline:-20px;padding:6px 20px 14px;scroll-snap-type:x proximity;scroll-padding:20px}
+  .week li{scroll-snap-align:start}
+  .walks li{grid-template-columns:84px 1fr}
+  .walks .shot,.walks i{width:84px;height:84px}
+  .walks .edit{grid-column:2;justify-self:start}
+  .today,.one,.total{border-radius:36px}
+  #story .day li{display:block;padding:16px 0}
+  #story .shot{margin:10px 0 4px;width:100%}
+}
+
 /* 스크롤하면 나타나기: .js 는 아래 스크립트가 붙인다. 스크립트가 없거나 움직임 줄이기 설정이면 그냥 보인다 */
 @media screen and (prefers-reduced-motion:no-preference){
   .js .rise{opacity:0;transform:translateY(70px)}
@@ -110,6 +243,10 @@ section{padding-bottom:clamp(88px,11vw,150px);scroll-margin-top:32px}
   <h1 id="name">라떼</h1>
   <!-- ▼ 한 줄 소개 -->
   <p>산책 소리에 제일 먼저 일어나는 골든 리트리버 아가씨입니다.</p>
+  <button class="since" type="button" id="since"></button>
+  <nav class="jump" aria-label="추억 기록">
+    <a href="#daily">데일리 라떼</a><a href="#weekly">위클리 라떼</a><a href="#oneday">라떼의 하루</a><a href="#walk">산책</a><a href="#story">추억 연대기</a><a href="#photos">앨범</a><a href="#letters">라떼에게 쓰는 편지</a>
+  </nav>
 </div>
 
 <section id="likes"><div class="wrap rise">
@@ -173,6 +310,7 @@ section{padding-bottom:clamp(88px,11vw,150px);scroll-margin-top:32px}
 
 <section id="photos"><div class="wrap rise">
   <h2>사진</h2>
+  <div class="chips" id="years" role="group" aria-label="연도별 앨범" hidden></div>
   <!-- 사진 넣기: <li>사진 1</li> 을 <li><img src="사진파일.jpg" alt="사진 설명"></li> 로 바꾸면 상자에 맞게 채워집니다 -->
   <ul class="photos">
     <li>사진 1</li>
@@ -182,8 +320,86 @@ section{padding-bottom:clamp(88px,11vw,150px);scroll-margin-top:32px}
     <li>사진 5</li>
     <li>사진 6</li>
   </ul>
+  <button class="b soft" type="button" id="morePic" hidden>사진 더 보기</button>
 </div></section>
+
+<!-- 추억 기록: 사진과 글은 서버가 아니라 이 브라우저(IndexedDB)에 저장된다 -->
+<section id="daily"><div class="wrap rise">
+  <div class="top2"><div><h2>데일리 라떼</h2><p class="sub" id="todayDate"></p></div><button class="b" type="button" data-add="daily">오늘 모습 남기기</button></div>
+  <div class="today" id="todayBox"></div>
+</div></section>
+
+<section id="weekly"><div class="wrap rise">
+  <div class="top2"><div><h2>위클리 라떼</h2><p class="sub" id="weekDate"></p></div>
+    <div class="acts"><button class="b soft" type="button" id="prevW">지난주</button><button class="b soft" type="button" id="thisW">이번 주</button><button class="b soft" type="button" id="nextW">다음 주</button></div></div>
+  <ul class="week" id="week"></ul>
+  <p class="sum" id="weekSum"></p>
+</div></section>
+
+<section id="oneday"><div class="wrap rise">
+  <div class="top2"><div><h2>라떼의 하루</h2><p class="sub">특별한 날을 찾아 그날 하루를 다시 봅니다.</p></div><button class="b" type="button" data-add="special">특별한 날 남기기</button></div>
+  <div class="find"><input type="search" id="q" placeholder="제목, 메모, 장소로 찾기" aria-label="기록 검색"><select id="ym" aria-label="연월"></select></div>
+  <div class="chips" id="chips" role="group" aria-label="특별한 날 종류"></div>
+  <ul class="days" id="days"></ul>
+  <div class="one" id="one" hidden></div>
+</div></section>
+
+<section id="walk"><div class="wrap rise">
+  <div class="top2"><div><h2>산책</h2><p class="sub" id="walkMonth"></p></div><button class="b" type="button" data-add="walk">산책 기록하기</button></div>
+  <dl class="total" id="total"></dl>
+  <ul class="walks" id="walks"></ul>
+  <button class="b soft" type="button" id="moreWalk" hidden>산책 더 보기</button>
+</div></section>
+
+<section id="story"><div class="wrap rise">
+  <div class="top2"><div><h2>추억 연대기</h2><p class="sub">처음 만난 날부터 특별한 날을 산책줄 따라 이어 봅니다.</p></div><button class="b" type="button" data-add="special">추억 잇기</button></div>
+  <div class="day"><div class="leash" aria-hidden="true"><svg viewBox="0 0 44 66"><path fill="none" stroke="var(--leash)" stroke-width="10" stroke-linejoin="round" d="M22 0V6C22 18 6 24 6 42A16 16 0 0 0 38 42C38 24 22 18 22 6"/></svg></div><ol id="line"></ol></div>
+</div></section>
+
+<section id="letters"><div class="wrap rise">
+  <div class="top2"><div><h2>라떼에게 쓰는 편지</h2><p class="sub">하고 싶은 말을 한마디씩 남겨 주세요.</p></div><button class="b" type="button" id="write">편지 쓰기</button></div>
+  <ul class="letters" id="mail"></ul>
+</div></section>
+
+<section id="keep"><div class="wrap"><div class="keep">
+  <h2>추억 보관</h2>
+  <p>사진과 글은 지금 쓰는 이 브라우저에만 저장되어 다른 사람에게 보이지 않습니다. 다른 기기로 옮기거나 잃어버리지 않으려면 가끔 백업해 주세요.</p>
+  <div><button class="b soft" type="button" id="save">백업 파일 저장</button><button class="b soft" type="button" id="load">백업 불러오기</button><input type="file" id="loadFile" accept=".json,application/json" hidden></div>
+</div></div></section>
 </main>
+
+<dialog id="form" aria-labelledby="fTitle"><form novalidate>
+  <h2 id="fTitle">오늘 모습 남기기</h2>
+  <fieldset><legend>종류</legend><div class="kinds">
+    <label><input type="radio" name="type" value="daily">일상</label><label><input type="radio" name="type" value="special">특별한 날</label><label><input type="radio" name="type" value="walk">산책</label></div></fieldset>
+  <div class="two"><label>날짜<input type="date" name="date" required></label><label>시각<input type="time" name="time"></label></div>
+  <label data-for="special">어떤 날인가요?<select name="tag"></select></label>
+  <label data-for="walk">장소<input name="place" maxlength="60"></label>
+  <div class="two" data-for="walk"><label>시간(분)<input type="number" name="min" min="0" max="1440" inputmode="numeric"></label><label>거리(km)<input type="number" name="km" min="0" max="100" step="0.1" inputmode="decimal"></label></div>
+  <label>사진<input type="file" name="files" accept="image/*" multiple></label>
+  <div class="pre" id="pre"></div>
+  <label>한 줄 제목<input name="title" maxlength="60"></label>
+  <label>메모<textarea name="memo" rows="3" maxlength="2000"></textarea></label>
+  <p class="err" id="err" role="alert"></p>
+  <div class="acts"><button class="b del" type="button" id="fDel">삭제</button><button class="b soft" type="button" id="fNo">취소</button><button class="b" type="submit">저장</button></div>
+</form></dialog>
+<dialog id="letter" aria-labelledby="lTitle"><form novalidate>
+  <h2 id="lTitle">라떼에게</h2>
+  <label>편지<textarea name="memo" rows="6" maxlength="3000"></textarea></label>
+  <div class="two"><label>쓴 사람<input name="title" maxlength="30"></label><label>날짜<input type="date" name="date"></label></div>
+  <p class="err" id="lErr" role="alert"></p>
+  <div class="acts"><button class="b del" type="button" id="lDel">삭제</button><button class="b soft" type="button" id="lNo">취소</button><button class="b" type="submit">저장</button></div>
+</form></dialog>
+<dialog id="dates" aria-labelledby="dTitle"><form novalidate>
+  <h2 id="dTitle">라떼의 날짜</h2>
+  <label>처음 만난 날<input type="date" name="met"></label>
+  <label>생일<input type="date" name="birth"></label>
+  <p class="err" id="dErr" role="alert"></p>
+  <div class="acts"><button class="b soft" type="button" id="dNo">취소</button><button class="b" type="submit">저장</button></div>
+</form></dialog>
+<input type="file" id="likeFile" accept="image/*" hidden>
+<dialog id="big" aria-label="사진 크게 보기"><img alt=""><p></p><button class="b soft" type="button">닫기</button></dialog>
+<p id="msg" role="status"></p>
 
 <script>
 (function(){
@@ -200,6 +416,139 @@ section{padding-bottom:clamp(88px,11vw,150px);scroll-margin-top:32px}
   },{rootMargin:'1000000px 0px -15% 0px'});
   document.querySelectorAll('section').forEach(function(s){io.observe(s)});
   document.documentElement.classList.add('js');
+})();
+</script>
+<script>
+/* 추억 기록. 기록 하나 = {id,date,time,type,tag,title,memo,place,min,km,photos:[Blob],at} */
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)},TAGS=["생일","첫 순간","여행","친구","미용·병원","그 밖"],W="일월화수목금토";
+var DB,all=[],recs=[],year="전체",picN=12,mail=null,likeI=0,ART=[].map.call(document.querySelectorAll("#likes .cards svg"),function(x){return x}),BLANK=[].slice.call(document.querySelectorAll(".photos li")),urls=new Map(),off=0,tag="특별한 날",sel="",walkN=6,edit=null,pics=[],today="",bc=null;
+function ymd(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function day(s){var a=s.split("-");return new Date(+a[0],a[1]-1,+a[2])}
+function ko(s,y){var d=day(s);return (y?d.getFullYear()+"년 ":"")+(d.getMonth()+1)+"월 "+d.getDate()+"일 "+W[d.getDay()]+"요일"}
+function el(t,o){var e=document.createElement(t);Object.keys(o||{}).forEach(function(k){if(k in e)e[k]=o[k];else e.setAttribute(k,o[k])});for(var i=2;i<arguments.length;i++)if(arguments[i])e.append(arguments[i]);return e}
+function url(b){if(!urls.has(b))urls.set(b,URL.createObjectURL(b));return urls.get(b)}
+function say(t){$("msg").textContent=t;clearTimeout(say.t);say.t=setTimeout(function(){$("msg").textContent=""},3500)}
+function name(r){return r.title||(r.type==="walk"?(r.place?r.place+" 산책":"산책"):r.type==="special"?r.tag:"라떼의 순간")}
+function facts(r){return [r.place&&r.title?r.place:"",r.min?r.min+"분":"",r.km?r.km+"km":""].filter(Boolean).join(" · ")}
+function on(d){return recs.filter(function(r){return r.date===d})}
+function cover(l){for(var i=l.length-1;i>=0;i--)if(l[i].photos.length)return l[i].photos[0];return null}
+
+/* 저장소 */
+function open(){return new Promise(function(ok,no){var q=indexedDB.open("latte-memories",1);q.onupgradeneeded=function(){q.result.createObjectStore("recs",{keyPath:"id"})};q.onsuccess=function(){ok(q.result)};q.onerror=function(){no(q.error)}})}
+function tx(fn){return new Promise(function(ok,no){if(!DB){no(new Error("db"));return}var t=DB.transaction("recs","readwrite");t.oncomplete=function(){if(bc)bc.postMessage(1);ok()};t.onabort=function(){no(t.error)};fn(t.objectStore("recs"))})}
+function read(){return new Promise(function(ok,no){var q=DB.transaction("recs").objectStore("recs").getAll();q.onsuccess=function(){all=q.result.sort(function(a,b){return (a.date+(a.time||"99")+a.at)<(b.date+(b.time||"99")+b.at)?-1:1});recs=all.filter(function(r){return ["daily","special","walk"].indexOf(r.type)>=0});urls.forEach(function(u){URL.revokeObjectURL(u)});urls.clear();draw();ok()};q.onerror=function(){no(q.error)}})}
+function why(e){return e&&e.name==="QuotaExceededError"?"저장 공간이 부족합니다. 기기의 공간을 비운 뒤 다시 해 주세요.":"저장하지 못했습니다. 시크릿 창이라면 일반 창에서 열어 주세요."}
+
+/* 사진: 긴 쪽 1600px JPEG로 줄여 저장 */
+function shrink(f){return new Promise(function(ok,no){var u=URL.createObjectURL(f),i=new Image();i.onerror=function(){URL.revokeObjectURL(u);no(new Error("img"))};
+  i.onload=function(){var k=Math.min(1,1600/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){b?ok(b):no(new Error("img"))},"image/jpeg",.85)};i.src=u})}
+function shot(b,t,r){return el("button",{type:"button",className:"shot",onclick:function(){var i=$("big").querySelector("img");i.src=url(b);i.alt=t;$("big").querySelector("p").textContent=r?[ko(r.date,true)+(r.place?" · "+r.place:""),name(r)+(r.memo?"\n"+r.memo:"")].join("\n"):"";$("big").showModal()}},el("img",{src:url(b),alt:t}))}
+function fix(r){return el("button",{type:"button",className:"edit",textContent:"고치기","aria-label":name(r)+" 고치기",onclick:function(){form(r)}})}
+
+/* 화면 */
+function draw(){today=ymd(new Date());daily();weekly();found();walks();likes();since();album();story();letters()}
+function daily(){$("todayDate").textContent=ko(today,true);var l=on(today),b=$("todayBox");
+  if(!l.length){b.replaceChildren(el("p",{className:"none",textContent:"아직 오늘 모습이 없어요. 지금 라떼는 뭐 하고 있나요?"}));return}
+  b.replaceChildren(el("ul",{className:"moments"}));l.forEach(function(r){var more=null;
+    if(r.photos.length>1){more=el("div",{className:"more"});r.photos.slice(1).forEach(function(p){more.append(shot(p,name(r),r))})}
+    b.firstChild.append(el("li",{},r.photos[0]?shot(r.photos[0],name(r),r):null,more,el("h3",{textContent:name(r)}),el("p",{textContent:[r.time,facts(r),r.memo].filter(Boolean).join("\n")}),fix(r)))})}
+function weekly(){var d=day(today);d.setDate(d.getDate()-(d.getDay()+6)%7+off*7);var n=0,w=0,m=0,c=0,u=$("week");u.replaceChildren();var a=ymd(d);
+  for(var i=0;i<7;i++){(function(s){var l=on(s),p=cover(l);n+=l.reduce(function(x,r){return x+r.photos.length},0);if(l.length)c++;l.forEach(function(r){if(r.type==="walk"){w++;m+=+r.min||0}});
+    var b=el("button",{type:"button",disabled:s>today&&!l.length,onclick:function(){l.length?pick(s):form(null,"daily",s)}},p?el("img",{src:url(p),alt:""}):el("i",{textContent:l.length?"글":s>today?"":"+"}),el("b",{textContent:W[day(s).getDay()]+"요일"}),el("small",{textContent:(day(s).getMonth()+1)+"월 "+day(s).getDate()+"일"+(l.length?" · "+l.length+"개":"")}));
+    if(s===today)b.setAttribute("aria-current","date");u.append(el("li",{},b))})(ymd(d));if(i<6)d.setDate(d.getDate()+1)}
+  $("weekDate").textContent=ko(a,true)+" ~ "+ko(ymd(d));$("nextW").disabled=off>=0;$("nextW").style.opacity=off>=0?.45:1;
+  $("weekSum").textContent=c?"7일 중 "+c+"일을 남겼어요. 사진 "+n+"장, 산책 "+w+"번"+(m?" ("+m+"분)":""):"이 주에는 아직 기록이 없어요."}
+function found(){var q=$("q").value.trim().toLowerCase(),y=$("ym"),v=y.value,ms=[];
+  recs.forEach(function(r){var m=r.date.slice(0,7);if(ms.indexOf(m)<0)ms.push(m)});
+  y.replaceChildren(el("option",{value:"",textContent:"모든 때"}));ms.sort().reverse().forEach(function(m){y.append(el("option",{value:m,textContent:m.slice(0,4)+"년 "+ +m.slice(5)+"월"}))});y.value=ms.indexOf(v)<0?"":v;
+  $("chips").replaceChildren();["특별한 날"].concat(TAGS,"모든 날").forEach(function(t){$("chips").append(el("button",{type:"button",textContent:t,"aria-pressed":t===tag,onclick:function(){tag=t;found()}}))});
+  var ds=[];recs.forEach(function(r){if(y.value&&r.date.slice(0,7)!==y.value)return;if(tag!=="모든 날"&&(r.type!=="special"||tag!=="특별한 날"&&r.tag!==tag))return;
+    if(q&&[r.title,r.memo,r.place,r.type==="special"?r.tag:"",r.date].join(" ").toLowerCase().indexOf(q)<0)return;if(ds.indexOf(r.date)<0)ds.push(r.date)});
+  var u=$("days");u.replaceChildren();ds.reverse().forEach(function(s){var l=on(s),sp=l.filter(function(r){return r.type==="special"}),p=cover(sp)||cover(l);
+    u.append(el("li",{},el("button",{type:"button","aria-pressed":s===sel,onclick:function(){pick(s)}},p?el("img",{src:url(p),alt:""}):el("i",{textContent:sp[0]?sp[0].tag:"라떼"}),el("b",{textContent:ko(s,true)}),el("span",{textContent:(sp.length?sp:l).map(name).join(", ")}))))});
+  if(!ds.length)u.append(el("li",{className:"none",textContent:recs.length?"조건에 맞는 날이 없어요.":"아직 남긴 날이 없어요. 생일이나 첫 여행부터 남겨 보세요."}));
+  one()}
+function one(){var o=$("one"),l=sel?on(sel):[];o.hidden=!l.length;if(!l.length){sel="";return}
+  var u=el("ol",{className:"line"});l.forEach(function(r){var g=el("div",{className:"pics"});r.photos.forEach(function(p){g.append(shot(p,name(r),r))});
+    u.append(el("li",{},r.time?el("time",{textContent:r.time}):null,el("h4",{textContent:name(r)+(r.type==="special"&&r.title?" ("+r.tag+")":"")}),el("p",{textContent:[facts(r),r.memo].filter(Boolean).join("\n")}),r.photos.length?g:null,fix(r)))});
+  o.replaceChildren(el("h3",{textContent:ko(sel,true)}),u)}
+function pick(s){sel=s;found();$("one").scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}
+function walks(){var a=recs.filter(function(r){return r.type==="walk"}).reverse(),m=a.filter(function(r){return r.date.slice(0,7)===today.slice(0,7)}),sum=function(k){return m.reduce(function(x,r){return x+(+r[k]||0)},0)},t=sum("min");
+  $("walkMonth").textContent=+today.slice(5,7)+"월에 함께 걸은 기록";$("total").replaceChildren();
+  [["횟수",m.length+"번"],["시간",t>=60?Math.floor(t/60)+"시간"+(t%60?" "+t%60+"분":""):t+"분"],["거리",Math.round(sum("km")*10)/10+"km"]].forEach(function(x){$("total").append(el("div",{},el("dt",{textContent:x[0]}),el("dd",{textContent:x[1]})))});
+  var u=$("walks");u.replaceChildren();a.slice(0,walkN).forEach(function(r){u.append(el("li",{},r.photos[0]?shot(r.photos[0],name(r),r):el("i",{}),el("div",{},el("h3",{textContent:name(r)}),el("p",{textContent:[[ko(r.date),r.time,facts(r)].filter(Boolean).join(" · "),r.memo].filter(Boolean).join("\n")})),fix(r)))});
+  if(!a.length)u.append(el("li",{className:"none",style:"display:block",textContent:"아직 산책 기록이 없어요."}));$("moreWalk").hidden=a.length<=walkN}
+
+/* 함께한 날 · 연대기 · 앨범 · 편지 · 좋아하는 것 사진 */
+function info(){return all.filter(function(r){return r.id==="profile"})[0]||{}}
+function since(){var p=info(),n=p.met?Math.round((day(today)-day(p.met))/864e5)+1:0,t=[];if(n)t.push("함께한 지 "+n.toLocaleString("ko-KR")+"일");
+  if(p.birth){var b=day(p.birth),d=day(today),a=d.getFullYear()-b.getFullYear(),x=function(y){return new Date(y,b.getMonth(),b.getDate())};if(x(d.getFullYear())>d)a--;var nx=x(d.getFullYear());if(nx<d)nx=x(d.getFullYear()+1);var left=Math.round((nx-d)/864e5);t.push(left?(a?a+"살, ":"")+"생일까지 "+left+"일":"오늘은 "+(a?a+"번째 ":"")+"생일")}
+  $("since").replaceChildren();(t.length?t:["처음 만난 날과 생일 넣기"]).forEach(function(x){$("since").append(el("span",{textContent:x}))})}
+function story(){var p=info(),l=recs.filter(function(r){return r.type==="special"}).map(function(r){return{d:r.date,n:name(r),m:r.memo,r:r}});
+  if(p.birth)l.push({d:p.birth,n:"라떼가 태어난 날"});if(p.met)l.push({d:p.met,n:"처음 만난 날"});l.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});
+  var u=$("line");u.replaceChildren();l.forEach(function(x){u.append(el("li",{},el("time",{textContent:ko(x.d,true)}),el("div",{},el("h3",{textContent:x.n}),x.m?el("p",{textContent:x.m}):null,x.r?el("button",{type:"button",className:"edit",textContent:"그날 보기","aria-label":x.n+" 그날 보기",onclick:function(){pick(x.d)}}):null),x.r&&x.r.photos[0]?shot(x.r.photos[0],x.n,x.r):null))});
+  if(!l.length)u.append(el("li",{style:"display:block"},el("p",{textContent:"처음 만난 날이나 특별한 날을 남기면 여기에 차례로 이어집니다."})))}
+function album(){var l=[],ys=[];recs.slice().reverse().forEach(function(r){var y=r.date.slice(0,4);if(r.photos.length&&ys.indexOf(y)<0)ys.push(y);r.photos.forEach(function(b){l.push([b,r])})});
+  var u=document.querySelector(".photos"),c=$("years");if(ys.indexOf(year)<0)year="전체";c.hidden=!l.length;c.replaceChildren();["전체"].concat(ys).forEach(function(y){c.append(el("button",{type:"button",textContent:y==="전체"?y:y+"년","aria-pressed":y===year,onclick:function(){year=y;picN=12;album()}}))});
+  if(!l.length){u.replaceChildren.apply(u,BLANK);$("morePic").hidden=true;return}
+  l=l.filter(function(x){return year==="전체"||x[1].date.slice(0,4)===year});u.replaceChildren();l.slice(0,picN).forEach(function(x){var b=shot(x[0],name(x[1]),x[1]);b.style.height="100%";u.append(el("li",{},b))});$("morePic").hidden=l.length<=picN}
+$("morePic").onclick=function(){picN+=12;album()};
+function letters(){var l=all.filter(function(r){return r.type==="letter"}).reverse(),u=$("mail");u.replaceChildren();l.forEach(function(r){u.append(el("li",{},el("p",{textContent:r.memo}),r.title?el("b",{textContent:r.title}):null,el("small",{textContent:ko(r.date,true)}),el("button",{type:"button",className:"edit",textContent:"고치기","aria-label":"편지 고치기",onclick:function(){letter(r)}})))});
+  if(!l.length)u.append(el("li",{},el("p",{textContent:"아직 편지가 없어요. 첫 편지를 써 주세요."})))}
+var L=$("letter").querySelector("form"),D=$("dates").querySelector("form");
+function letter(r){mail=r||null;L.reset();L.elements.date.value=r?r.date:ymd(new Date());L.elements.date.max=ymd(new Date());if(r){L.elements.memo.value=r.memo;L.elements.title.value=r.title}$("lErr").textContent="";$("lDel").hidden=!r;$("letter").showModal()}
+$("write").onclick=function(){letter()};$("lNo").onclick=function(){$("letter").close()};
+L.addEventListener("submit",function(e){e.preventDefault();var m=L.elements.memo.value.trim();if(!m){$("lErr").textContent="편지 내용을 적어 주세요.";return}
+  var r={id:mail?mail.id:"L"+Date.now().toString(36)+Math.random().toString(36).slice(2,8),type:"letter",date:L.elements.date.value||ymd(new Date()),time:mail?mail.time:new Date().toTimeString().slice(0,5),title:L.elements.title.value.trim(),memo:m,photos:[],at:Date.now()};
+  tx(function(o){o.put(r)}).then(read).then(function(){$("letter").close();say("편지를 저장했어요")},function(x){$("lErr").textContent=why(x)})});
+$("lDel").onclick=function(){if(mail&&confirm("이 편지를 삭제할까요? 되돌릴 수 없습니다."))tx(function(o){o["delete"](mail.id)}).then(read).then(function(){$("letter").close();say("편지를 삭제했어요")},function(x){$("lErr").textContent=why(x)})};
+$("since").onclick=function(){var p=info();["met","birth"].forEach(function(k){D.elements[k].value=p[k]||"";D.elements[k].max=ymd(new Date())});$("dErr").textContent="";$("dates").showModal()};$("dNo").onclick=function(){$("dates").close()};
+D.addEventListener("submit",function(e){e.preventDefault();var m=D.elements.met.value,b=D.elements.birth.value,t=ymd(new Date());if(m>t||b>t){$("dErr").textContent="아직 오지 않은 날은 넣을 수 없어요.";return}if(m&&b&&m<b){$("dErr").textContent="처음 만난 날이 생일보다 빠릅니다. 날짜를 확인해 주세요.";return}
+  tx(function(o){o.put({id:"profile",type:"profile",date:"2000-01-01",met:m,birth:b,photos:[],at:Date.now()})}).then(read).then(function(){$("dates").close();say("날짜를 저장했어요")},function(x){$("dErr").textContent=why(x)})});
+/* 좋아하는 것: 카드 그림을 실제 사진으로 바꾸거나 원래 그림으로 되돌린다 */
+function likes(){[].forEach.call(document.querySelectorAll("#likes .cards li"),function(li,i){var r=all.filter(function(x){return x.id==="like-"+i})[0],t=li.querySelector("h3").textContent;li.className="like";li.firstElementChild.replaceWith(r?shot(r.photos[0],t):ART[i]);[].forEach.call(li.querySelectorAll(".edit"),function(x){x.remove()});
+  li.append(el("button",{type:"button",className:"edit",textContent:r?"원래 그림으로":"사진 넣기","aria-label":t+(r?" 원래 그림으로":" 사진 넣기"),onclick:function(){if(!r){likeI=i;$("likeFile").click();return}if(confirm("넣은 사진을 빼고 원래 그림으로 되돌릴까요?"))tx(function(o){o["delete"](r.id)}).then(read).catch(function(x){say(why(x))})}}))})}
+$("likeFile").onchange=function(){var f=this.files[0];this.value="";if(f)shrink(f).then(function(b){return tx(function(o){o.put({id:"like-"+likeI,type:"like",date:"2000-01-01",photos:[b],at:Date.now()})}).then(read).catch(function(x){say(why(x))})},function(){say("이 브라우저에서 열 수 없는 사진입니다")})};
+
+/* 기록 쓰기 */
+var F=$("form").querySelector("form"),E=F.elements;
+TAGS.forEach(function(t){E.tag.append(el("option",{textContent:t}))});
+function kind(){[].forEach.call(F.querySelectorAll("[data-for]"),function(x){x.hidden=x.getAttribute("data-for")!==E.type.value});if(!edit)$("fTitle").textContent={daily:"라떼 모습 남기기",special:"특별한 날 남기기",walk:"산책 기록하기"}[E.type.value]}
+function preview(){$("pre").replaceChildren();pics.forEach(function(b,i){$("pre").append(el("button",{type:"button","aria-label":(i+1)+"번째 사진 빼기",onclick:function(){pics.splice(i,1);preview()}},el("img",{src:url(b),alt:""}),el("span",{textContent:"빼기"})))})}
+function form(r,type,date){edit=r||null;F.reset();var n=new Date();r=r||{type:type,date:date||ymd(n),time:date&&date!==ymd(n)?"":("0"+n.getHours()).slice(-2)+":"+("0"+n.getMinutes()).slice(-2),tag:TAGS[0],photos:[]};
+  ["type","date","time","tag","title","memo","place","min","km"].forEach(function(k){E[k].value=r[k]||(k==="tag"?TAGS[0]:"")});E.date.max=ymd(n);pics=r.photos.slice();$("err").textContent="";$("fDel").hidden=!edit;if(edit)$("fTitle").textContent="기록 고치기";kind();preview();$("form").showModal()}
+F.addEventListener("change",function(e){if(e.target.name==="type")kind();
+  if(e.target.name==="files"){var fs=[].slice.call(e.target.files);e.target.value="";$("err").textContent=fs.length?"사진을 준비하는 중…":"";busy=busy.then(function(){return Promise.all(fs.map(function(f){return shrink(f).catch(function(){return null})}))}).then(function(bs){var ok=bs.filter(Boolean);pics=pics.concat(ok);preview();$("err").textContent=ok.length<bs.length?(bs.length-ok.length)+"장은 이 브라우저에서 열 수 없는 사진이라 뺐습니다.":""})}});
+var busy=Promise.resolve();
+F.addEventListener("submit",function(e){e.preventDefault();busy.then(function(){var t=E.type.value,v=function(k){return E[k].value.trim()};
+  if(!E.date.value){$("err").textContent="날짜를 골라 주세요.";return}
+  if(E.date.value>ymd(new Date())){$("err").textContent="아직 오지 않은 날은 남길 수 없어요.";return}
+  if(!pics.length&&!v("title")&&!v("memo")&&!(t==="walk"&&(v("place")||v("min")||v("km")))){$("err").textContent="사진이나 글을 하나 이상 넣어 주세요.";return}
+  var w=t==="walk",r={id:edit?edit.id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),date:E.date.value,time:E.time.value,type:t,tag:t==="special"?E.tag.value:"",title:v("title"),memo:v("memo"),place:w?v("place"):"",min:w?Math.max(0,+v("min")||0):0,km:w?Math.max(0,+v("km")||0):0,photos:pics.slice(),at:Date.now()};
+  return tx(function(o){o.put(r)}).then(read).then(function(){$("form").close();say("라떼의 추억을 저장했어요");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()},function(x){$("err").textContent=why(x)})})});
+$("fNo").onclick=function(){$("form").close()};
+$("fDel").onclick=function(){if(edit&&confirm("「"+name(edit)+"」 기록을 삭제할까요? 사진도 함께 지워지고 되돌릴 수 없습니다."))tx(function(o){o["delete"](edit.id)}).then(read).then(function(){$("form").close();say("기록을 삭제했어요")},function(x){$("err").textContent=why(x)})};
+$("big").onclick=function(){$("big").close()};
+[].forEach.call(document.querySelectorAll("[data-add]"),function(b){b.onclick=function(){form(null,b.getAttribute("data-add"))}});
+$("prevW").onclick=function(){off--;weekly()};$("nextW").onclick=function(){off++;weekly()};$("thisW").onclick=function(){off=0;weekly()};
+$("q").oninput=found;$("ym").onchange=found;$("moreWalk").onclick=function(){walkN+=12;walks()};
+
+/* 백업 */
+function b64(b){return new Promise(function(ok,no){var f=new FileReader();f.onload=function(){ok(f.result)};f.onerror=no;f.readAsDataURL(b)})}
+function blob(s){var x=atob(s.split(",")[1]),a=new Uint8Array(x.length);for(var i=0;i<x.length;i++)a[i]=x.charCodeAt(i);return new Blob([a],{type:"image/jpeg"})}
+$("save").onclick=function(){if(!all.length){say("아직 저장할 기록이 없어요");return}
+  Promise.all(all.map(function(r){return Promise.all(r.photos.map(b64)).then(function(p){return Object.assign({},r,{photos:p})})})).then(function(l){var u=URL.createObjectURL(new Blob([JSON.stringify({app:"latte-memories",recs:l})],{type:"application/json"}));el("a",{href:u,download:"라떼_추억_"+today+".json"}).click();setTimeout(function(){URL.revokeObjectURL(u)},60000)}).catch(function(){say("백업 파일을 만들지 못했습니다")})};
+$("load").onclick=function(){$("loadFile").click()};
+$("loadFile").onchange=function(){var f=this.files[0];this.value="";if(!f)return;f.text().then(function(t){var d=JSON.parse(t);if(d.app!=="latte-memories"||!Array.isArray(d.recs))throw 0;
+  var have={};all.forEach(function(r){have[r.id]=r.at});return d.recs.filter(function(r){return r&&typeof r.id==="string"&&/^\d{4}-\d\d-\d\d$/.test(r.date)&&Array.isArray(r.photos)&&!(have[r.id]>=r.at)}).map(function(r){return Object.assign({},r,{photos:r.photos.map(blob)})})})
+  .then(function(l){return tx(function(o){l.forEach(function(r){o.put(r)})}).then(read).then(function(){say(l.length?"기록 "+l.length+"개를 불러왔어요":"새로 불러올 기록이 없어요")},function(x){say(why(x))})},function(){say("라떼 추억 백업 파일이 아닙니다")})};
+
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&today!==ymd(new Date()))draw()});
+draw();
+try{open().then(function(d){DB=d;return read()}).catch(function(){say("이 창에서는 기록을 저장할 수 없습니다. 일반 창에서 열어 주세요.")});
+  bc=new BroadcastChannel("latte-memories");bc.onmessage=function(){if(DB)read()}}catch(e){}
 })();
 </script>
 </body>
