@@ -4157,7 +4157,7 @@ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catc
   function showSetup(){var again=!!Object.keys(USERS).length;
     gate(again?"비밀번호 다시 정하기":"처음 한 번만 계정 만들기",again?"쓰던 아이디를 적고 새 비밀번호를 정하세요. 등록된 자료는 그대로 남습니다.":"이 브라우저에는 아직 계정이 없습니다. 한 번 만들면 저장되어 다음부터는 바로 들어갑니다. 계정과 자료는 이 브라우저에만 저장됩니다.",{mode:"setup",
     html:gField("gName","이름","text",'autocomplete="name"')+gField("gId","아이디 (영문·숫자 3자 이상)","text",'autocomplete="username"')+gField("gPw","비밀번호 (4자 이상)","password",'autocomplete="new-password"')+gField("gPw2","비밀번호 확인","password",'autocomplete="new-password"')+
-      '<button class="btn primary" type="submit" id="gGo">'+(again?"저장하고 들어가기":"계정 만들기")+'</button>'+(Object.keys(USERS).length?'<button class="glink" type="button" id="gBack">로그인 화면으로</button>':'')})}
+      '<button class="btn primary" type="submit" id="gGo">'+(again?"저장하고 들어가기":"계정 만들기")+'</button>'+'<button class="glink" type="button" id="gBack">로그인 화면으로</button>'})}
   /* 로그인 기억: 탭(sessionStorage)과, '로그인 유지'를 고른 경우 브라우저(localStorage). 비밀번호는 저장하지 않음.
      마지막 접속(at)에서 LOGIN_DAYS일이 지나면 로그인 화면을 보여 줌. 들어올 때마다 날짜를 새로 적음. 마지막 아이디(:lastid)는 로그인 칸에 미리 채움 */
   var LOGIN_DAYS=30;
@@ -4171,10 +4171,11 @@ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catc
   document.addEventListener("visibilitychange",function(){if(!document.hidden&&ME&&!ME.view&&USERS[ME.id])keepLogin(ME.id,ME.hash)});
   function showLogin(msg){ME=null;if(!(NET&&NET.viewer))document.documentElement.classList.remove("guview");
     if(!msg&&!VIEWSKIP&&viewLink()&&NET){enterView();return}
-    if(!Object.keys(USERS).length){if(NET.owner)showSetup();else gate("계정 없음","관리자가 아직 사용자 계정을 만들지 않았습니다.");return}
+    /* 저장된 계정이 없어도 계정 만들기 화면을 바로 띄우지 않고 늘 로그인 화면을 먼저 보여 줌 */
+    var none=!Object.keys(USERS).length;if(none&&!NET.owner){gate("계정 없음","관리자가 아직 사용자 계정을 만들지 않았습니다.");return}
     var s=savedLogin("sessionStorage");if(!valid(s))s=savedLogin("localStorage");var old=expired(s);
     if(!msg&&valid(s)){enter(s.id);return}
-    gate("로그인","",{mode:"login",html:gField("gId","아이디","text",'autocomplete="username"')+gField("gPw","비밀번호","password",'autocomplete="current-password"')+'<label class="gkeep"><input type="checkbox" id="gKeep" checked> 로그인 유지 (마지막 접속 후 '+LOGIN_DAYS+'일 동안 바로 입장)</label><button class="btn primary" type="submit" id="gGo">로그인</button>'+(NET.owner?'<button class="glink" type="button" id="gSetup">비밀번호를 잊으셨나요?</button>':'')});
+    gate("로그인","",{mode:"login",html:gField("gId","아이디","text",'autocomplete="username"')+gField("gPw","비밀번호","password",'autocomplete="current-password"')+'<label class="gkeep"><input type="checkbox" id="gKeep" checked> 로그인 유지 (마지막 접속 후 '+LOGIN_DAYS+'일 동안 바로 입장)</label><button class="btn primary" type="submit" id="gGo">로그인</button>'+(NET.owner?'<button class="glink" type="button" id="gSetup">'+(none?"처음이신가요? 계정 만들기":"비밀번호를 잊으셨나요?")+'</button>':'')});
     $("gId").value=lastId();if(old&&!msg)$("gMsg").textContent="오랫동안 접속하지 않아 로그아웃되었습니다. 다시 로그인해 주세요.";if(msg)$("gErr").textContent=msg}
   function hashPw(pw,salt){var enc=new TextEncoder();return crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveBits"]).then(function(key){
     return crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode(salt),iterations:100000,hash:"SHA-256"},key,256)}).then(function(b){return [].map.call(new Uint8Array(b),function(x){return ("0"+x.toString(16)).slice(-2)}).join("")})}
@@ -4182,6 +4183,7 @@ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catc
   var ID_RULE=/^[a-z0-9][a-z0-9_.@-]{2,29}$/;
   function gateGo(){var id=($("gId").value||"").trim().toLowerCase(),pw=$("gPw").value,err=$("gErr");
     if(GATE==="login"){var u=USERS[id];if(!id||!pw){err.textContent="아이디와 비밀번호를 입력하세요.";return}
+      if(!Object.keys(USERS).length){err.textContent="이 브라우저에 저장된 계정이 없습니다. 처음이면 아래 '계정 만들기'를 눌러 주세요.";return}
       var keep=$("gKeep").checked;err.textContent="확인 중…";hashPw(pw,u?u.salt:"none").then(function(h){var u2=USERS[id];if(!u2||u2.hash!==h){err.textContent="아이디 또는 비밀번호가 맞지 않습니다.";return}
         if(!u2.active){err.textContent="사용이 중지된 계정입니다. 관리자에게 문의하세요.";return}enter(id,keep)});return}
     var name=$("gName").value.trim();
