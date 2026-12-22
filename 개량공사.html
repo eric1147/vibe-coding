@@ -1298,7 +1298,7 @@ document.documentElement.classList.add("side-off","booting")</script>
 </div>
 
 <div id='gate' role='dialog' aria-modal='true' aria-labelledby='gTitle'><a class="back" href="index.html">← 목록</a>
-  <div class='gbox'><div class='gapp'>맑은길 하수관로 개량공사</div><h2 id='gTitle'>연결 중</h2><p id='gMsg'></p><div id='gForm'></div><div id='gErr' role='status' aria-live='polite'></div></div>
+  <div class='gbox'><div class='gapp'>맑은길 하수관로 개량공사</div><h2 id='gTitle'>연결 중</h2><p id='gMsg'></p><form id='gForm' novalidate></form><div id='gErr' role='status' aria-live='polite'></div></div>
 </div>
 <div id='saveBadge' role='status' hidden></div>
 
@@ -4153,22 +4153,29 @@ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catc
   function gate(title,msg,form){GATE=form?form.mode:"msg";$("gate").hidden=false;$("gTitle").textContent=title;$("gMsg").textContent=msg||"";$("gErr").textContent="";
     $("gForm").innerHTML=form?form.html:""}
   function gateBlock(){gate("저장 공간을 열 수 없습니다","브라우저의 비공개(시크릿) 창이거나 저장이 막혀 있습니다. 일반 창에서 다시 열어 주세요.")}
-  function gField(id,label,type,extra){return '<label for="'+id+'">'+label+'</label><input id="'+id+'" type="'+type+'" autocapitalize="none" autocomplete="off" spellcheck="false" '+(extra||"")+'>'}
-  function showSetup(){gate("관리자 계정 만들기","이 브라우저에서 사용할 관리자 아이디와 비밀번호를 정하세요. 자료와 계정은 이 브라우저에만 저장됩니다. 같은 아이디가 있으면 비밀번호를 새로 설정합니다.",{mode:"setup",
-    html:gField("gName","이름","text")+gField("gId","아이디 (영문·숫자 3자 이상)","text")+gField("gPw","비밀번호 (4자 이상)","password")+gField("gPw2","비밀번호 확인","password")+
-      '<button class="btn primary" type="button" id="gGo">계정 만들기</button>'+(Object.keys(USERS).length?'<button class="glink" type="button" id="gBack">로그인 화면으로</button>':'')})}
-  /* 로그인 기억: 탭(sessionStorage)과, '로그인 유지'를 고른 경우 브라우저(localStorage). 비밀번호는 저장하지 않음 */
+  function gField(id,label,type,extra){return '<label for="'+id+'">'+label+'</label><input id="'+id+'" type="'+type+'" autocapitalize="none" spellcheck="false" '+(extra||"")+'>'}
+  function showSetup(){var again=!!Object.keys(USERS).length;
+    gate(again?"비밀번호 다시 정하기":"처음 한 번만 계정 만들기",again?"쓰던 아이디를 적고 새 비밀번호를 정하세요. 등록된 자료는 그대로 남습니다.":"이 브라우저에는 아직 계정이 없습니다. 한 번 만들면 저장되어 다음부터는 바로 들어갑니다. 계정과 자료는 이 브라우저에만 저장됩니다.",{mode:"setup",
+    html:gField("gName","이름","text",'autocomplete="name"')+gField("gId","아이디 (영문·숫자 3자 이상)","text",'autocomplete="username"')+gField("gPw","비밀번호 (4자 이상)","password",'autocomplete="new-password"')+gField("gPw2","비밀번호 확인","password",'autocomplete="new-password"')+
+      '<button class="btn primary" type="submit" id="gGo">'+(again?"저장하고 들어가기":"계정 만들기")+'</button>'+(Object.keys(USERS).length?'<button class="glink" type="button" id="gBack">로그인 화면으로</button>':'')})}
+  /* 로그인 기억: 탭(sessionStorage)과, '로그인 유지'를 고른 경우 브라우저(localStorage). 비밀번호는 저장하지 않음.
+     마지막 접속(at)에서 LOGIN_DAYS일이 지나면 로그인 화면을 보여 줌. 들어올 때마다 날짜를 새로 적음. 마지막 아이디(:lastid)는 로그인 칸에 미리 채움 */
+  var LOGIN_DAYS=30;
   function savedLogin(box){try{return JSON.parse(window[box].getItem(KEY+":login"))}catch(e){return null}}
-  function valid(s){return !!(s&&USERS[s.id]&&USERS[s.id].active&&USERS[s.id].hash===s.hash)}
-  function keepLogin(id,hash,keep){var v=JSON.stringify({id:id,hash:hash});try{sessionStorage.setItem(KEY+":login",v)}catch(e){}
-    try{if(keep===true)localStorage.setItem(KEY+":login",v);else if(keep===false)localStorage.removeItem(KEY+":login")}catch(e){}}
+  function expired(s){return !!(s&&s.at&&Date.now()-s.at>LOGIN_DAYS*864e5)}
+  function valid(s){return !!(s&&!expired(s)&&USERS[s.id]&&USERS[s.id].active&&USERS[s.id].hash===s.hash)}
+  function keepLogin(id,hash,keep){var v=JSON.stringify({id:id,hash:hash,at:Date.now()}),k=savedLogin("localStorage");try{sessionStorage.setItem(KEY+":login",v)}catch(e){}
+    try{localStorage.setItem(KEY+":lastid",id);if(keep===true||(keep===undefined&&k&&k.id===id))localStorage.setItem(KEY+":login",v);else if(keep===false)localStorage.removeItem(KEY+":login")}catch(e){}}
+  function lastId(){var id="",a=Object.keys(USERS);try{id=localStorage.getItem(KEY+":lastid")||""}catch(e){}return USERS[id]?id:a.length===1?a[0]:""}
+  /* 창을 닫지 않고 계속 쓰는 경우에도 마지막 접속 날짜를 새로 적음 */
+  document.addEventListener("visibilitychange",function(){if(!document.hidden&&ME&&!ME.view&&USERS[ME.id])keepLogin(ME.id,ME.hash)});
   function showLogin(msg){ME=null;if(!(NET&&NET.viewer))document.documentElement.classList.remove("guview");
     if(!msg&&!VIEWSKIP&&viewLink()&&NET){enterView();return}
     if(!Object.keys(USERS).length){if(NET.owner)showSetup();else gate("계정 없음","관리자가 아직 사용자 계정을 만들지 않았습니다.");return}
-    var s=savedLogin("sessionStorage");if(!valid(s))s=savedLogin("localStorage");
+    var s=savedLogin("sessionStorage");if(!valid(s))s=savedLogin("localStorage");var old=expired(s);
     if(!msg&&valid(s)){enter(s.id);return}
-    gate("로그인","",{mode:"login",html:gField("gId","아이디","text")+gField("gPw","비밀번호","password")+'<label class="gkeep"><input type="checkbox" id="gKeep"> 로그인 유지 (이 브라우저에서는 다음부터 바로 입장)</label><button class="btn primary" type="button" id="gGo">로그인</button>'+(NET.owner?'<button class="glink" type="button" id="gSetup">관리자 계정 만들기 · 비밀번호 재설정</button>':'')});
-    if(msg)$("gErr").textContent=msg}
+    gate("로그인","",{mode:"login",html:gField("gId","아이디","text",'autocomplete="username"')+gField("gPw","비밀번호","password",'autocomplete="current-password"')+'<label class="gkeep"><input type="checkbox" id="gKeep" checked> 로그인 유지 (마지막 접속 후 '+LOGIN_DAYS+'일 동안 바로 입장)</label><button class="btn primary" type="submit" id="gGo">로그인</button>'+(NET.owner?'<button class="glink" type="button" id="gSetup">비밀번호를 잊으셨나요?</button>':'')});
+    $("gId").value=lastId();if(old&&!msg)$("gMsg").textContent="오랫동안 접속하지 않아 로그아웃되었습니다. 다시 로그인해 주세요.";if(msg)$("gErr").textContent=msg}
   function hashPw(pw,salt){var enc=new TextEncoder();return crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveBits"]).then(function(key){
     return crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode(salt),iterations:100000,hash:"SHA-256"},key,256)}).then(function(b){return [].map.call(new Uint8Array(b),function(x){return ("0"+x.toString(16)).slice(-2)}).join("")})}
   function newSalt(){return [].map.call(crypto.getRandomValues(new Uint8Array(16)),function(x){return ("0"+x.toString(16)).slice(-2)}).join("")}
@@ -4182,9 +4189,9 @@ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catc
     if(pw.length<4){err.textContent="비밀번호는 4자 이상이어야 합니다.";return}if(pw!==$("gPw2").value){err.textContent="비밀번호 확인이 다릅니다.";return}
     if(!NET.owner)return;err.textContent="저장 중…";var salt=newSalt();
     hashPw(pw,salt).then(function(h){var old=USERS[id]||{},u={id:id,name:name,role:"admin",team:old.team||"",salt:salt,hash:h,active:true,created:old.created||Date.now()};
-      return NET.db.doc("users/"+id).set(u).then(function(){USERS[id]=u;enter(id)})}).catch(function(){err.textContent="계정을 저장하지 못했습니다. 브라우저 저장 공간을 확인하세요."})}
-  $("gate").addEventListener("click",function(e){if(e.target.closest("#gGo"))gateGo();else if(e.target.closest("#gSetup"))showSetup();else if(e.target.closest("#gBack"))showLogin(" ")});
-  $("gate").addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.tagName==="INPUT"){e.preventDefault();gateGo()}});
+      return NET.db.doc("users/"+id).set(u).then(function(){USERS[id]=u;enter(id,true)})}).catch(function(){err.textContent="계정을 저장하지 못했습니다. 브라우저 저장 공간을 확인하세요."})}
+  $("gate").addEventListener("click",function(e){if(e.target.closest("#gSetup"))showSetup();else if(e.target.closest("#gBack"))showLogin(" ")});
+  $("gForm").addEventListener("submit",function(e){e.preventDefault();gateGo()});
   function enter(id,keep){var u=USERS[id];ME=copy(u);ME.id=id;keepLogin(id,u.hash,keep);
     $("gate").hidden=true;$("gForm").innerHTML="";GATE="";
     /* 들어올 때는 사이드바를 접어 지도를 가리지 않게 함 */
