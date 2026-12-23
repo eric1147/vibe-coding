@@ -97,6 +97,15 @@ section{padding-bottom:clamp(88px,11vw,150px);scroll-margin-top:32px}
 .jump a:hover,.b.soft:hover{background:var(--butter)}
 .b:not(.soft,.del):hover{background:var(--ink-soft)}
 .top2{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px 24px}
+/* 제목 옆에서 뒹구는 라떼 */
+.beside{display:flex;align-items:center;gap:clamp(18px,3vw,44px)}
+.beside h2{white-space:nowrap}
+.roll{position:relative;flex:0 1 clamp(170px,24vw,280px);min-width:0}
+.roll img{display:block;width:100%;height:auto}
+.roll canvas{position:absolute;left:-8.7%;top:-23.26%;width:117.39%;height:139.53%;pointer-events:none;visibility:hidden}
+.roll.live canvas{visibility:visible}
+.roll.live img{opacity:0}
+@media print{.roll.live img{opacity:1}.roll.live canvas{display:none}}
 .sub{margin-top:8px;color:var(--ink-soft)}
 .none{color:var(--ink-soft)}
 .shot{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;border-radius:26px;overflow:hidden}
@@ -342,7 +351,7 @@ dialog .acts .soft{background:var(--sky)}
 </div></section>
 
 <section id="oneday"><div class="wrap rise">
-  <div class="top2"><div><h2>라떼의 하루</h2><p class="sub">특별한 날을 찾아 그날 하루를 다시 봅니다.</p></div><button class="b" type="button" data-add="special">특별한 날 남기기</button></div>
+  <div class="top2"><div><div class="beside"><h2>라떼의 하루</h2><div class="roll"><img src="latte-roll.webp" width="920" height="344" alt="등을 대고 누워 뒹구는 라떼"></div></div><p class="sub">특별한 날을 찾아 그날 하루를 다시 봅니다.</p></div><button class="b" type="button" data-add="special">특별한 날 남기기</button></div>
   <div class="find"><input type="search" id="q" placeholder="제목, 메모, 장소로 찾기" aria-label="기록 검색"><select id="ym" aria-label="연월"></select></div>
   <div class="chips" id="chips" role="group" aria-label="특별한 날 종류"></div>
   <ul class="days" id="days"></ul>
@@ -637,6 +646,72 @@ void main(){
     cv.addEventListener("webglcontextlost",stop);
     new IntersectionObserver(function(e){seen=e[e.length-1].isIntersecting;run()}).observe(box);
     document.addEventListener("visibilitychange",run);calm.addEventListener("change",run);run();
+  }).catch(stop);
+})();
+</script>
+<!-- '라떼의 하루' 제목 옆에서 뒹구는 라떼: 그림(latte-roll.webp) 한 장을 휘어서 몸·발·꼬리를 움직인다.
+     움직임 줄이기 설정이거나 WebGL2를 쓸 수 없으면 누워 있는 그림이 그대로 보인다 -->
+<script>
+(function(){
+  var box=document.querySelector(".roll"),img=box.querySelector("img"),calm=matchMedia("(prefers-reduced-motion:reduce)");
+  var cv=document.createElement("canvas"),gl,U={},raf=0,seen=false,last=0,t=0,ph=0,kick=0;
+  var VS="#version 300 es\nin vec2 a;out vec2 p;void main(){p=vec2(-80.+a.x*1080.,-80.+a.y*480.);gl_Position=vec4(a.x*2.-1.,1.-a.y*2.,0,1);}";
+  var FS=`#version 300 es
+precision highp float;
+in vec2 p;out vec4 o;uniform sampler2D tex;uniform vec4 body,leg;
+vec2 rot(vec2 q,vec2 c,float a){float s=sin(a),k=cos(a);q-=c;return c+vec2(k*q.x+s*q.y,k*q.y-s*q.x);}
+// c 관절에서 d 방향으로 len 만큼 갈수록 더 휜다
+vec2 bend(vec2 q,vec2 c,vec2 d,float len,float a){return rot(q,c,a*smoothstep(0.,1.,dot(q-c,d)/len));}
+vec2 gx,gy;
+vec4 at(vec2 q){vec2 v=q/vec2(920.,344.),e=min(v,1.-v);return textureGrad(tex,v,gx,gy)*step(0.,min(e.x,e.y));}
+float cut(float x){return 275.-max(0.,x-735.)*.4;}                                    // 아래 뒷발과 꼬리의 경계
+void main(){
+  gx=dFdx(p)/vec2(920.,344.);gy=dFdy(p)/vec2(920.,344.);vec2 q=p;
+  q.x-=body.y;q=rot(q,vec2(440.,332.),body.x);                                        // 등을 대고 좌우로 흔들
+  float u=(q.x-440.)/460.;q.y+=body.z*u*u;                                            // 몸을 둥글게 말았다 폈다
+  q=rot(q,vec2(215.,265.),body.w*(1.-smoothstep(165.,265.,q.x)));                     // 고개
+  q=bend(q,vec2(368.,155.),vec2(.06,-1.),130.,leg.x*(1.-smoothstep(465.,535.,q.x)));  // 든 앞발
+  float r=(q.y-225.)/118.;q.y-=body.x*150.*max(0.,1.-r*r)*smoothstep(170.,300.,q.x)*(1.-smoothstep(600.,690.,q.x)); // 배가 구르는 느낌
+  // 꼬리 → 아래 뒷발 → 든 뒷발 순서로 겹쳐 그려 서로 찢기지 않게 한다
+  vec2 a=bend(q,vec2(728.,285.),vec2(1.,.05),185.,leg.w),b=bend(q,vec2(725.,240.),vec2(.894,-.447),120.,leg.z),c=bend(q,vec2(690.,140.),vec2(.62,-.785),120.,leg.y);
+  o=at(a)*step(cut(a.x)-3.,a.y);
+  vec4 l=at(b)*step(163.,b.y)*step(b.y,cut(b.x)+3.);o=l+o*(1.-l.a);
+  l=at(c)*step(c.y,167.);o=l+o*(1.-l.a);
+}`;
+  function sh(type,src){var s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
+  function setup(){
+    gl=cv.getContext("webgl2",{alpha:true,premultipliedAlpha:true,antialias:false});if(!gl)return false;
+    var pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return false;gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);
+    var a=gl.getAttribLocation(pr,"a");gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+    U.body=gl.getUniformLocation(pr,"body");U.leg=gl.getUniformLocation(pr,"leg");
+    gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    return true;
+  }
+  function ease(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
+  function draw(now){
+    raf=requestAnimationFrame(draw);
+    var dt=Math.min(.05,(now-last)/1000||0);last=now;t+=dt;
+    var c=t%8,f=.14+.86*ease(c/.9)*(1-ease((c-5.8)/1));                                 // 6초쯤 신나게 뒹굴고 잠깐 쉰다
+    ph+=dt*(1.4+3.6*f);kick+=dt*(2+6*f);
+    var w=Math.round(cv.clientWidth*Math.min(2,devicePixelRatio||1)),h=Math.round(w*4/9);
+    if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+    gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform4f(U.body,f*.1*Math.sin(ph),f*26*Math.sin(ph-.4),f*(16-16*Math.cos(ph*2-.6)),f*.16*Math.sin(ph-1));
+    gl.uniform4f(U.leg,f*.42*Math.sin(kick),f*.38*Math.sin(kick*.83+2),f*.3*Math.sin(kick*.9+.6),.05*Math.sin(t*3)+f*.24*Math.sin(ph*1.6+1));
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);box.classList.add("live");
+  }
+  function run(){cancelAnimationFrame(raf);raf=0;if(calm.matches)box.classList.remove("live");else if(gl&&seen&&!document.hidden){last=performance.now();raf=requestAnimationFrame(draw)}}
+  function stop(){cancelAnimationFrame(raf);gl=null;box.classList.remove("live");cv.remove()}
+  img.decode().then(function(){
+    cv.setAttribute("aria-hidden","true");box.append(cv);
+    if(!setup())return stop();
+    cv.addEventListener("webglcontextlost",stop);
+    new IntersectionObserver(function(e){seen=e[e.length-1].isIntersecting;run()}).observe(box);
+    document.addEventListener("visibilitychange",run);calm.addEventListener("change",run);
   }).catch(stop);
 })();
 </script>
