@@ -44,7 +44,12 @@ nav a:hover{text-decoration:underline wavy var(--bow) 2px;text-underline-offset:
 
 /* 히어로: 강아지가 이름 글자 위에 엎드려 있다 */
 .hero{--size:min(50.4vw,200px,calc(100.8vw / var(--n,2)));--dog:min(84vw,400px);text-align:center;padding:clamp(12px,3vh,40px) 0 clamp(72px,10vw,120px)}
-.hero img{display:block;position:relative;width:var(--dog);height:auto;margin:0 auto calc(var(--dog) * -.03 - var(--size) * .13)}
+.hero .dog{position:relative;width:var(--dog);margin:0 auto calc(var(--dog) * -.03 - var(--size) * .13)}
+.hero img{display:block;width:100%;height:auto}
+.hero canvas{position:absolute;left:-5%;top:-4.81%;width:110%;height:107.22%;pointer-events:none;visibility:hidden}
+.hero .live canvas{visibility:visible}
+.hero .live img{opacity:0}
+@media print{.hero .live img{opacity:1}.hero .live canvas{display:none}}
 h1{font-size:var(--size);line-height:1;white-space:nowrap}
 .hero p{margin-top:18px;padding-inline:20px;font-size:clamp(20px,2.4vw,28px);line-height:1.5;text-wrap:balance}
 
@@ -237,7 +242,7 @@ dialog .acts .soft{background:var(--sky)}
 
 <main>
 <div class="hero">
-  <img src="latte.webp" width="1000" height="831" alt="앞발을 뻗고 엎드려 활짝 웃는 골든 리트리버" fetchpriority="high">
+  <div class="dog"><img src="latte.webp" width="1000" height="831" alt="앞발을 뻗고 엎드려 활짝 웃는 골든 리트리버" fetchpriority="high"></div>
 
   <!-- ▼ 강아지 이름은 여기 한 곳만 바꾸면 됩니다 (글자 크기와 브라우저 탭 제목도 따라 바뀜) -->
   <h1 id="name">라떼</h1>
@@ -549,6 +554,85 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden&&tod
 draw();
 try{open().then(function(d){DB=d;return read()}).catch(function(){say("이 창에서는 기록을 저장할 수 없습니다. 일반 창에서 열어 주세요.")});
   bc=new BroadcastChannel("latte-memories");bc.onmessage=function(){if(DB)read()}}catch(e){}
+})();
+</script>
+<!-- 히어로 라떼 움직임: 사진(latte.webp)은 그대로 두고 눈·몸통·꼬리만 살짝 휘어 그린다.
+     움직임 줄이기 설정이거나 WebGL2를 쓸 수 없으면 원래 사진이 그대로 보인다 -->
+<script>
+(function(){
+  var box=document.querySelector(".hero .dog"),img=box.querySelector("img"),calm=matchMedia("(prefers-reduced-motion:reduce)");
+  var cv=document.createElement("canvas"),gl,U={},raf=0,seen=true,last=0,t=0,wag=0,blinkAt=2.2,blinkFrom=-9;
+  var VS="#version 300 es\nin vec2 a;out vec2 p;void main(){p=vec2(-50.+a.x*1100.,-40.+a.y*891.);gl_Position=vec4(a.x*2.-1.,1.-a.y*2.,0,1);}";
+  var FS=`#version 300 es
+precision highp float;
+in vec2 p;out vec4 o;uniform sampler2D tex;uniform float breath,tail,lid;
+vec2 gx,gy;
+vec4 at(vec2 q){vec2 v=q/vec2(1000.,831.),e=min(v,1.-v);return textureGrad(tex,v,gx,gy)*step(0.,min(e.x,e.y));}
+// 눈: c 가운데, w 반너비, k 기울기, up/dn 위아래 눈꺼풀까지의 높이. 위쪽 털을 늘려 눈을 덮고, 닿는 곳에 속눈썹 선을 넣는다
+vec4 eye(vec4 col,vec2 q,vec2 c,float w,float k,float up,float dn){
+  float u=(q.x-c.x)/w,m=1.-u*u;if(m<=0.||lid<=0.)return col;
+  float top=c.y+k*u-up*m,drop=(up+dn)*m*lid,h=24.*sqrt(m),y0=top-h,edge=top+drop;
+  if(q.y<=y0)return col;
+  col=mix(at(vec2(q.x,y0+(min(q.y,edge)-y0)*h/(h+drop))),col,smoothstep(edge-1.2,edge+1.2,q.y));
+  float d=(q.y-edge)/2.;
+  return vec4(mix(col.rgb,vec3(.2,.12,.09)*col.a,.8*lid*smoothstep(0.,.35,m)*exp(-d*d)),col.a);
+}
+void main(){
+  gx=dFdx(p)/vec2(1000.,831.);gy=dFdy(p)/vec2(1000.,831.);
+  vec2 q=p;
+  // 꼬리: 뿌리(878,385)에서 끝으로 갈수록 더 휜다
+  vec2 r=q-vec2(878.,385.);float g=clamp(dot(r,vec2(.965,-.262))/125.,0.,1.);
+  float a=-tail*g*g*(3.-2.*g),cs=cos(a),sn=sin(a);
+  q=vec2(878.,385.)+vec2(cs*r.x-sn*r.y,sn*r.x+cs*r.y);
+  // 숨: 앞발은 고정, 가슴과 등이 부풀고 머리는 따라서 조금 들린다
+  float front=1.-smoothstep(640.,760.,q.x);
+  float lift=mix(5.*(1.-smoothstep(150.,430.,q.y)),7.*(1.-smoothstep(380.,660.,q.y)),front);
+  lift*=1.-smoothstep(840.,900.,q.x);
+  float chest=smoothstep(330.,470.,q.y)*(1.-smoothstep(500.,650.,q.y))*front;
+  q.x-=breath*chest*(q.x-400.)*.026;
+  q.y+=breath*lift;
+  o=eye(at(q),q,vec2(310.,118.5),28.,-4.5,29.,3.);
+  o=eye(o,q,vec2(484.,120.),26.,5.,30.,3.);
+}`;
+  function sh(type,src){var s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
+  function setup(){
+    gl=cv.getContext("webgl2",{alpha:true,premultipliedAlpha:true,antialias:false});if(!gl)return false;
+    var pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return false;gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);
+    var a=gl.getAttribLocation(pr,"a");gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+    ["breath","tail","lid"].forEach(function(n){U[n]=gl.getUniformLocation(pr,n)});
+    gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    return true;
+  }
+  function ease(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
+  function breath(t){var c=t%4;return c<1.5?ease(c/1.5):1-ease((c-1.7)/2)}             // 들숨 1.5초, 날숨 2초, 잠깐 쉼
+  function lid(t){
+    if(t>=blinkAt){blinkFrom=blinkAt;blinkAt=t+(Math.random()<.18?.42:2.4+Math.random()*3.6)} // 가끔 두 번 연달아
+    var c=t-blinkFrom;return c<.1?ease(c/.1):c<.15?1:1-ease((c-.15)/.2);
+  }
+  function draw(now){
+    raf=requestAnimationFrame(draw);
+    var dt=Math.min(.05,(now-last)/1000||0);last=now;t+=dt;
+    var mood=.5+.5*Math.sin(t*.53)*Math.sin(t*.31+1);                                    // 신났다가 잔잔해졌다가
+    wag+=dt*(5+2.5*mood);
+    var w=Math.round(cv.clientWidth*Math.min(2,devicePixelRatio||1)),h=Math.round(w*.81);
+    if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+    gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform1f(U.breath,breath(t));gl.uniform1f(U.tail,Math.sin(wag)*(.12+.12*mood));gl.uniform1f(U.lid,lid(t));
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);box.classList.add("live");
+  }
+  function run(){cancelAnimationFrame(raf);raf=0;if(calm.matches)box.classList.remove("live");else if(gl&&seen&&!document.hidden){last=performance.now();raf=requestAnimationFrame(draw)}}
+  function stop(){cancelAnimationFrame(raf);gl=null;box.classList.remove("live");cv.remove()}
+  img.decode().then(function(){
+    cv.setAttribute("aria-hidden","true");box.append(cv);
+    if(!setup())return stop();
+    cv.addEventListener("webglcontextlost",stop);
+    new IntersectionObserver(function(e){seen=e[e.length-1].isIntersecting;run()}).observe(box);
+    document.addEventListener("visibilitychange",run);calm.addEventListener("change",run);run();
+  }).catch(stop);
 })();
 </script>
 </body>
