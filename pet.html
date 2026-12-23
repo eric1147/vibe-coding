@@ -561,11 +561,11 @@ try{open().then(function(d){DB=d;return read()}).catch(function(){say("이 창�
 <script>
 (function(){
   var box=document.querySelector(".hero .dog"),img=box.querySelector("img"),calm=matchMedia("(prefers-reduced-motion:reduce)");
-  var cv=document.createElement("canvas"),gl,U={},raf=0,seen=true,last=0,t=0,wag=0,pant=0,blinkAt=2.2,blinkFrom=-9;
+  var cv=document.createElement("canvas"),gl,U={},raf=0,seen=true,last=0,t=0,wag=0,blinkAt=2.2,blinkFrom=-9;
   var VS="#version 300 es\nin vec2 a;out vec2 p;void main(){p=vec2(-50.+a.x*1100.,-40.+a.y*891.);gl_Position=vec4(a.x*2.-1.,1.-a.y*2.,0,1);}";
   var FS=`#version 300 es
 precision highp float;
-in vec2 p;out vec4 o;uniform sampler2D tex;uniform float breath,jaw,tail,lid;
+in vec2 p;out vec4 o;uniform sampler2D tex;uniform float breath,tail,lid;
 vec2 gx,gy;
 vec4 at(vec2 q){vec2 v=q/vec2(1000.,831.),e=min(v,1.-v);return textureGrad(tex,v,gx,gy)*step(0.,min(e.x,e.y));}
 // 눈: c 가운데, w 반너비, k 기울기, up/dn 위아래 눈꺼풀까지의 높이. 위쪽 털을 늘려 눈을 덮고, 닿는 곳에 속눈썹 선을 넣는다
@@ -584,17 +584,13 @@ void main(){
   vec2 r=q-vec2(878.,385.);float g=clamp(dot(r,vec2(.965,-.262))/125.,0.,1.);
   float a=-tail*g*g*(3.-2.*g),cs=cos(a),sn=sin(a);
   q=vec2(878.,385.)+vec2(cs*r.x-sn*r.y,sn*r.x+cs*r.y);
-  // 숨: 앞발은 고정, 가슴과 등이 빠르게 들썩이고 머리는 따라서 조금 흔들린다
+  // 숨: 앞발은 고정, 가슴과 등이 부풀고 머리는 따라서 조금 들린다
   float front=1.-smoothstep(640.,760.,q.x);
   float lift=mix(5.*(1.-smoothstep(150.,430.,q.y)),7.*(1.-smoothstep(380.,660.,q.y)),front);
   lift*=1.-smoothstep(840.,900.,q.x);
   float chest=smoothstep(330.,470.,q.y)*(1.-smoothstep(500.,650.,q.y))*front;
   q.x-=breath*chest*(q.x-400.)*.026;
-  q.y+=breath*lift*.42;
-  // 턱과 혀: 윗입은 그대로, 아래턱이 벌어지고 혀가 조금 더 내려온다
-  float jx=1.-smoothstep(45.,125.,abs(q.x-400.)),jy=smoothstep(262.,345.,q.y)*(1.-smoothstep(385.,480.,q.y));
-  float tg=(1.-smoothstep(20.,62.,abs(q.x-398.)))*smoothstep(275.,335.,q.y)*(1.-smoothstep(350.,400.,q.y));
-  q.y-=jaw*(13.*jx*jy+5.*tg);
+  q.y+=breath*lift;
   o=eye(at(q),q,vec2(310.,118.5),28.,-4.5,29.,3.);
   o=eye(o,q,vec2(484.,120.),26.,5.,30.,3.);
 }`;
@@ -604,7 +600,7 @@ void main(){
     var pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return false;gl.useProgram(pr);
     gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);
     var a=gl.getAttribLocation(pr,"a");gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
-    ["breath","jaw","tail","lid"].forEach(function(n){U[n]=gl.getUniformLocation(pr,n)});
+    ["breath","tail","lid"].forEach(function(n){U[n]=gl.getUniformLocation(pr,n)});
     gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
@@ -612,12 +608,7 @@ void main(){
     return true;
   }
   function ease(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
-  // 학학학학: 1초에 약 3번 반. 7초쯤마다 잠깐 잦아들었다가 다시 이어진다. 돌려주는 값은 [가슴, 턱]
-  function breath(t,dt){
-    var c=t%7.3,f=1-.8*ease((c-5.9)/.5)*(1-ease((c-6.8)/.5));
-    pant+=dt*22*(.8+.2*f);var x=.5-.5*Math.cos(pant),y=.5-.5*Math.cos(pant-.5);
-    return [f*x,f*y];
-  }
+  function breath(t){var c=t%4;return c<1.5?ease(c/1.5):1-ease((c-1.7)/2)}             // 들숨 1.5초, 날숨 2초, 잠깐 쉼
   function lid(t){
     if(t>=blinkAt){blinkFrom=blinkAt;blinkAt=t+(Math.random()<.18?.42:2.4+Math.random()*3.6)} // 가끔 두 번 연달아
     var c=t-blinkFrom;return c<.1?ease(c/.1):c<.15?1:1-ease((c-.15)/.2);
@@ -630,7 +621,7 @@ void main(){
     var w=Math.round(cv.clientWidth*Math.min(2,devicePixelRatio||1)),h=Math.round(w*.81);
     if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
     gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
-    var b=breath(t,dt);gl.uniform1f(U.breath,b[0]);gl.uniform1f(U.jaw,b[1]);gl.uniform1f(U.tail,Math.sin(wag)*(.12+.12*mood));gl.uniform1f(U.lid,lid(t));
+    gl.uniform1f(U.breath,breath(t));gl.uniform1f(U.tail,Math.sin(wag)*(.12+.12*mood));gl.uniform1f(U.lid,lid(t));
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4);box.classList.add("live");
   }
   function run(){cancelAnimationFrame(raf);raf=0;if(calm.matches)box.classList.remove("live");else if(gl&&seen&&!document.hidden){last=performance.now();raf=requestAnimationFrame(draw)}}
