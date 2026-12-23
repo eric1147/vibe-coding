@@ -584,12 +584,13 @@ void main(){
   vec2 r=q-vec2(878.,385.);float g=clamp(dot(r,vec2(.965,-.262))/125.,0.,1.);
   float a=-tail*g*g*(3.-2.*g),cs=cos(a),sn=sin(a);
   q=vec2(878.,385.)+vec2(cs*r.x-sn*r.y,sn*r.x+cs*r.y);
-  // 숨: 얼굴(입 포함)과 앞발은 고정, 가슴과 등만 빠르게 들썩인다
-  float front=1.-smoothstep(695.,790.,q.x);
-  float chest=smoothstep(405.,490.,q.y)*(1.-smoothstep(510.,655.,q.y))*front;
-  float back=(1.-front)*(1.-smoothstep(150.,430.,q.y))*(1.-smoothstep(840.,900.,q.x));
-  q.x-=breath*chest*(q.x-400.)*.034;
-  q.y+=breath*(5.*chest+5.*back);
+  // 숨: 앞발은 고정, 가슴과 등이 빠르게 들썩이고 머리는 따라서 조금 흔들린다
+  float front=1.-smoothstep(640.,760.,q.x);
+  float lift=mix(5.*(1.-smoothstep(150.,430.,q.y)),7.*(1.-smoothstep(380.,660.,q.y)),front);
+  lift*=1.-smoothstep(840.,900.,q.x);
+  float chest=smoothstep(330.,470.,q.y)*(1.-smoothstep(500.,650.,q.y))*front;
+  q.x-=breath*chest*(q.x-400.)*.026;
+  q.y+=breath*lift*.42;
   o=eye(at(q),q,vec2(310.,118.5),28.,-4.5,29.,3.);
   o=eye(o,q,vec2(484.,120.),26.,5.,30.,3.);
 }`;
