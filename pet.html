@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-gallery-locked>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -467,6 +467,30 @@ dialog .acts .soft{background:var(--sky)}
 .shared-record-consent{padding:8px 0}
 @media(max-width:520px){.shared-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.shared-album-top{display:flex;align-items:flex-start;flex-direction:column;gap:12px}.shared-album #sharedUpload{padding:10px}}
 
+html[data-gallery-locked] body{overflow:hidden;background:radial-gradient(ellipse at top,#fce8cb,#f7f0fb);min-height:100dvh}
+html[data-gallery-locked] body>*:not(#sharedLogin):not(script){visibility:hidden!important;pointer-events:none!important}
+html[data-gallery-locked] #sharedLogin{position:fixed;inset:0;margin:auto;max-height:calc(100dvh - 28px);overflow:auto;visibility:visible;z-index:99999;background:#fffdf9;border:1px solid #e8d9c8;border-radius:24px;box-shadow:0 20px 70px #61452a30}
+#sharedLogin form{display:grid;gap:13px;padding:clamp(20px,5vw,32px)}
+#sharedLogin h2{font-size:clamp(27px,6vw,36px);line-height:1.2;margin:0;text-align:center}
+#sharedLogin .login-paw{text-align:center;font-size:42px}
+#sharedLogin .sub{text-align:center;margin:0}
+#sharedLogin .login-keep{font-size:13px;line-height:1.45}
+#sharedLogin .err:empty{display:none}
+#sharedLogin input{width:100%}
+.album-role{font-size:14px;color:#634777;background:#eee4f6;padding:6px 10px;border-radius:99px;font-weight:700;align-self:center}
+#sharedUpload .sub{margin:0}
+#sharedImportDialog{width:min(660px,calc(100% - 24px));max-height:90dvh}
+#sharedImportDialog form{padding:20px}
+.import-list{max-height:52dvh;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin:12px 0}
+.import-list label{position:relative;display:flex;flex-direction:column;gap:5px;padding:6px;border:1px solid #e4dbce;border-radius:12px;overflow:hidden;cursor:pointer}
+.import-list input{position:absolute;top:9px;left:9px;width:21px;height:21px;min-height:0;accent-color:#5e4477}
+.import-list img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+.import-list small{overflow-wrap:anywhere}
+#sharedWelcome{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;background:#fffdf8;border:1px solid #e5d4bc;box-shadow:0 8px 30px #29201928;border-radius:16px;padding:14px 45px 14px 17px;width:min(460px,calc(100% - 32px));display:grid;gap:4px;color:#4f3b30}
+#sharedWelcome strong{font-size:17px}
+#sharedWelcome span{font-size:14px;line-height:1.4}
+#sharedWelcome button{position:absolute;right:10px;top:8px;border:0;background:none;color:inherit;font-size:24px;cursor:pointer}
+
 </style>
 </head>
 <body>
@@ -587,32 +611,20 @@ dialog .acts .soft{background:var(--sky)}
 <section id="photos"><div class="wrap rise">
   <h2>사진</h2>
 <div class="shared-album" id="sharedAlbum">
-  <div class="top2 shared-album-top"><div><h3>함께 보는 라떼 앨범</h3><p class="sub">모든 방문자가 볼 수 있는 공개 사진입니다.</p></div><div class="acts"><button class="b soft" id="sharedAuthOpen" type="button">사진 등록 로그인</button><button class="b soft" id="sharedLogout" type="button" hidden>로그아웃</button></div></div>
-  <p id="sharedAuthState" class="sub" role="status" hidden></p>
+  <div class="top2 shared-album-top"><div><p class="sub">가족이 등록하는 사진을 한곳에서 감상해요.</p></div><div class="acts"><span id="sharedAdminBadge" class="album-role" hidden>관리자</span><button class="b soft" id="sharedLogout" type="button">로그아웃</button></div></div>
+  <p id="sharedAuthState" class="sub" role="status"></p>
   <form id="sharedUpload" hidden>
     <div class="two"><label>사진 종류<select name="category"><option>앨범</option><option>일상</option><option>특별한 날</option><option>산책</option></select></label><label>사진 날짜<input name="date" type="date" required></label></div>
     <label>라떼 사진 (최대 10장)<input name="files" type="file" accept="image/*" multiple required></label>
     <label>사진 제목<input name="caption" maxlength="160" placeholder="사진에 담긴 라떼의 모습"></label>
-    <label class="shared-consent"><input type="checkbox" name="consent" required> 이 사진과 제목, 날짜를 모든 방문자에게 공개하는 데 동의합니다.</label>
-    <button type="submit" class="b">공용 앨범에 등록</button>
+    <p class="sub">등록하는 사진과 제목·날짜는 로그인한 모든 가족에게 공유됩니다.</p>
+    <div class="acts"><button type="submit" class="b">사진 등록</button><button type="button" id="sharedImport" class="b soft" hidden>이 기기에 저장된 사진 가져오기</button></div>
   </form>
-  <p id="sharedAlbumStatus" class="sub" role="status" aria-live="polite">공개 앨범을 불러오는 중입니다…</p>
-  <ul id="sharedAlbumGrid" class="shared-gallery-grid" aria-label="공개 사진 목록"></ul>
+  <div class="chips" id="sharedYears" role="group" aria-label="사진 연도" hidden></div>
+  <p id="sharedAlbumStatus" class="sub" role="status" aria-live="polite">앨범을 불러오는 중입니다…</p>
+  <ul id="sharedAlbumGrid" class="shared-gallery-grid" aria-label="라떼 사진 목록"></ul>
   <div class="acts"><button class="b soft" id="sharedRefresh" type="button">새로고침</button><button class="b soft" id="sharedMore" type="button" hidden>사진 더 보기</button></div>
 </div>
-<p class="sub local-album-label">내 기기에 저장된 개인 앨범 (공개되지 않음)</p>
-
-  <div class="chips" id="years" role="group" aria-label="연도별 앨범" hidden></div>
-  <!-- 사진 넣기: <li>사진 1</li> 을 <li><img src="사진파일.jpg" alt="사진 설명"></li> 로 바꾸면 상자에 맞게 채워집니다 -->
-  <ul class="photos">
-    <li>사진 1</li>
-    <li>사진 2</li>
-    <li>사진 3</li>
-    <li>사진 4</li>
-    <li>사진 5</li>
-    <li>사진 6</li>
-  </ul>
-  <button class="b soft" type="button" id="morePic" hidden>사진 더 보기</button>
 </div></section>
 
 <!-- 추억 기록: 사진과 글은 서버가 아니라 이 브라우저(IndexedDB)에 저장된다 -->
@@ -655,21 +667,35 @@ dialog .acts .soft{background:var(--sky)}
 
 <section id="keep"><div class="wrap"><div class="keep">
   <h2>추억 보관</h2>
-  <p>개인 추억 기록과 편지는 지금 쓰는 브라우저에만 저장됩니다. 공용 앨범에 공개하기로 선택한 사진은 모든 방문자가 볼 수 있습니다. 개인 기록은 가끔 백업해 주세요.</p>
+  <p>개인 추억 기록과 편지는 지금 쓰는 브라우저에만 저장됩니다. 새로 등록한 사진과 제목·날짜는 로그인한 가족에게 공유됩니다. 기존 사진은 사진 섹션의 가져오기에서 선택해 등록할 수 있습니다. 개인 기록은 가끔 백업해 주세요.</p>
   <div><button class="b soft" type="button" id="save">백업 파일 저장</button><button class="b soft" type="button" id="load">백업 불러오기</button><input type="file" id="loadFile" accept=".json,application/json" hidden></div>
 </div></div></section>
 </main>
 
-<dialog id="sharedLogin" class="shared-login" aria-labelledby="sharedLoginTitle">
-  <form id="sharedLoginForm">
-    <h2 id="sharedLoginTitle">라떼 앨범 로그인</h2>
-    <p class="sub">공개 사진은 누구나 볼 수 있어요. 사진을 등록할 계정은 관리자에게 문의해 주세요.</p>
-    <label>이메일<input name="email" type="email" autocomplete="email" required></label>
-    <label>비밀번호<input name="password" type="password" autocomplete="current-password" minlength="8" required></label>
-    <p class="err" id="sharedLoginStatus" role="status" aria-live="polite"></p>
-    <div class="acts"><button class="b soft" type="button" id="sharedLoginClose">닫기</button><button class="b" type="submit">로그인</button></div>
+<dialog id="sharedLogin" class="shared-login" aria-labelledby="sharedLoginTitle" open>
+  <form id="sharedLoginForm" autocomplete="on">
+    <div class="login-paw" aria-hidden="true">🐾</div>
+    <h2 id="sharedLoginTitle">라떼의 가족 앨범</h2>
+    <p class="sub">가족 계정으로 로그인해 주세요.</p>
+    <label>이메일<input name="email" id="latteLoginEmail" type="email" autocomplete="username" required></label>
+    <label>비밀번호<input name="password" id="latteLoginPassword" type="password" autocomplete="current-password" required></label>
+    <p class="err" id="sharedLoginStatus" role="status" aria-live="polite">로그인 상태를 확인하고 있습니다…</p>
+    <button class="b" type="submit" id="sharedLoginButton" disabled>로그인</button>
+    <p class="sub login-keep">개인 기기에서는 로그인 상태가 유지됩니다. 공용 기기에서는 이용 후 로그아웃해 주세요.</p>
+    <p class="sub login-keep">계정이 없다면 관리자에게 문의해 주세요.</p>
   </form>
 </dialog>
+<dialog id="sharedImportDialog" aria-labelledby="sharedImportTitle">
+  <form id="sharedImportForm">
+    <h2 id="sharedImportTitle">이 기기에 저장된 사진 가져오기</h2>
+    <p class="sub">가족에게 공유할 기존 사진을 선택하세요. 기존 메모와 장소는 공유하지 않습니다. 최대 10장씩 등록할 수 있습니다.</p>
+    <div id="sharedImportList" class="import-list"></div>
+    <p id="sharedImportStatus" class="sub" role="status" aria-live="polite"></p>
+    <div class="acts"><button class="b soft" type="button" id="sharedImportClose">닫기</button><button class="b" type="submit" id="sharedImportSubmit">선택 사진 등록</button></div>
+  </form>
+</dialog>
+<div id="sharedWelcome" role="status" aria-live="polite" hidden><strong>로그인 완료!</strong><span id="sharedWelcomeText">라떼 가족 앨범에 오신 것을 환영합니다.</span><button id="sharedWelcomeClose" type="button" aria-label="알림 닫기">×</button></div>
+
 
 <dialog id="form" aria-labelledby="fTitle"><form novalidate>
   <h2 id="fTitle">오늘 모습 남기기</h2>
@@ -679,11 +705,10 @@ dialog .acts .soft{background:var(--sky)}
   <label data-for="special">어떤 날인가요?<select name="tag"></select></label>
   <label data-for="walk">장소<input name="place" maxlength="60"></label>
   <div class="two" data-for="walk"><label>시간(분)<input type="number" name="min" min="0" max="1440" inputmode="numeric"></label><label>거리(km)<input type="number" name="km" min="0" max="100" step="0.1" inputmode="decimal"></label></div>
-  <label>사진<input type="file" name="files" accept="image/*" multiple></label>
+  <label>사진<input type="file" name="files" accept="image/*" multiple disabled></label>
   <div class="pre" id="pre"></div>
   <label>한 줄 제목<input name="title" maxlength="60"></label>
-  <label class="shared-record-consent"><input type="checkbox" id="recordSharePhoto" name="sharePublic" disabled>사진과 제목·날짜를 공용 앨범에 공개하기</label>
-  <p class="sub" id="recordShareHelp">공용 앨범 공유는 로그인 후 가능합니다.</p>
+  <p class="sub" id="recordShareHelp">사진 등록 권한을 확인하고 있습니다.</p>
   <label>메모<textarea name="memo" rows="3" maxlength="2000"></textarea></label>
   <p class="err" id="err" role="alert"></p>
   <div class="acts"><button class="b del" type="button" id="fDel">삭제</button><button class="b soft" type="button" id="fNo">취소</button><button class="b" type="submit">저장</button></div>
@@ -795,11 +820,7 @@ function story(){var p=info(),l=recs.filter(function(r){return r.type==="special
   if(p.birth)l.push({d:p.birth,n:"라떼가 태어난 날"});if(p.met)l.push({d:p.met,n:"처음 만난 날"});l.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});
   var u=$("line");u.replaceChildren();l.forEach(function(x){u.append(el("li",{},el("time",{textContent:ko(x.d,true)}),el("div",{},el("h3",{textContent:x.n}),x.m?el("p",{textContent:x.m}):null,x.r?el("button",{type:"button",className:"edit",textContent:"그날 보기","aria-label":x.n+" 그날 보기",onclick:function(){pick(x.d)}}):null),x.r&&x.r.photos[0]?shot(x.r.photos[0],x.n,x.r):null))});
   if(!l.length)u.append(el("li",{style:"display:block"},el("p",{textContent:"처음 만난 날이나 특별한 날을 남기면 여기에 차례로 이어집니다."})))}
-function album(){var l=[],ys=[];recs.slice().reverse().forEach(function(r){var y=r.date.slice(0,4);if(r.photos.length&&ys.indexOf(y)<0)ys.push(y);r.photos.forEach(function(b){l.push([b,r])})});
-  var u=document.querySelector(".photos"),c=$("years");if(ys.indexOf(year)<0)year="전체";c.hidden=!l.length;c.replaceChildren();["전체"].concat(ys).forEach(function(y){c.append(el("button",{type:"button",textContent:y==="전체"?y:y+"년","aria-pressed":y===year,onclick:function(){year=y;picN=12;album()}}))});
-  if(!l.length){u.replaceChildren.apply(u,BLANK);$("morePic").hidden=true;return}
-  l=l.filter(function(x){return year==="전체"||x[1].date.slice(0,4)===year});u.replaceChildren();l.slice(0,picN).forEach(function(x){var b=shot(x[0],name(x[1]),x[1]);b.style.height="100%";u.append(el("li",{},b))});$("morePic").hidden=l.length<=picN}
-$("morePic").onclick=function(){picN+=12;album()};
+function album(){window.latteLocalRecords=recs.slice();if(window.lattePublicAlbum)window.lattePublicAlbum.setLocalRecords(window.latteLocalRecords)}
 function letters(){var l=all.filter(function(r){return r.type==="letter"}).reverse(),u=$("mail");u.replaceChildren();l.forEach(function(r){u.append(el("li",{},el("p",{textContent:r.memo}),r.title?el("b",{textContent:r.title}):null,el("small",{textContent:ko(r.date,true)}),el("button",{type:"button",className:"edit",textContent:"고치기","aria-label":"편지 고치기",onclick:function(){letter(r)}})))});
   if(!l.length)u.append(el("li",{},el("p",{textContent:"아직 편지가 없어요. 첫 편지를 써 주세요."})))}
 var L=$("letter").querySelector("form"),D=$("dates").querySelector("form");
@@ -832,15 +853,14 @@ F.addEventListener("submit",function(e){e.preventDefault();busy.then(function(){
   if(E.date.value>ymd(new Date())){$("err").textContent="아직 오지 않은 날은 남길 수 없어요.";return}
   if(!pics.length&&!v("title")&&!v("memo")&&!(t==="walk"&&(v("place")||v("min")||v("km")))){$("err").textContent="사진이나 글을 하나 이상 넣어 주세요.";return}
   var w=t==="walk",r={id:edit?edit.id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),date:E.date.value,time:E.time.value,type:t,tag:t==="special"?E.tag.value:"",title:v("title"),memo:v("memo"),place:w?v("place"):"",min:w?Math.max(0,+v("min")||0):0,km:w?Math.max(0,+v("km")||0):0,photos:pics.slice(),at:Date.now()};
-  var publish=E.sharePublic.checked&&r.photos.length>0;
-  if(publish&&(!window.lattePublicAlbum||!window.lattePublicAlbum.canShare())){$("err").textContent="공용 앨범에 공개하려면 먼저 로그인해 주세요.";return}
-  if(publish&&r.photos.length>10){$("err").textContent="공개 앨범에는 한 번에 최대 10장까지 올릴 수 있습니다.";return}
-  var saveButton=F.querySelector('button[type="submit"]');saveButton.disabled=true;
-  return tx(function(o){o.put(r)}).then(read).then(async function(){
-    if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
-    if(publish){$("err").textContent="개인 기록 저장 완료. 공개 사진을 등록하는 중…";try{await window.lattePublicAlbum.shareRecord(r);$("form").close();say("개인 기록과 공개 사진을 저장했어요")}catch(_){$("err").textContent="개인 기록은 저장되었습니다. 공개 등록이 중단되어 앨범에서 확인 후 나머지만 다시 올려 주세요.";return}}
-    else{$("form").close();say("라떼의 추억을 저장했어요")}
-  },function(x){$("err").textContent=why(x)}).finally(function(){saveButton.disabled=false})})});
+  var fresh=r.photos.filter(function(b){return !edit||!edit.photos.includes(b)});
+  if(fresh.length&&(!window.lattePublicAlbum||!window.lattePublicAlbum.canShare())){$("err").textContent="사진은 승인된 가족 계정으로 로그인한 후 등록할 수 있습니다.";return}
+  if(fresh.length>10){$("err").textContent="한 번에 최대 10장까지 등록할 수 있습니다.";return}
+  var saveButton=F.querySelector('button[type="submit"]');if(saveButton.disabled)return;saveButton.disabled=true;
+  return (async function(){
+    if(fresh.length){$("err").textContent="사진을 가족 앨범에 등록하는 중…";try{await window.lattePublicAlbum.shareRecord(r,fresh)}catch(_){$("err").textContent="사진 등록을 완료하지 못했습니다. 저장 버튼을 눌러 다시 시도해 주세요. 이미 등록된 사진은 중복되지 않습니다.";return}}
+    try{await tx(function(o){o.put(r)});await read();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();$("form").close();say(fresh.length?"사진을 가족 앨범에 등록했어요":"라떼의 추억을 저장했어요")}catch(e){$("err").textContent=fresh.length?"사진은 가족 앨범에 등록되었습니다. 개인 기록만 다시 저장해 주세요.":why(e)}
+  })().finally(function(){saveButton.disabled=false})})});
 $("fNo").onclick=function(){$("form").close()};
 $("fDel").onclick=function(){if(edit&&confirm("「"+name(edit)+"」 기록을 삭제할까요? 사진도 함께 지워지고 되돌릴 수 없습니다."))tx(function(o){o["delete"](edit.id)}).then(read).then(function(){$("form").close();say("기록을 삭제했어요")},function(x){$("err").textContent=why(x)})};
 $("big").onclick=function(){$("big").close()};
@@ -1048,8 +1068,8 @@ void main(){
   audio.addEventListener("play",function(){if(!active||!holiday()){stop();return}status.textContent="캐럴 재생 중 · 20곡 연속 반복";paint()});
   audio.addEventListener("pause",paint);audio.addEventListener("ended",function(){if(active&&holiday())changeTrack(0);else paint()});
   audio.addEventListener("error",function(){if(active&&audio.getAttribute("src")){status.textContent="캐럴 재생 연결을 확인해 주세요.";paint()}});
-  function sync(){var on=holiday();if(on!==active){active=on;box.hidden=!active;if(active){audio.volume=Number(volume.value)/100;choose(0);startPlay()}else stop()}clearTimeout(timer);var now=Date.now(),boundary=now<start?start:now<end?end:null;if(boundary!==null)timer=setTimeout(sync,Math.max(1,boundary-now))}
-  document.addEventListener("visibilitychange",sync);window.addEventListener("pageshow",sync);sync();
+  function sync(){var on=holiday()&&!document.documentElement.hasAttribute("data-gallery-locked");if(on!==active){active=on;box.hidden=!active;if(active){audio.volume=Number(volume.value)/100;choose(0);startPlay()}else stop()}clearTimeout(timer);var now=Date.now(),boundary=now<start?start:now<end?end:null;if(boundary!==null)timer=setTimeout(sync,Math.max(1,boundary-now))}
+  document.addEventListener("visibilitychange",sync);window.addEventListener("pageshow",sync);window.addEventListener("latte:access",sync);sync();
 })();
 
 </script>
@@ -1166,54 +1186,131 @@ void main(){
 <script>
 (function(){
   "use strict";
-  var config={"url":"https://lyisquhratscikvxemjb.supabase.co","key":"sb_publishable_p16UIHNYTVaPiC5xPka1Sw_X4hY9zFa"};
-  var $=function(id){return document.getElementById(id)},root=$("sharedAlbum"),status=$("sharedAlbumStatus"),grid=$("sharedAlbumGrid"),upload=$("sharedUpload"),authDialog=$("sharedLogin"),authForm=$("sharedLoginForm"),authStatus=$("sharedLoginStatus"),openButton=$("sharedAuthOpen"),logout=$("sharedLogout"),more=$("sharedMore"),refresh=$("sharedRefresh");
-  if(!root)return;
-  if(!window.supabase||!window.supabase.createClient){status.textContent="공개 앨범 연결을 불러오지 못했습니다. 페이지를 새로고침해 주세요.";openButton.disabled=true;refresh.disabled=true;return}
-  var client=window.supabase.createClient(config.url,config.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"latte-shared-gallery-auth"}}),bucket="latte-public-photos",table="latte_shared_photos",user=null,authSeq=0,limit=20,busy=false,seq=0;
-  function today(){var p=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());var get=function(k){return p.find(x=>x.type===k).value};return get("year")+"-"+get("month")+"-"+get("day")}
-  function element(tag,attrs,text){var e=document.createElement(tag);Object.entries(attrs||{}).forEach(([k,v])=>{if(k in e)e[k]=v;else e.setAttribute(k,v)});if(text!==undefined)e.textContent=text;return e}
-  function authError(err){var msg=String(err&&err.message||"");if(/invalid login credentials/i.test(msg))return "이메일 또는 비밀번호가 올바르지 않습니다.";if(/email not confirmed/i.test(msg))return "이메일 인증 후 로그인해 주세요.";if(/rate limit|email rate/i.test(msg))return "인증 요청 제한에 도달했습니다. 잠시 후 다시 시도해 주세요.";if(/not authorized|not allowed|email address/i.test(msg))return "이메일 인증을 보낼 수 없습니다. 관리자에게 문의해 주세요.";return "연결 또는 인증에 실패했습니다. 다시 시도해 주세요."}
-  function recordControl(editing){var check=$("recordSharePhoto");if(!check)return;check.disabled=!user;check.checked=!!user&&!editing;var help=$("recordShareHelp");if(help)help.textContent=user?"선택하면 사진과 제목·날짜만 공개됩니다. 메모와 장소는 공개하지 않습니다.":"공용 앨범 공유는 로그인 후 가능합니다. 개인 기록은 이 기기에만 저장됩니다."}
-  async function setUser(u){
-    var ticket=++authSeq,signedIn=u&&!u.is_anonymous?u:null,note=$("sharedAuthState");
-    user=null;openButton.hidden=!!signedIn;logout.hidden=!signedIn;upload.hidden=true;recordControl(true);
-    note.hidden=!signedIn;if(!signedIn)return;note.textContent="등록 권한 확인 중…";
-    try{var r=await client.from("latte_photo_members").select("user_id").eq("user_id",signedIn.id).maybeSingle();if(ticket!==authSeq)return;if(r.error)throw r.error;if(r.data){user=signedIn;upload.hidden=false;note.hidden=true;upload.elements.date.value=upload.elements.date.value||today();recordControl(true)}
-      else note.textContent="로그인 완료. 사진 등록은 관리자가 승인한 계정만 가능합니다."}
-    catch(_){if(ticket===authSeq)note.textContent="등록 권한을 확인하지 못했습니다. 잠시 후 다시 로그인해 주세요."}
+  const config={"url":"https://lyisquhratscikvxemjb.supabase.co","key":"sb_publishable_p16UIHNYTVaPiC5xPka1Sw_X4hY9zFa"}, $=id=>document.getElementById(id), root=$("sharedAlbum"), status=$("sharedAlbumStatus"), grid=$("sharedAlbumGrid"), upload=$("sharedUpload"), login=$("sharedLogin"), loginForm=$("sharedLoginForm"), loginStatus=$("sharedLoginStatus"), loginButton=$("sharedLoginButton"), logout=$("sharedLogout"), more=$("sharedMore"), refresh=$("sharedRefresh"), importer=$("sharedImport"), impDialog=$("sharedImportDialog"), impForm=$("sharedImportForm"), impList=$("sharedImportList"), impStatus=$("sharedImportStatus"), impSubmit=$("sharedImportSubmit"), years=$("sharedYears"), badge=$("sharedAdminBadge");
+  let account=null, approved=false, admin=false, localRecords=window.latteLocalRecords||[], limit=20, seq=0, authSeq=0, busy=false, selectionYear="전체", cached=new Map(), importUrls=[], candidates=[], lastNotice=0, welcomeTimer;
+  const bucket="latte-public-photos", table="latte_shared_photos";
+  function node(tag,atts={},label){const e=document.createElement(tag);for(const [k,v] of Object.entries(atts)){if(k in e)e[k]=v;else e.setAttribute(k,v)}if(label!==undefined)e.textContent=label;return e}
+  function note(s,sticky=true){status.textContent=s;if(sticky)lastNotice=Date.now()}
+  function today(){const p=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const v=k=>p.find(x=>x.type===k).value;return v("year")+"-"+v("month")+"-"+v("day")}
+  function recordControl(){const input=$("form").querySelector('input[name="files"]'),help=$("recordShareHelp");input.disabled=!approved;help.textContent=approved?"새로 추가하는 사진과 제목·날짜는 로그인한 모든 가족에게 자동 공유됩니다. 메모와 장소는 기기에만 저장됩니다.":"사진 등록은 관리자가 승인한 계정만 가능합니다. 글은 개인 기록으로 저장할 수 있습니다."}
+  function resetImages(){for(const u of cached.values())URL.revokeObjectURL(u);cached.clear();grid.replaceChildren();years.replaceChildren();years.hidden=true}
+  function closeImport(){if(impDialog.open)impDialog.close();importUrls.forEach(u=>URL.revokeObjectURL(u));importUrls=[];candidates=[];impList.replaceChildren()}
+  function lock(message){
+    ++authSeq;++seq;account=null;approved=false;admin=false;busy=false;upload.hidden=true;badge.hidden=true;recordControl();resetImages();closeImport();$("sharedWelcome").hidden=true;
+    document.documentElement.setAttribute("data-gallery-locked","");
+    for(const d of document.querySelectorAll("dialog[open]")){if(d!==login)d.close()}
+    if(!login.open)login.showModal();
+    loginStatus.textContent=message||"";loginButton.disabled=false;window.dispatchEvent(new Event("latte:access"));
   }
-  function setStatus(s){status.textContent=s}
-  function photoUrl(path){return client.storage.from(bucket).getPublicUrl(path).data.publicUrl}
-  function render(rows){grid.replaceChildren();rows.forEach(function(row){
-    var label=row.caption||"라떼 사진",img=element("img",{src:photoUrl(row.object_path),alt:label,loading:"lazy",decoding:"async"});
-    var btn=element("button",{type:"button",className:"shared-image","aria-label":label+" 크게 보기"});btn.append(img);
-    btn.addEventListener("click",function(){var dlg=$("big");dlg.querySelector("img").src=img.src;dlg.querySelector("img").alt=label;dlg.querySelector("p").textContent=row.photo_date+" · "+row.category+"\n"+label;dlg.showModal()});
-    var info=element("div",{className:"shared-info"});info.append(element("p",{},label),element("small",{},row.photo_date+" · "+row.category));
-    if(user&&user.id===row.owner_id){var del=element("button",{type:"button",className:"edit"},"내 사진 삭제");del.addEventListener("click",async function(){if(!confirm("이 공개 사진을 삭제하시겠습니까?"))return;del.disabled=true;try{var a=await client.storage.from(bucket).remove([row.object_path]);if(a.error)throw a.error;var b=await client.from(table).delete().eq("id",row.id);if(b.error)throw b.error;await load()}catch(_){setStatus("사진을 삭제하지 못했습니다. 다시 시도해 주세요.");del.disabled=false}});info.append(del)}
-    var li=element("li");li.append(btn,info);grid.append(li);
-  })}
-  async function load(){var ticket=++seq;try{var r=await client.from(table).select("id,owner_id,object_path,caption,category,photo_date,created_at").order("created_at",{ascending:false}).range(0,limit);if(r.error)throw r.error;if(ticket!==seq)return;var rows=r.data||[];render(rows.slice(0,limit));more.hidden=rows.length<=limit;setStatus(rows.length?"공개 사진을 함께 감상해 보세요.":"아직 공개된 사진이 없습니다. 첫 사진을 남겨 주세요.")}catch(_){if(ticket===seq)setStatus("공개 앨범을 불러오지 못했습니다. 새로고침을 눌러 다시 시도해 주세요.")}}
-  refresh.addEventListener("click",load);more.addEventListener("click",function(){limit+=20;load()});
-  function openAuth(){authStatus.textContent="";authForm.reset();authDialog.showModal()}
-  openButton.addEventListener("click",openAuth);$("sharedLoginClose").addEventListener("click",function(){authDialog.close()});
-  authForm.addEventListener("submit",async function(e){e.preventDefault();if(busy)return;busy=true;authStatus.textContent="로그인 중…";try{var r=await client.auth.signInWithPassword({email:authForm.elements.email.value.trim(),password:authForm.elements.password.value});if(r.error)throw r.error;await setUser(r.data.user);authDialog.close();authForm.reset();await load()}catch(err){authStatus.textContent=authError(err)}finally{busy=false}});
-  logout.addEventListener("click",async function(){var r=await client.auth.signOut();if(r.error)setStatus("로그아웃하지 못했습니다. 다시 시도해 주세요.");else{await setUser(null);await load()}});
-  function shrink(file){return new Promise(function(resolve,reject){var u=URL.createObjectURL(file),im=new Image();im.onerror=function(){URL.revokeObjectURL(u);reject(new Error("invalid image"))};im.onload=function(){try{var c=document.createElement("canvas"),k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight));c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));var ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0,c.width,c.height);c.toBlob(function(b){if(!b||b.size>4194304)reject(new Error("photo size"));else resolve(b)},"image/jpeg",.82)}catch(e){reject(e)}finally{URL.revokeObjectURL(u)}};im.src=u})}
-  async function publish(files,meta){if(!user)throw new Error("login required");if(!files.length||files.length>10)throw new Error("max ten photos");var count=0;
-    for(var i=0;i<files.length;i++){if(!user)throw new Error("login required");var b=await shrink(files[i]),path=user.id+"/"+crypto.randomUUID()+".jpg";
-      var up=await client.storage.from(bucket).upload(path,b,{contentType:"image/jpeg",upsert:false});if(up.error)throw up.error;
-      var rec=await client.from(table).insert({object_path:path,caption:String(meta.caption||"").slice(0,160),category:meta.category,photo_date:meta.date});
-      if(rec.error){await client.storage.from(bucket).remove([path]);throw rec.error}count++;setStatus(count+" / "+files.length+"장 등록 중…")
-    }
-    limit=Math.max(limit,20);await load();setStatus(count+"장의 사진을 공개 앨범에 등록했습니다.");return count
+  function unlock(){
+    document.documentElement.removeAttribute("data-gallery-locked");
+    if(login.open)login.close();window.dispatchEvent(new Event("latte:access"));
   }
-  upload.addEventListener("submit",async function(e){e.preventDefault();if(!user||busy||!upload.reportValidity())return;var files=Array.from(upload.elements.files.files);if(files.length>10){setStatus("한 번에 최대 10장만 등록할 수 있습니다.");return}if(upload.elements.date.value>today()){setStatus("미래 날짜는 등록할 수 없습니다.");return}
-    busy=true;var button=upload.querySelector('button[type="submit"]');button.disabled=true;setStatus("사진을 준비하고 있습니다…");try{await publish(files,{caption:upload.elements.caption.value.trim(),category:upload.elements.category.value,date:upload.elements.date.value});upload.reset();upload.elements.date.value=today()}catch(_){await load();setStatus("등록이 중단되었습니다. 이미 등록된 사진을 확인한 뒤 나머지 사진만 다시 등록해 주세요.")}finally{button.disabled=false;busy=false}
+  function welcome(){clearTimeout(welcomeTimer);$("sharedWelcomeText").textContent=(admin?"관리자 계정으로 로그인했습니다. ":"가족 앨범에 오신 것을 환영합니다. ")+"이 기기에 로그인 상태가 유지됩니다."; $("sharedWelcome").hidden=false;welcomeTimer=setTimeout(()=>$("sharedWelcome").hidden=true,6500)}
+  $("sharedWelcomeClose").onclick=()=>{$("sharedWelcome").hidden=true;clearTimeout(welcomeTimer)};
+  login.addEventListener("cancel",e=>e.preventDefault());
+  if(login.open){login.close();login.showModal()}
+  if(!window.supabase?.createClient){loginStatus.textContent="로그인 서비스 연결에 실패했습니다. 페이지를 새로고침해 주세요.";loginButton.disabled=true;return}
+  const client=window.supabase.createClient(config.url,config.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:"latte-shared-gallery-auth"}});
+  async function establish(u,announce=false){
+    if(!u||u.is_anonymous){lock("가족 계정으로 로그인해 주세요.");return false}
+    const ticket=++authSeq;account=u;approved=false;admin=false;upload.hidden=true;recordControl();
+    $("sharedAuthState").textContent="사진 등록 권한 확인 중…";
+    unlock();
+    try{
+      const r=await client.from("latte_photo_members").select("user_id,is_admin").eq("user_id",u.id).maybeSingle();
+      if(ticket!==authSeq||account?.id!==u.id)return false;
+      if(r.error)throw r.error;
+      approved=!!r.data;admin=!!r.data?.is_admin;badge.hidden=!admin;upload.hidden=!approved;
+      $("sharedAuthState").textContent=admin?"관리자는 모든 가족 사진을 관리할 수 있습니다.":approved?"사진을 등록하면 로그인한 모든 가족에게 공유됩니다.":"앨범 열람 가능 · 사진 등록 권한은 관리자에게 문의해 주세요.";
+      upload.elements.date.value=upload.elements.date.value||today();recordControl();syncImporter();
+    }catch(_){if(ticket===authSeq){$("sharedAuthState").textContent="사진 등록 권한을 확인하지 못했습니다. 새로고침해 주세요.";recordControl()}}
+    if(ticket!==authSeq)return false;
+    if(announce)welcome();await load();return true
+  }
+  function authError(err){const msg=String(err?.message||"");if(/invalid login credentials/i.test(msg))return "이메일 또는 비밀번호가 올바르지 않습니다.";if(/email not confirmed/i.test(msg))return "이메일 인증을 완료해 주세요.";if(/rate limit/i.test(msg))return "잠시 후 다시 로그인해 주세요.";return "로그인할 수 없습니다. 네트워크를 확인하고 다시 시도해 주세요."}
+  let signingIn=false;
+  loginForm.addEventListener("submit",async e=>{
+    e.preventDefault();if(signingIn||!loginForm.reportValidity())return;
+    signingIn=true;loginButton.disabled=true;loginStatus.textContent="로그인 중…";
+    const email=loginForm.elements.email.value.trim(),password=loginForm.elements.password.value;
+    try{
+      const r=await client.auth.signInWithPassword({email,password});if(r.error)throw r.error;
+      // Let the browser's credential manager handle password storage, never write raw passwords to storage.
+      if(window.PasswordCredential&&navigator.credentials?.store){try{navigator.credentials.store(new PasswordCredential({id:email,password})).catch(()=>{})}catch(_){}}
+      loginForm.elements.password.value="";await establish(r.data.user,true);
+    }catch(err){loginStatus.textContent=authError(err)}
+    finally{signingIn=false;loginButton.disabled=false}
   });
-  window.lattePublicAlbum={prepareRecord:recordControl,shareRecord:function(r){var cat={daily:"일상",special:"특별한 날",walk:"산책"}[r.type]||"앨범";return publish(r.photos,{caption:r.title||"라떼 사진",category:cat,date:r.date})},canShare:function(){return !!user}};
-  client.auth.getSession().then(async function(r){await setUser(r.data.session?.user||null);load()}).catch(async function(){await setUser(null);load()});client.auth.onAuthStateChange(function(event,session){setTimeout(async function(){await setUser(session?.user||null);load()},0)});
-  document.addEventListener("visibilitychange",function(){if(!document.hidden)load()});setInterval(function(){if(!document.hidden&&!busy)load()},30000);
+  logout.onclick=async()=>{if(busy)return;logout.disabled=true;try{const r=await client.auth.signOut({scope:"local"});if(r.error)throw r.error;lock("로그아웃되었습니다.")}catch(_){note("로그아웃하지 못했습니다. 다시 시도해 주세요.")}finally{logout.disabled=false}};
+  client.auth.onAuthStateChange((event,session)=>{
+    if(event==="SIGNED_OUT"){lock("가족 계정으로 로그인해 주세요.");return}
+    if(event==="SIGNED_IN"&&!signingIn&&session?.user?.id!==account?.id)setTimeout(async()=>{const r=await client.auth.getUser();if(!r.error&&r.data.user)await establish(r.data.user);else lock("다시 로그인해 주세요.")},0);
+  });
+  async function init(){try{const r=await client.auth.getSession();if(!r.data.session){lock("");return}const valid=await client.auth.getUser();if(valid.error||!valid.data.user)throw valid.error||Error("invalid session");await establish(valid.data.user)}catch(_){lock("로그인 정보가 만료되었습니다. 다시 로그인해 주세요.")}}
+  async function photoBlob(path){if(cached.has(path))return cached.get(path);const r=await client.storage.from(bucket).download(path);if(r.error)throw r.error;if(!account)throw Error("login required");if(cached.has(path))return cached.get(path);const u=URL.createObjectURL(r.data);cached.set(path,u);return u}
+  function render(rows,ticket){
+    grid.replaceChildren();
+    const available=[...new Set(rows.map(r=>r.photo_date.slice(0,4)))].sort().reverse();
+    if(selectionYear!=="전체"&&!available.includes(selectionYear))selectionYear="전체";
+    years.replaceChildren();years.hidden=!rows.length;
+    ["전체",...available].forEach(y=>{const b=node("button",{type:"button","aria-pressed":String(y===selectionYear)},y==="전체"?y:y+"년");b.onclick=()=>{selectionYear=y;render(rows,ticket)};years.append(b)});
+    rows.filter(r=>selectionYear==="전체"||r.photo_date.startsWith(selectionYear)).forEach(row=>{
+      const label=row.caption||"라떼 사진", img=node("img",{alt:label,loading:"lazy",decoding:"async"}), btn=node("button",{type:"button",className:"shared-image","aria-label":label+" 크게 보기"}), info=node("div",{className:"shared-info"}), li=node("li");
+      btn.append(img);btn.disabled=true;
+      photoBlob(row.object_path).then(u=>{if(ticket!==seq||!btn.isConnected)return;img.src=u;btn.disabled=false}).catch(()=>{img.alt="사진을 불러오지 못했습니다. 새로고침해 주세요."});
+      btn.onclick=()=>{if(!img.src)return;const dlg=$("big");dlg.querySelector("img").src=img.src;dlg.querySelector("img").alt=label;dlg.querySelector("p").textContent=row.photo_date+" · "+row.category+"\n"+label;dlg.showModal()};
+      info.append(node("p",{},label),node("small",{},row.photo_date+" · "+row.category));
+      if(account&&(admin||account.id===row.owner_id)){const del=node("button",{type:"button",className:"edit"},admin&&account.id!==row.owner_id?"관리자 삭제":"내 사진 삭제");del.onclick=async()=>{if(busy||!confirm("이 사진을 모든 가족의 앨범에서 삭제하시겠습니까? 삭제하면 복구하기 어렵습니다."))return;busy=true;del.disabled=true;try{const a=await client.storage.from(bucket).remove([row.object_path]);if(a.error)throw a.error;const b=await client.from(table).delete().eq("id",row.id).select("id");if(b.error||!b.data?.length)throw b.error||Error("delete denied");if(cached.has(row.object_path)){URL.revokeObjectURL(cached.get(row.object_path));cached.delete(row.object_path)}await load();note("사진을 삭제했습니다.")}catch(_){note("사진 삭제에 실패했습니다. 관리자에게 문의해 주세요.");del.disabled=false}finally{busy=false}};info.append(del)}
+      li.append(btn,info);grid.append(li);
+    })
+  }
+  async function load(){if(!account)return;const ticket=++seq;try{const r=await client.from(table).select("id,owner_id,object_path,caption,category,photo_date,created_at").order("created_at",{ascending:false}).range(0,limit);if(r.error)throw r.error;if(ticket!==seq||!account)return;const rows=r.data||[];render(rows.slice(0,limit),ticket);more.hidden=rows.length<=limit;if(!busy&&Date.now()-lastNotice>12000)note(rows.length?"가족의 라떼 사진을 함께 감상해 보세요.":"아직 등록된 사진이 없습니다.",false)}catch(_){if(ticket===seq&&account)note("앨범을 불러오지 못했습니다. 새로고침해 주세요.",false)}}
+  refresh.onclick=load;more.onclick=()=>{limit+=20;load()};
+  function shrink(file){return new Promise((resolve,reject)=>{const u=URL.createObjectURL(file),im=new Image();im.onerror=()=>{URL.revokeObjectURL(u);reject(Error("image"))};im.onload=()=>{try{const c=document.createElement("canvas"),k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight));c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b&&b.size<=4194304?resolve(b):reject(Error("size")),"image/jpeg",.82)}catch(e){reject(e)}finally{URL.revokeObjectURL(u)}};im.src=u})}
+  async function keyFor(b){const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",await b.arrayBuffer())),x=>x.toString(16).padStart(2,"0")).join("").slice(0,32);return hash.replace(/^(........)(....)(....)(....)(............)$/,"$1-$2-$3-$4-$5")}
+  function marker(k){return "latte-album-shared:"+k}
+  function mark(k){try{localStorage.setItem(marker(k),"1")}catch(_){}}
+  function marked(k){try{return localStorage.getItem(marker(k))==="1"}catch(_){return false}}
+  async function publishOne(file,meta,uid){
+    if(account?.id!==uid||!approved)throw Error("permission");
+    const key=await keyFor(file),path=uid+"/"+key+".jpg";
+    const prior=await client.from(table).select("id").eq("object_path",path).maybeSingle();if(prior.error)throw prior.error;
+    if(prior.data){mark(key);return}
+    const b=await shrink(file),up=await client.storage.from(bucket).upload(path,b,{contentType:"image/jpeg",upsert:false});
+    if(up.error)throw up.error;
+    const rec=await client.from(table).insert({object_path:path,caption:String(meta.caption||"").slice(0,160),category:meta.category,photo_date:meta.date});
+    if(rec.error){const check=await client.from(table).select("id").eq("object_path",path).maybeSingle();if(check.error||!check.data){if(!check.error)await client.storage.from(bucket).remove([path]);throw rec.error}}
+    mark(key)
+  }
+  async function publish(items,onProgress=note){
+    if(!approved||!account||busy)throw Error("permission");if(!items.length||items.length>10)throw Error("max");
+    busy=true;const uid=account.id;let done=0;try{for(const item of items){await publishOne(item.file,item.meta,uid);done++;onProgress(done+" / "+items.length+"장 등록 중…")}await load();note(done+"장의 사진을 가족 앨범에 등록했습니다.");syncImporter();return done}
+    catch(err){await load();note(done+"장은 등록되었고 나머지는 등록하지 못했습니다. 다시 시도해 주세요.");throw err}
+    finally{busy=false}
+  }
+  upload.addEventListener("submit",async e=>{
+    e.preventDefault();if(!approved||busy||!upload.reportValidity())return;
+    const files=Array.from(upload.elements.files.files);if(files.length>10){note("한 번에 최대 10장만 등록할 수 있습니다.");return}if(upload.elements.date.value>today()){note("미래 날짜는 등록할 수 없습니다.");return}
+    const btn=upload.querySelector('button[type="submit"]'),meta={caption:upload.elements.caption.value.trim(),category:upload.elements.category.value,date:upload.elements.date.value};btn.disabled=true;note("사진을 준비하고 있습니다…");
+    try{await publish(files.map(file=>({file,meta})));upload.reset();upload.elements.date.value=today()}catch(_){/* keep file selection for retry */}finally{btn.disabled=false}
+  });
+  function recordMeta(r){return {caption:r.title||"라떼 사진",category:{daily:"일상",special:"특별한 날",walk:"산책"}[r.type]||"앨범",date:r.date}}
+  function syncImporter(){importer.hidden=!approved||!localRecords.some(r=>r.photos?.length)}
+  importer.onclick=async()=>{
+    if(!approved||busy)return;closeImport();impStatus.textContent="이 기기의 사진을 확인하고 있습니다…";impSubmit.disabled=true;impDialog.showModal();
+    const ticket=authSeq;for(const r of localRecords.slice().reverse())for(const file of r.photos||[]){
+      if(!impDialog.open||ticket!==authSeq)return;let k;try{k=await keyFor(file)}catch(_){continue}if(!impDialog.open||ticket!==authSeq)return;if(marked(k))continue;
+      const item={file,meta:recordMeta(r)},i=candidates.push(item)-1,u=URL.createObjectURL(file);importUrls.push(u);const lab=node("label"),check=node("input",{type:"checkbox",name:"pick",value:String(i),"aria-label":item.meta.date+" "+item.meta.caption}),img=node("img",{src:u,alt:item.meta.caption,loading:"lazy"});
+      lab.append(check,img,node("small",{},item.meta.date+" · "+item.meta.caption));impList.append(lab)
+    }
+    impStatus.textContent=candidates.length?"가족에게 공유할 사진을 선택하세요.":"아직 가져올 기존 사진이 없습니다.";impSubmit.disabled=!candidates.length;
+  };
+  $("sharedImportClose").onclick=()=>{if(!busy)closeImport()};impDialog.addEventListener("cancel",e=>{if(busy)e.preventDefault();else closeImport()});
+  impForm.onsubmit=async e=>{e.preventDefault();if(busy||!approved)return;const items=[...impList.querySelectorAll("input:checked")].map(el=>candidates[Number(el.value)]);if(!items.length||items.length>10){impStatus.textContent="사진을 1~10장 선택해 주세요.";return}impSubmit.disabled=true;try{await publish(items,s=>impStatus.textContent=s);closeImport()}catch(_){impStatus.textContent="일부 사진을 등록하지 못했습니다. 다시 시도해 주세요."}finally{impSubmit.disabled=false}};
+  window.lattePublicAlbum={prepareRecord:recordControl,canShare:()=>approved&&!busy,shareRecord:(r,files)=>publish(files.map(file=>({file,meta:recordMeta(r)}))),setLocalRecords:records=>{localRecords=records;syncImporter()}};
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&account&&!busy)load()});setInterval(()=>{if(!document.hidden&&account&&!busy)load()},30000);
+  init();
 })();
 
 </script>
