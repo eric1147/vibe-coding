@@ -687,7 +687,7 @@ html[data-gallery-locked] #sharedLogin{position:fixed;inset:0;margin:auto;max-he
 <section id="keep"><div class="wrap"><div class="keep">
   <h2>추억 보관</h2>
   <p>새로운 사진, 일상, 산책, 특별한 날, 편지와 프로필 기록은 로그인한 가족 모두에게 공유됩니다. 작성자와 관리자만 수정할 수 있습니다. 이전에 이 기기에 저장한 기록은 데일리 라떼의 기존 기록 가져오기에서 선택해 공유하세요. 백업은 이 기기의 기존 기록과 내가 작성한 공유 기록을 저장합니다.</p>
-  <div><button class="b soft" type="button" id="save">백업 파일 저장</button><button class="b soft" type="button" id="load">백업 불러오기</button><input type="file" id="loadFile" accept=".json,application/json" hidden></div>
+  <div><button class="b soft" type="button" id="save">백업 파일 저장</button><button class="b" type="button" id="legacyRecordsKeep" hidden>기존 기록 가져오기</button><button class="b soft" type="button" id="load">백업 불러오기</button><input type="file" id="loadFile" accept=".json,application/json" hidden></div>
 </div></div></section>
 </main>
 
@@ -793,7 +793,7 @@ html[data-gallery-locked] #sharedLogin{position:fixed;inset:0;margin:auto;max-he
 (function(){
 "use strict";
 var $=function(id){return document.getElementById(id)},TAGS=["생일","첫 순간","여행","친구","미용·병원","그 밖"],W="일월화수목금토";
-var DB,localAll=[],all=[],recs=[],draftId="",letterId="",year="전체",picN=12,mail=null,likeI=0,ART=[].map.call(document.querySelectorAll("#likes .cards svg"),function(x){return x}),BLANK=[].slice.call(document.querySelectorAll(".photos li")),urls=new Map(),off=0,tag="특별한 날",sel="",walkN=6,edit=null,pics=[],today="",bc=null;
+var DB,localState="loading",localAll=[],all=[],recs=[],draftId="",letterId="",year="전체",picN=12,mail=null,likeI=0,ART=[].map.call(document.querySelectorAll("#likes .cards svg"),function(x){return x}),BLANK=[].slice.call(document.querySelectorAll(".photos li")),urls=new Map(),off=0,tag="특별한 날",sel="",walkN=6,edit=null,pics=[],today="",bc=null;
 function ymd(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
 function day(s){var a=s.split("-");return new Date(+a[0],a[1]-1,+a[2])}
 function ko(s,y){var d=day(s);return (y?d.getFullYear()+"년 ":"")+(d.getMonth()+1)+"월 "+d.getDate()+"일 "+W[d.getDay()]+"요일"}
@@ -808,7 +808,7 @@ function cover(l){for(var i=l.length-1;i>=0;i--)if(l[i].photos.length)return l[i
 /* 저장소 */
 function open(){return new Promise(function(ok,no){var q=indexedDB.open("latte-memories",1);q.onupgradeneeded=function(){q.result.createObjectStore("recs",{keyPath:"id"})};q.onsuccess=function(){ok(q.result)};q.onerror=function(){no(q.error)}})}
 function tx(fn){return new Promise(function(ok,no){if(!DB){no(new Error("db"));return}var t=DB.transaction("recs","readwrite");t.oncomplete=function(){if(bc)bc.postMessage(1);ok()};t.onabort=function(){no(t.error)};fn(t.objectStore("recs"))})}
-function read(){return new Promise(function(ok,no){var q=DB.transaction("recs").objectStore("recs").getAll();q.onsuccess=function(){localAll=q.result;album();ok()};q.onerror=function(){no(q.error)}})}
+function read(){return new Promise(function(ok,no){var q=DB.transaction("recs").objectStore("recs").getAll();q.onsuccess=function(){localAll=q.result;localState="ready";album();ok()};q.onerror=function(){no(q.error)}})}
 function canEdit(r){return !!window.latteSharedRecords?.canEdit(r)}
 function isOwner(r){return !!window.latteSharedRecords?.isOwner(r)}
 function newKey(){return crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)}
@@ -869,7 +869,7 @@ function story(){var p=info(),l=recs.filter(function(r){return r.type==="special
   if(p.birth)l.push({d:p.birth,n:"라떼가 태어난 날"});if(p.met)l.push({d:p.met,n:"처음 만난 날"});l.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});
   var u=$("line");u.replaceChildren();l.forEach(function(x){u.append(el("li",{},el("time",{textContent:ko(x.d,true)}),el("div",{},el("h3",{textContent:x.n}),x.m?el("p",{textContent:x.m}):null,x.r?el("button",{type:"button",className:"edit",textContent:"그날 보기","aria-label":x.n+" 그날 보기",onclick:function(){pick(x.d)}}):null),x.r&&x.r.photos[0]?shot(x.r.photos[0],x.n,x.r):null))});
   if(!l.length)u.append(el("li",{style:"display:block"},el("p",{textContent:"처음 만난 날이나 특별한 날을 남기면 여기에 차례로 이어집니다."})))}
-function album(){window.latteLocalRecords=localAll.filter(r=>["daily","special","walk"].includes(r.type));window.latteLegacyRecords=localAll.slice();window.lattePublicAlbum?.setLocalRecords(window.latteLocalRecords);window.latteSharedRecords?.setLegacy(window.latteLegacyRecords)}
+function album(){window.latteLocalRecords=localAll.filter(r=>["daily","special","walk"].includes(r.type));window.latteLegacyRecords=localAll.slice();window.latteLegacyState=localState;window.lattePublicAlbum?.setLocalRecords(window.latteLocalRecords);window.latteSharedRecords?.setLegacy(window.latteLegacyRecords,localState)}
 function letters(){var l=all.filter(function(r){return r.type==="letter"}).reverse(),u=$("mail");u.replaceChildren();l.forEach(function(r){u.append(el("li",{},el("p",{textContent:r.memo}),r.title?el("b",{textContent:r.title}):null,el("small",{textContent:ko(r.date,true)}),canEdit(r)?el("button",{type:"button",className:"edit",textContent:"고치기","aria-label":"편지 고치기",onclick:function(){letter(r)}}):null))});
   if(!l.length)u.append(el("li",{},el("p",{textContent:"아직 편지가 없어요. 첫 편지를 써 주세요."})))}
 var L=$("letter").querySelector("form"),D=$("dates").querySelector("form");
@@ -924,7 +924,7 @@ $("loadFile").onchange=function(){var f=this.files[0];this.value="";if(!f)return
 
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&today!==ymd(new Date()))draw()});
 draw();
-try{open().then(function(d){DB=d;return read()}).catch(function(){say("이 창에서는 이전 기기 기록을 불러올 수 없습니다. 새 기록은 서버로 저장됩니다.")});
+try{open().then(function(d){DB=d;return read()}).catch(function(){localState="error";album();say("이 창에서는 이전 기기 기록을 불러올 수 없습니다. 새 기록은 서버로 저장됩니다.")});
   bc=new BroadcastChannel("latte-memories");bc.onmessage=function(){if(DB)read()}}catch(e){}
 })();
 </script>
@@ -1328,13 +1328,13 @@ void main(){
   if(!window.supabase?.createClient){loginStatus.textContent="로그인 서비스 연결에 실패했습니다. 페이지를 새로고침해 주세요.";loginButton.disabled=true;return}
   const client=window.supabase.createClient(config.url,config.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:"latte-shared-gallery-auth"}});
   const recordsTable="latte_family_records", recordSync=$("recordsSyncStatus"), legacyOpen=$("legacyRecordsOpen"), legacyDialog=$("legacyRecordsDialog"), legacyForm=$("legacyRecordsForm"), legacyList=$("legacyRecordsList"), legacyNotice=$("legacyRecordsStatus"), legacySubmit=$("legacyRecordsSubmit");
-  let recordRows=[],recordGeneration=0,recordSignature="",legacyRecords=window.latteLegacyRecords||[],legacyCandidates=[];
+  let recordRows=[],recordGeneration=0,recordSignature="",legacyRecords=window.latteLegacyRecords||[],legacyState=window.latteLegacyState||"loading",legacyCandidates=[];
   function isOwner(r){return !!account&&r?.owner_id===account.id}
   function canEdit(r){return approved&&(isOwner(r)||admin)}
   function recordStatus(s){recordSync.textContent=s}
-  function resetRecords(){++recordGeneration;recordRows=[];recordSignature="";legacyOpen.hidden=true;if(legacyDialog.open)legacyDialog.close();window.latteMemoryView?.replace([],null);recordStatus("가족 기록을 불러오는 중입니다.")}
+  function resetRecords(){++recordGeneration;recordRows=[];recordSignature="";legacyOpen.hidden=true;$("legacyRecordsKeep").hidden=true;if(legacyDialog.open)legacyDialog.close();window.latteMemoryView?.replace([],null);recordStatus("가족 기록을 불러오는 중입니다.")}
   function existingLegacy(){const own=new Set(recordRows.filter(r=>r.owner_id===account?.id).map(r=>r.record_key));return legacyRecords.filter(r=>r&&["daily","special","walk","letter","profile","like"].includes(r.type)&&typeof r.id==="string"&&!own.has(r.id))}
-  function syncLegacy(){legacyOpen.hidden=!approved||!existingLegacy().length}
+  function syncLegacy(){legacyOpen.hidden=!approved;$("legacyRecordsKeep").hidden=!approved;const count=existingLegacy().length;legacyOpen.textContent="기존 기록 가져오기"+(count?" ("+count+")":"")}
   async function loadRecords(force=false){
     if(!approved||!account)return;
     const owner=account.id,ticket=++recordGeneration;
@@ -1390,8 +1390,9 @@ void main(){
     legacyCandidates.forEach((r,i)=>{const label=node("label",{className:"legacy-record"}),check=node("input",{type:"checkbox",value:String(i),name:"record","aria-label":legacyLabel(r)+" "+(r.title||r.date)}),content=node("span");
       content.append(node("strong",{},legacyLabel(r)+" · "+(r.type==="profile"?"":r.date||"")),node("span",{},[r.title,r.place,r.memo].filter(Boolean).join(" · ").slice(0,180)||((r.photos||[]).length+"장")));
       label.append(check,content);legacyList.append(label)});
-    legacyNotice.textContent=legacyCandidates.length?legacyCandidates.length+"개의 기존 기록이 있습니다. 공유할 기록을 선택하세요.":"가져올 기존 기록이 없습니다.";legacySubmit.disabled=!legacyCandidates.length;legacyDialog.showModal()
+    legacyNotice.textContent=legacyCandidates.length?legacyCandidates.length+"개의 기존 기록이 있습니다. 공유할 기록을 선택하세요.":legacyState==="loading"?"기존 기록을 확인하는 중입니다. 잠시 후 다시 열어 주세요.":legacyState==="error"?"이 브라우저의 기존 기록에 접근하지 못했습니다. 기존 기록을 작성했던 일반 브라우저에서 다시 열어 주세요.":legacyRecords.length?"이 기기에 남은 가져오기 대상 기록이 없습니다. 이전에 이미 공유했을 수 있습니다.":"이 브라우저에 기존 기록이 없습니다. 어머니께서 기록을 작성하셨던 휴대폰과 동일한 브라우저(예: Safari 또는 Chrome)에서 이 페이지를 열어 주세요. 기존 데이터는 삭제하지 않았습니다.";legacySubmit.disabled=!legacyCandidates.length;legacyDialog.showModal()
   };
+  $("legacyRecordsKeep").onclick=()=>legacyOpen.click();
   $("legacyRecordsAll").onclick=()=>{const checks=[...legacyList.querySelectorAll("input[type=checkbox]")],checked=checks.some(c=>!c.checked);checks.forEach(c=>c.checked=checked)};
   let importingRecords=false;
   $("legacyRecordsClose").onclick=()=>{if(!importingRecords&&!busy)legacyDialog.close()};
@@ -1406,7 +1407,7 @@ void main(){
     finally{importingRecords=false;legacySubmit.disabled=false;syncLegacy()}
   };
   $("recordsRefresh").onclick=()=>loadRecords(true);
-  window.latteSharedRecords={save:saveRecord,remove:deleteRecord,isOwner,canEdit,canWrite:()=>approved&&!!account&&!busy,setLegacy:records=>{legacyRecords=records;syncLegacy()},refresh:()=>loadRecords(true)};
+  window.latteSharedRecords={save:saveRecord,remove:deleteRecord,isOwner,canEdit,canWrite:()=>approved&&!!account&&!busy,setLegacy:(records,state)=>{legacyRecords=records;legacyState=state;syncLegacy()},refresh:()=>loadRecords(true)};
 
   async function establish(u,announce=false){
     if(!u||u.is_anonymous){lock("가족 계정으로 로그인해 주세요.");return false}
@@ -1419,7 +1420,7 @@ void main(){
       if(!r.data){try{await client.auth.signOut({scope:"local"})}catch(_){}lock("관리자가 등록한 가족 계정만 이용할 수 있습니다.");return false}
       approved=true;admin=!!r.data.is_admin;badge.hidden=!admin;upload.hidden=false;uploadOpen.disabled=false;unlock();
       $("sharedAuthState").textContent=admin?"관리자는 모든 가족 사진을 관리할 수 있습니다.":approved?"사진을 등록하면 로그인한 모든 가족에게 공유됩니다.":"앨범 열람 가능 · 사진 등록 권한은 관리자에게 문의해 주세요.";
-      recordControl();syncImporter();
+      recordControl();syncImporter();syncLegacy();
     }catch(_){if(ticket===authSeq){lock("가족 계정 권한을 확인하지 못했습니다. 잠시 후 다시 로그인해 주세요.");return false}}
     if(ticket!==authSeq)return false;
     if(announce)welcome();await Promise.all([load(),loadRecords(true)]);return true
