@@ -70,11 +70,13 @@ section{padding-bottom:clamp(88px,11vw,150px);scroll-margin-top:32px}
 .day{position:relative;background:var(--butter);border-radius:44px;padding:clamp(44px,5vw,60px) clamp(20px,4vw,56px) 44px calc(var(--x) + clamp(40px,6vw,84px))}
 .leash{position:absolute;left:calc(var(--x) - 5px);top:0;bottom:104px;width:10px;background:linear-gradient(90deg,var(--leash) 4px,#0000 4px 6px,var(--leash) 6px),repeating-linear-gradient(#9fe0e2 0 8px,var(--leash) 8px 14px)}
 .leash svg{position:absolute;top:calc(100% - 2px);left:-17px;width:44px}
-.day li{display:grid;grid-template-columns:112px minmax(0,1fr) minmax(0,1.35fr);gap:4px 20px;align-items:baseline;padding:17px 0}
+.day li{display:grid;grid-template-columns:136px minmax(0,1fr) minmax(0,1.35fr);gap:4px 20px;align-items:baseline;padding:17px 0}
 .day time{font-size:28px}
+.day-range{white-space:nowrap;font:400 20px/1.2 var(--display)}
+.day .day-range time{font-size:inherit}
 .day h3{font-size:25px}
 .day p{color:var(--ink-soft)}
-@media(max-width:900px){.day li{grid-template-columns:92px 1fr}.day p{grid-column:2}}
+@media(max-width:900px){.day li{grid-template-columns:124px 1fr}.day p{grid-column:2}}
 @media(max-width:560px){.day li{display:block;padding:13px 0}.day time{font-size:22px}.day h3{font-size:24px}.day{border-radius:36px}}
 
 .photos{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,1.8vw,22px);margin-top:32px}
@@ -457,11 +459,11 @@ dialog .acts .soft{background:var(--sky)}
     <div class="leash" aria-hidden="true"><svg viewBox="0 0 44 66"><path fill="none" stroke="var(--leash)" stroke-width="10" stroke-linejoin="round" d="M22 0V6C22 18 6 24 6 42A16 16 0 0 0 38 42C38 24 22 18 22 6"/></svg></div>
     <ol>
       <li><time>06:30</time><h3>아침 산책</h3><p>전봇대마다 들러 밤사이 소식을 확인합니다.</p></li>
-      <li><time>08:00</time><h3>아침밥</h3><p>삼십 초면 끝. 빈 그릇을 한 번 더 핥습니다.</p></li>
       <li><time>11:00</time><h3>긴 낮잠</h3><p>배를 보이고 누워 네 발로 허공을 달립니다.</p></li>
       <li><time>16:00</time><h3>빗질 시간</h3><p>빗고 나면 강아지 한 마리만큼 털이 나옵니다.</p></li>
       <li><time>18:30</time><h3>현관 마중</h3><p>꼬리로 신발장을 두드리며 반깁니다.</p></li>
-      <li><time>20:00</time><h3>저녁 산책</h3><p>친구를 만나면 집에 갈 생각이 없어집니다.</p></li>
+      <li><time datetime="18:30">18:30</time><h3>저녁밥</h3><p>삼십 초면 끝. 빈 그릇을 한 번 더 핥습니다.</p></li>
+      <li><span class="day-range"><time datetime="20:00">20:00</time>~<time datetime="21:00">21:00</time></span><h3>저녁 산책</h3><p>친구를 만나면 집에 갈 생각이 없어집니다.</p></li>
     </ol>
   </div>
 </div></section>
