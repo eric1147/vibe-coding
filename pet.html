@@ -125,7 +125,7 @@ section{padding-bottom:clamp(88px,11vw,150px);scroll-margin-top:32px}
 .moments h3{font-size:25px;margin-top:12px}
 .moments p{color:var(--ink-soft);white-space:pre-line}
 .edit{padding:6px 0;border:0;background:none;color:var(--ink-soft);font:400 16px/1.4 var(--body);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
-.more{display:flex;gap:8px;margin-top:8px}
+.more{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .more .shot{width:64px;height:64px;aspect-ratio:auto;border-radius:16px}
 
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:clamp(8px,1vw,14px);margin-top:28px}
@@ -834,6 +834,14 @@ function say(t){$("msg").textContent=t;clearTimeout(say.t);say.t=setTimeout(func
 function name(r){return r.title||(r.type==="walk"?(r.place?r.place+" 산책":"산책"):r.type==="special"?r.tag:"라떼의 순간")}
 function facts(r){return [r.place&&r.title?r.place:"",r.min?r.min+"분":"",r.km?r.km+"km":""].filter(Boolean).join(" · ")}
 function on(d){return recs.filter(function(r){return r.date===d})}
+/* 앨범 사진을 사진 날짜에 맞춰 데일리·위클리에도 보여 준다. 복사하지 않으므로 앨범에서 지우면 함께 사라지고, 기록에 이미 든 사진은 빼서 겹치지 않는다. */
+var shots=[],shotSig="",shotApi=null,shotWait=new Set(),shotFail=new Set();
+function shotUrl(p){var u=shotApi&&shotApi.get(p);if(u||!shotApi||shotWait.has(p)||shotFail.has(p))return u||null;
+  shotWait.add(p);shotApi.load(p).catch(function(){shotFail.add(p)}).then(function(){shotWait.delete(p);if(!shotWait.size){daily();weekly();one()}});return null}
+function extra(d){var used=new Set(),g=new Map();all.forEach(function(r){(r.photos||[]).forEach(function(p){if(p&&p.path)used.add(p.path)})});
+  shots.forEach(function(x){if(x.photo_date!==d||used.has(x.object_path))return;var k=x.caption||"";if(!g.has(k))g.set(k,{type:"album",album:true,date:d,title:k,memo:"",photos:[]});
+    g.get(k).photos.push({path:x.object_path,get url(){return shotUrl(x.object_path)}})});return Array.from(g.values())}
+function dayAll(d){return on(d).concat(extra(d))}
 function cover(l){for(var i=l.length-1;i>=0;i--)if(l[i].photos.length)return l[i].photos[0];return null}
 
 /* 저장소 */
@@ -848,24 +856,24 @@ function remove(r){return window.latteSharedRecords?.remove(r)||Promise.reject(n
 function saveError(){return "서버에 저장하지 못했습니다. 로그인 상태와 인터넷 연결을 확인한 뒤 다시 시도해 주세요."}
 function send(f,r,err,dialog,message){var b=f.querySelector('button[type="submit"]');if(b.disabled)return;b.disabled=true;$(err).textContent="가족 기록에 저장하는 중…";return share(r).then(function(){$(dialog).close();say(message)},function(){$(err).textContent=saveError()}).finally(function(){b.disabled=false})}
 function latest(id){return all.filter(function(r){return r.id===id}).sort(function(a,b){return b.at-a.at})[0]}
-window.latteMemoryView={replace:function(records){all=records.slice().sort(function(a,b){return (a.date+(a.time||"99")).localeCompare(b.date+(b.time||"99"))||a.at-b.at});recs=all.filter(function(r){return ["daily","special","walk"].includes(r.type)});draw()}};
+window.latteMemoryView={album:function(rows,api){var s=ymd(new Date())+JSON.stringify(rows.map(function(x){return [x.object_path,x.photo_date,x.caption]}));if(s===shotSig&&!shotFail.size)return;shotSig=s;shotFail.clear();shotApi=api||null;shots=rows.slice().reverse();draw()},replace:function(records){all=records.slice().sort(function(a,b){return (a.date+(a.time||"99")).localeCompare(b.date+(b.time||"99"))||a.at-b.at});recs=all.filter(function(r){return ["daily","special","walk"].includes(r.type)});draw()}};
 function why(e){return e&&e.name==="QuotaExceededError"?"저장 공간이 부족합니다. 기기의 공간을 비운 뒤 다시 해 주세요.":"저장하지 못했습니다. 시크릿 창이라면 일반 창에서 열어 주세요."}
 
 /* 사진: 긴 쪽 1600px JPEG로 줄여 저장 */
 function shrink(f){return new Promise(function(ok,no){var u=URL.createObjectURL(f),i=new Image();i.onerror=function(){URL.revokeObjectURL(u);no(new Error("img"))};
   i.onload=function(){var k=Math.min(1,1600/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){b?ok(b):no(new Error("img"))},"image/jpeg",.85)};i.src=u})}
 function shot(b,t,r){return el("button",{type:"button",className:"shot",onclick:function(){var i=$("big").querySelector("img");i.src=url(b);i.alt=t;$("big").querySelector("p").textContent=r?[ko(r.date,true)+(r.place?" · "+r.place:""),name(r)+(r.memo?"\n"+r.memo:"")].join("\n"):"";$("big").showModal()}},el("img",{src:url(b),alt:t}))}
-function fix(r){if(!canEdit(r))return null;return el("button",{type:"button",className:"edit",textContent:"고치기","aria-label":name(r)+" 고치기",onclick:function(){form(r)}})}
+function fix(r){if(r.album||!canEdit(r))return null;return el("button",{type:"button",className:"edit",textContent:"고치기","aria-label":name(r)+" 고치기",onclick:function(){form(r)}})}
 
 /* 화면 */
 function draw(){today=ymd(new Date());daily();weekly();found();walks();likes();since();album();story();letters()}
-function daily(){$("todayDate").textContent=ko(today,true);var l=on(today),b=$("todayBox");
+function daily(){$("todayDate").textContent=ko(today,true);var l=dayAll(today),b=$("todayBox");
   if(!l.length){b.replaceChildren(el("p",{className:"none",textContent:"아직 오늘 모습이 없어요. 지금 라떼는 뭐 하고 있나요?"}));return}
   b.replaceChildren(el("ul",{className:"moments"}));l.forEach(function(r){var more=null;
     if(r.photos.length>1){more=el("div",{className:"more"});r.photos.slice(1).forEach(function(p){more.append(shot(p,name(r),r))})}
     b.firstChild.append(el("li",{},r.photos[0]?shot(r.photos[0],name(r),r):null,more,el("h3",{textContent:name(r)}),el("p",{textContent:[r.time,facts(r),r.memo].filter(Boolean).join("\n")}),fix(r)))})}
 function weekly(){var d=day(today);d.setDate(d.getDate()-(d.getDay()+6)%7+off*7);var n=0,w=0,m=0,c=0,u=$("week");u.replaceChildren();var a=ymd(d);
-  for(var i=0;i<7;i++){(function(s){var l=on(s),p=cover(l);n+=l.reduce(function(x,r){return x+r.photos.length},0);if(l.length)c++;l.forEach(function(r){if(r.type==="walk"){w++;m+=+r.min||0}});
+  for(var i=0;i<7;i++){(function(s){var l=dayAll(s),p=cover(on(s))||cover(l);n+=l.reduce(function(x,r){return x+r.photos.length},0);if(l.length)c++;l.forEach(function(r){if(r.type==="walk"){w++;m+=+r.min||0}});
     var b=el("button",{type:"button",disabled:s>today&&!l.length,onclick:function(){l.length?pick(s):form(null,"daily",s)}},p?el("img",{src:url(p),alt:""}):el("i",{textContent:l.length?"글":s>today?"":"+"}),el("b",{textContent:W[day(s).getDay()]+"요일"}),el("small",{textContent:(day(s).getMonth()+1)+"월 "+day(s).getDate()+"일"+(l.length?" · "+l.length+"개":"")}));
     if(s===today)b.setAttribute("aria-current","date");u.append(el("li",{},b))})(ymd(d));if(i<6)d.setDate(d.getDate()+1)}
   $("weekDate").textContent=ko(a,true)+" ~ "+ko(ymd(d));$("nextW").disabled=off>=0;$("nextW").style.opacity=off>=0?.45:1;
@@ -880,7 +888,7 @@ function found(){var q=$("q").value.trim().toLowerCase(),y=$("ym"),v=y.value,ms=
     u.append(el("li",{},el("button",{type:"button","aria-pressed":s===sel,onclick:function(){pick(s)}},p?el("img",{src:url(p),alt:""}):el("i",{textContent:sp[0]?sp[0].tag:"라떼"}),el("b",{textContent:ko(s,true)}),el("span",{textContent:(sp.length?sp:l).map(name).join(", ")}))))});
   if(!ds.length)u.append(el("li",{className:"none",textContent:recs.length?"조건에 맞는 날이 없어요.":"아직 남긴 날이 없어요. 생일이나 첫 여행부터 남겨 보세요."}));
   one()}
-function one(){var o=$("one"),l=sel?on(sel):[];o.hidden=!l.length;if(!l.length){sel="";return}
+function one(){var o=$("one"),l=sel?dayAll(sel):[];o.hidden=!l.length;if(!l.length){sel="";return}
   var u=el("ol",{className:"line"});l.forEach(function(r){var g=el("div",{className:"pics"});r.photos.forEach(function(p){g.append(shot(p,name(r),r))});
     u.append(el("li",{},r.time?el("time",{textContent:r.time}):null,el("h4",{textContent:name(r)+(r.type==="special"&&r.title?" ("+r.tag+")":"")}),el("p",{textContent:[facts(r),r.memo].filter(Boolean).join("\n")}),r.photos.length?g:null,fix(r)))});
   o.replaceChildren(el("h3",{textContent:ko(sel,true)}),u)}
@@ -1319,7 +1327,7 @@ void main(){
   }
 
   function recordControl(){const input=$("form").querySelector('input[name="files"]'),help=$("recordShareHelp");input.disabled=!approved;help.textContent=approved?"사진, 제목, 날짜, 메모, 장소 등 기록 전체가 로그인한 가족에게 공유됩니다.":"사진과 기록은 로그인한 가족 계정만 등록할 수 있습니다."}
-  function resetImages(){for(const u of cached.values())URL.revokeObjectURL(u);cached.clear();grid.replaceChildren();years.replaceChildren();years.hidden=true}
+  function resetImages(){for(const u of cached.values())URL.revokeObjectURL(u);cached.clear();window.latteMemoryView?.album([]);grid.replaceChildren();years.replaceChildren();years.hidden=true}
   function closeImport(){if(impDialog.open)impDialog.close();importUrls.forEach(u=>URL.revokeObjectURL(u));importUrls=[];candidates=[];impList.replaceChildren()}
   function clearUploadPreview(){++dateSeq;previewUrls.forEach(u=>URL.revokeObjectURL(u));previewUrls=[];uploadItems=[];uploadPreview.replaceChildren();$("sharedDateHint").hidden=true;uploadCount.textContent="사진을 선택해 주세요."}
   function closeUpload(reset=true){if(uploadDialog.open)uploadDialog.close();if(reset){upload.reset();clearUploadPreview();uploadStatus.textContent="";uploadSubmit.disabled=false}}
@@ -1502,7 +1510,7 @@ void main(){
       li.append(btn,info);grid.append(li);
     })
   }
-  async function load(){if(!account)return;const ticket=++seq;try{const r=await client.from(table).select("id,owner_id,object_path,caption,category,photo_date,created_at").order("created_at",{ascending:false}).range(0,999);if(r.error)throw r.error;if(ticket!==seq||!account)return;const rows=albumRows=r.data||[];render(rows,ticket);if(!busy&&Date.now()-lastNotice>12000)note(rows.length?"가족의 라떼 사진을 함께 감상해 보세요.":"아직 등록된 사진이 없습니다.",false)}catch(_){if(ticket===seq&&account)note("앨범을 불러오지 못했습니다. 새로고침해 주세요.",false)}}
+  async function load(){if(!account)return;const ticket=++seq;try{const r=await client.from(table).select("id,owner_id,object_path,caption,category,photo_date,created_at").order("created_at",{ascending:false}).range(0,999);if(r.error)throw r.error;if(ticket!==seq||!account)return;const rows=albumRows=r.data||[];render(rows,ticket);window.latteMemoryView?.album(rows,{get:p=>cached.get(p),load:photoBlob});if(!busy&&Date.now()-lastNotice>12000)note(rows.length?"가족의 라떼 사진을 함께 감상해 보세요.":"아직 등록된 사진이 없습니다.",false)}catch(_){if(ticket===seq&&account)note("앨범을 불러오지 못했습니다. 새로고침해 주세요.",false)}}
   refresh.onclick=load;more.onclick=()=>{const total=albumRows.filter(r=>selectionYear==="전체"||r.photo_date.startsWith(selectionYear)).length;limit=limit>=total?PAGE:limit+20;render(albumRows,seq)};
   function shrink(file){return new Promise((resolve,reject)=>{const u=URL.createObjectURL(file),im=new Image();im.onerror=()=>{URL.revokeObjectURL(u);reject(Error("image"))};im.onload=()=>{try{const c=document.createElement("canvas"),k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight));c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b&&b.size<=4194304?resolve(b):reject(Error("size")),"image/jpeg",.82)}catch(e){reject(e)}finally{URL.revokeObjectURL(u)}};im.src=u})}
   async function keyFor(b){const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",await b.arrayBuffer())),x=>x.toString(16).padStart(2,"0")).join("").slice(0,32);return hash.replace(/^(........)(....)(....)(....)(............)$/,"$1-$2-$3-$4-$5")}
