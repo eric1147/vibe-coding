@@ -1,7 +1,7 @@
 {
   "id": "./pet.html",
-  "name": "라떼 이야기",
-  "short_name": "라떼",
+  "name": "골댕이라떼",
+  "short_name": "골댕이라떼",
   "lang": "ko",
   "start_url": "./pet.html",
   "scope": "./",
