@@ -1518,8 +1518,8 @@ void main(){
     if(rec.error){const check=await client.from(table).select("id").eq("object_path",path).maybeSingle();if(check.error||!check.data){if(!check.error)await client.storage.from(bucket).remove([path]);throw rec.error}}
     mark(key);return path
   }
-  /* 새 사진 알림(웹 푸시). PUSH_OPEN이 false면 관리자에게만 보인다. */
-  const PUSH_OPEN=false, PUSH_KEY="BGH9cDSvlK6jqmNadmlkkaPUX26f2_v53SttZRw0-fmbLAfBuWYym_daZgPhfmjE_0k-bejlPsr_mfWye0Gbl34", pushToggle=$("pushToggle"), pushTest=$("pushTest"), pushStatus=$("pushStatus");
+  /* 새 사진 알림(웹 푸시). PUSH_OPEN이 true면 모든 가족에게 보인다. */
+  const PUSH_OPEN=true, PUSH_KEY="BGH9cDSvlK6jqmNadmlkkaPUX26f2_v53SttZRw0-fmbLAfBuWYym_daZgPhfmjE_0k-bejlPsr_mfWye0Gbl34", pushToggle=$("pushToggle"), pushTest=$("pushTest"), pushStatus=$("pushStatus");
   const pushReady=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
   const pushCall=async body=>{const r=await client.functions.invoke("latte-push",{body});if(r.error)throw r.error;return r.data};
   const pushSub=async()=>{const reg=await navigator.serviceWorker.getRegistration("pet.html");return reg?reg.pushManager.getSubscription():null};
