@@ -1426,7 +1426,7 @@ void main(){
     if(r.owner_id&&!canEdit(r))throw Error("other owner");
     if(!["daily","special","walk","letter","profile","like"].includes(r.type)||!r.id||typeof r.date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(r.date))throw Error("invalid record");
     const photos=r.photos||[];if(photos.length>10)throw Error("max ten");
-    const uid=account.id,target=r.owner_id||uid;busy=true;
+    const uid=account.id,target=r.owner_id||uid;let fresh=0;busy=true;
     try{
       const paths=[];
       for(const f of photos){
@@ -1434,7 +1434,7 @@ void main(){
         if(f&&typeof f.path==="string"){
           if(!f.path.startsWith(uid+"/")&&!recordRows.some(row=>row.owner_id===target&&row.record_key===r.id&&row.photo_paths?.includes(f.path)))throw Error("other record photo");
           paths.push(f.path)
-        }else if(f instanceof Blob){paths.push(await publishOne(f,{caption:r.title||({walk:"라떼 산책",like:"라떼가 좋아하는 것",special:"라떼의 특별한 날"}[r.type]||"라떼 사진"),category:{daily:"일상",special:"특별한 날",walk:"산책"}[r.type]||"앨범",date:r.type==="like"?today():r.date},uid))}
+        }else if(f instanceof Blob){paths.push(await publishOne(f,{caption:r.title||({walk:"라떼 산책",like:"라떼가 좋아하는 것",special:"라떼의 특별한 날"}[r.type]||"라떼 사진"),category:{daily:"일상",special:"특별한 날",walk:"산책"}[r.type]||"앨범",date:r.type==="like"?today():r.date},uid));fresh++}
         else throw Error("invalid photo")
       }
       const str=(k,n)=>String(r[k]??"").slice(0,n),num=(k,max)=>Math.max(0,Math.min(max,Number(r[k])||0));
@@ -1445,7 +1445,7 @@ void main(){
       const saved=await write.select("record_key").single();if(saved.error||!saved.data)throw saved.error||Error("record save");
       if(existing.data)await moveShots(existing.data,r,target,key,paths);
       await loadRecords(true);await load();return true
-    }finally{busy=false}
+    }finally{busy=false;if(fresh&&!importingRecords&&["daily","special","walk"].includes(r.type))pushCall({action:"notify"}).catch(()=>{})}
   }
   async function deleteRecord(r){
     if(!isOwner(r)||!approved||busy)throw Error("permission");busy=true;
@@ -1471,7 +1471,7 @@ void main(){
     importingRecords=true;legacySubmit.disabled=true;const importerUid=account.id;let done=0;
     try{for(const r of choices){if(account?.id!==importerUid||!approved)throw Error("permission");const safe={...r,owner_id:undefined};await saveRecord(safe);done++;legacyNotice.textContent=done+" / "+choices.length+"개 공유 완료"}legacyDialog.close();recordStatus(done+"개의 기존 기록을 가족에게 공유했습니다.")}
     catch(_){legacyNotice.textContent=done+"개는 공유되었습니다. 남은 기록을 다시 선택하여 시도해 주세요. 사진은 기록당 최대 10장입니다."}
-    finally{importingRecords=false;legacySubmit.disabled=false;syncLegacy()}
+    finally{importingRecords=false;legacySubmit.disabled=false;syncLegacy();if(choices.some(r=>["daily","special","walk"].includes(r.type)&&r.photos?.length))pushCall({action:"notify"}).catch(()=>{})}
   };
   $("recordsRefresh").onclick=()=>loadRecords(true);
   window.latteSharedRecords={save:saveRecord,remove:deleteRecord,isOwner,canEdit,canWrite:()=>approved&&!!account&&!busy,setLegacy:(records,state)=>{legacyRecords=records;legacyState=state;syncLegacy()},refresh:()=>loadRecords(true)};
