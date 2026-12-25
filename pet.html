@@ -492,7 +492,8 @@ html[data-gallery-locked] #sharedLogin{position:fixed;inset:0;margin:auto;max-he
 #sharedWelcome button{position:absolute;right:10px;top:8px;border:0;background:none;color:inherit;font-size:24px;cursor:pointer}
 
 
-.shared-upload-actions{justify-content:flex-end;align-items:center}
+.shared-upload-actions{justify-content:flex-end;align-items:flex-start}
+.album-more{display:flex;flex-direction:column;align-items:center;gap:8px}
 .shared-upload-open{font-weight:700;white-space:nowrap;min-height:44px}
 #sharedUploadDialog{width:min(560px,calc(100% - 24px));max-height:90dvh;overflow:auto}
 #sharedUploadDialog form{display:grid;gap:12px;padding:clamp(16px,4vw,26px)}
@@ -507,7 +508,7 @@ html[data-gallery-locked] #sharedLogin{position:fixed;inset:0;margin:auto;max-he
 .album-upload-preview:empty{display:none}
 .album-upload-preview img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px;background:#eee4f6}
 #sharedUploadDialog .acts{justify-content:flex-end;flex-wrap:wrap}
-@media(max-width:520px){.shared-upload-actions{width:100%;justify-content:flex-start}.shared-upload-open{flex:1}.album-upload-preview{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:520px){.shared-upload-actions{width:100%;justify-content:flex-start}.shared-upload-open{flex:1}.album-more{width:100%}.album-more .b{width:100%}.album-upload-preview{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 .album-upload-preview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .album-upload-card{min-width:0;border:1px solid #e4d9ec;border-radius:12px;background:#fff;padding:6px;display:grid;gap:5px}
@@ -659,13 +660,13 @@ header.wrap nav{justify-content:flex-end;min-width:0}
 <section id="photos"><div class="wrap rise">
   <h2>사진</h2>
 <div class="shared-album" id="sharedAlbum">
-  <div class="top2 shared-album-top"><div><p class="sub">라떼의 소중한 순간을 모아 보세요.</p></div><div class="acts shared-upload-actions"><button class="b shared-upload-open" id="sharedUploadOpen" type="button" aria-haspopup="dialog" disabled>＋ 사진 업로드</button><span id="sharedAdminBadge" class="album-role" hidden>관리자</span></div></div>
+  <div class="top2 shared-album-top"><div><p class="sub">라떼의 소중한 순간을 모아 보세요.</p></div><div class="acts shared-upload-actions"><button class="b shared-upload-open" id="sharedUploadOpen" type="button" aria-haspopup="dialog" disabled>＋ 사진 업로드</button><div class="album-more"><button class="b soft" id="sharedMore" type="button" aria-controls="sharedAlbumGrid" hidden>사진 더보기</button><span id="sharedAdminBadge" class="album-role" hidden>관리자</span></div></div></div>
   <p id="sharedAuthState" class="sub" role="status"></p>
   <button type="button" id="sharedImport" class="b soft" hidden>이 기기에 저장된 사진 가져오기</button>
   <div class="chips" id="sharedYears" role="group" aria-label="사진 연도" hidden></div>
   <p id="sharedAlbumStatus" class="sub" role="status" aria-live="polite">앨범을 불러오는 중입니다…</p>
   <ul id="sharedAlbumGrid" class="shared-gallery-grid" aria-label="라떼 사진 목록"></ul>
-  <div class="acts"><button class="b soft" id="sharedRefresh" type="button">새로고침</button><button class="b soft" id="sharedMore" type="button" hidden>사진 더 보기</button></div>
+  <div class="acts"><button class="b soft" id="sharedRefresh" type="button">새로고침</button></div>
 </div>
 </div></section>
 
@@ -1256,7 +1257,7 @@ void main(){
   "use strict";
   const config={"url":"https://lyisquhratscikvxemjb.supabase.co","key":"sb_publishable_p16UIHNYTVaPiC5xPka1Sw_X4hY9zFa"}, $=id=>document.getElementById(id), root=$("sharedAlbum"), status=$("sharedAlbumStatus"), grid=$("sharedAlbumGrid"), upload=$("sharedUpload"), login=$("sharedLogin"), loginForm=$("sharedLoginForm"), loginStatus=$("sharedLoginStatus"), loginButton=$("sharedLoginButton"), logout=$("sharedLogout"), more=$("sharedMore"), refresh=$("sharedRefresh"), importer=$("sharedImport"), impDialog=$("sharedImportDialog"), impForm=$("sharedImportForm"), impList=$("sharedImportList"), impStatus=$("sharedImportStatus"), impSubmit=$("sharedImportSubmit"), years=$("sharedYears"), badge=$("sharedAdminBadge"), uploadOpen=$("sharedUploadOpen"), uploadDialog=$("sharedUploadDialog"), uploadClose=$("sharedUploadClose"), uploadStatus=$("sharedUploadStatus"), uploadCount=$("sharedUploadCount"), uploadPreview=$("sharedUploadPreview"), uploadSubmit=$("sharedUploadSubmit");
   let previewUrls=[],uploadItems=[],dateSeq=0;
-  let account=null, approved=false, admin=false, localRecords=window.latteLocalRecords||[], limit=20, seq=0, authSeq=0, busy=false, selectionYear="전체", cached=new Map(), importUrls=[], candidates=[], lastNotice=0, welcomeTimer;
+  let account=null, approved=false, admin=false, localRecords=window.latteLocalRecords||[], PAGE=8, limit=PAGE, albumRows=[], seq=0, authSeq=0, busy=false, selectionYear="전체", cached=new Map(), importUrls=[], candidates=[], lastNotice=0, welcomeTimer;
   const bucket="latte-public-photos", table="latte_shared_photos";
   function node(tag,atts={},label){const e=document.createElement(tag);for(const [k,v] of Object.entries(atts)){if(k in e)e[k]=v;else e.setAttribute(k,v)}if(label!==undefined)e.textContent=label;return e}
   function note(s,sticky=true){status.textContent=s;if(sticky)lastNotice=Date.now()}
@@ -1342,7 +1343,7 @@ void main(){
     card.hidden=!user;headerStatus.textContent="";
   }
   function lock(message){
-    ++authSeq;++seq;account=null;approved=false;admin=false;busy=false;renderHeaderAccount(null);upload.hidden=true;uploadOpen.disabled=true;uploadSubmit.disabled=false;badge.hidden=true;recordControl();resetRecords();resetImages();closeUpload();closeImport();$("sharedWelcome").hidden=true;
+    ++authSeq;++seq;account=null;approved=false;admin=false;busy=false;limit=PAGE;albumRows=[];renderHeaderAccount(null);upload.hidden=true;uploadOpen.disabled=true;uploadSubmit.disabled=false;badge.hidden=true;recordControl();resetRecords();resetImages();closeUpload();closeImport();$("sharedWelcome").hidden=true;
     document.documentElement.setAttribute("data-gallery-locked","");
     for(const d of document.querySelectorAll("dialog[open]")){if(d!==login)d.close()}
     if(!login.open)login.showModal();
@@ -1482,8 +1483,10 @@ void main(){
     const available=[...new Set(rows.map(r=>r.photo_date.slice(0,4)))].sort().reverse();
     if(selectionYear!=="전체"&&!available.includes(selectionYear))selectionYear="전체";
     years.replaceChildren();years.hidden=!rows.length;
-    ["전체",...available].forEach(y=>{const b=node("button",{type:"button","aria-pressed":String(y===selectionYear)},y==="전체"?y:y+"년");b.onclick=()=>{selectionYear=y;render(rows,ticket)};years.append(b)});
-    rows.filter(r=>selectionYear==="전체"||r.photo_date.startsWith(selectionYear)).forEach(row=>{
+    ["전체",...available].forEach(y=>{const b=node("button",{type:"button","aria-pressed":String(y===selectionYear)},y==="전체"?y:y+"년");b.onclick=()=>{selectionYear=y;limit=PAGE;render(rows,seq)};years.append(b)});
+    const shown=rows.filter(r=>selectionYear==="전체"||r.photo_date.startsWith(selectionYear)), rest=shown.length-limit;
+    more.hidden=shown.length<=PAGE;more.textContent=rest>0?"사진 더보기 ("+rest+"장)":"사진 접기";more.setAttribute("aria-expanded",String(limit>PAGE));
+    shown.slice(0,limit).forEach(row=>{
       const label=row.caption||"라떼 사진", img=node("img",{alt:label,loading:"lazy",decoding:"async"}), btn=node("button",{type:"button",className:"shared-image","aria-label":label+" 크게 보기"}), info=node("div",{className:"shared-info"}), li=node("li");
       btn.append(img);btn.disabled=true;
       photoBlob(row.object_path).then(u=>{if(ticket!==seq||!btn.isConnected)return;img.src=u;btn.disabled=false}).catch(()=>{img.alt="사진을 불러오지 못했습니다. 새로고침해 주세요."});
@@ -1493,8 +1496,8 @@ void main(){
       li.append(btn,info);grid.append(li);
     })
   }
-  async function load(){if(!account)return;const ticket=++seq;try{const r=await client.from(table).select("id,owner_id,object_path,caption,category,photo_date,created_at").order("created_at",{ascending:false}).range(0,limit);if(r.error)throw r.error;if(ticket!==seq||!account)return;const rows=r.data||[];render(rows.slice(0,limit),ticket);more.hidden=rows.length<=limit;if(!busy&&Date.now()-lastNotice>12000)note(rows.length?"가족의 라떼 사진을 함께 감상해 보세요.":"아직 등록된 사진이 없습니다.",false)}catch(_){if(ticket===seq&&account)note("앨범을 불러오지 못했습니다. 새로고침해 주세요.",false)}}
-  refresh.onclick=load;more.onclick=()=>{limit+=20;load()};
+  async function load(){if(!account)return;const ticket=++seq;try{const r=await client.from(table).select("id,owner_id,object_path,caption,category,photo_date,created_at").order("created_at",{ascending:false}).range(0,999);if(r.error)throw r.error;if(ticket!==seq||!account)return;const rows=albumRows=r.data||[];render(rows,ticket);if(!busy&&Date.now()-lastNotice>12000)note(rows.length?"가족의 라떼 사진을 함께 감상해 보세요.":"아직 등록된 사진이 없습니다.",false)}catch(_){if(ticket===seq&&account)note("앨범을 불러오지 못했습니다. 새로고침해 주세요.",false)}}
+  refresh.onclick=load;more.onclick=()=>{const total=albumRows.filter(r=>selectionYear==="전체"||r.photo_date.startsWith(selectionYear)).length;limit=limit>=total?PAGE:limit+20;render(albumRows,seq)};
   function shrink(file){return new Promise((resolve,reject)=>{const u=URL.createObjectURL(file),im=new Image();im.onerror=()=>{URL.revokeObjectURL(u);reject(Error("image"))};im.onload=()=>{try{const c=document.createElement("canvas"),k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight));c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b&&b.size<=4194304?resolve(b):reject(Error("size")),"image/jpeg",.82)}catch(e){reject(e)}finally{URL.revokeObjectURL(u)}};im.src=u})}
   async function keyFor(b){const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",await b.arrayBuffer())),x=>x.toString(16).padStart(2,"0")).join("").slice(0,32);return hash.replace(/^(........)(....)(....)(....)(............)$/,"$1-$2-$3-$4-$5")}
   function marker(k){return "latte-album-shared:"+k}
