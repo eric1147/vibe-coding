@@ -9,7 +9,7 @@
   "background_color": "#dfe7fc",
   "theme_color": "#dfe7fc",
   "icons": [
-    { "src": "img/latte-icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "img/latte-icon-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "img/latte-icon-v2-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/latte-icon-v2-512.png", "sizes": "512x512", "type": "image/png" }
   ]
 }
