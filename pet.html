@@ -1525,11 +1525,14 @@ void main(){
   const pushReady=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
   const pushCall=async body=>{const r=await client.functions.invoke("latte-push",{body});if(r.error)throw r.error;return r.data};
   const pushSub=async()=>{const reg=await navigator.serviceWorker.getRegistration("pet.html");return reg?reg.pushManager.getSubscription():null};
-  function pushPaint(on){pushToggle.textContent=on?"🔕 알림 끄기":"🔔 알림 받기";pushToggle.setAttribute("aria-pressed",String(on));pushTest.hidden=!on||!admin}
+  /* 알림을 켠 기기에는 버튼을 숨긴다. */
+  function pushPaint(on){pushToggle.textContent=on?"🔕 알림 끄기":"🔔 알림 받기";pushToggle.setAttribute("aria-pressed",String(on));pushToggle.hidden=on;pushTest.hidden=!on||!admin}
   async function pushSync(){
-    pushToggle.hidden=!account||!(PUSH_OPEN||admin);pushTest.hidden=true;pushStatus.textContent="";if(pushToggle.hidden)return;
-    pushPaint(false);if(!pushReady())return;
-    try{const uid=account.id,sub=await pushSub();if(account?.id!==uid||!sub||Notification.permission!=="granted")return;await pushCall({action:"subscribe",subscription:sub.toJSON()});if(account?.id===uid)pushPaint(true)}catch(_){}
+    pushToggle.hidden=true;pushTest.hidden=true;pushStatus.textContent="";if(!account||!(PUSH_OPEN||admin))return;
+    if(!pushReady()){pushPaint(false);return}
+    const uid=account.id;let sub=null;try{sub=await pushSub()}catch(_){}
+    if(account?.id!==uid)return;const on=!!sub&&Notification.permission==="granted";pushPaint(on);
+    if(on)try{await pushCall({action:"subscribe",subscription:sub.toJSON()})}catch(_){}
   }
   pushToggle.onclick=async()=>{
     if(!pushReady()){pushStatus.textContent=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent)?"아이폰은 사파리 공유 버튼에서 ‘홈 화면에 추가’를 누른 뒤, 홈 화면의 라떼 아이콘으로 열어 알림을 켜 주세요.":"이 브라우저는 알림을 지원하지 않습니다. 크롬이나 사파리로 열어 주세요.";return}
@@ -1543,7 +1546,7 @@ void main(){
     }catch(_){pushStatus.textContent="알림을 설정하지 못했습니다. 잠시 후 다시 시도해 주세요."}
     finally{pushToggle.disabled=false}
   };
-  pushTest.onclick=async()=>{pushTest.disabled=true;try{const r=await pushCall({action:"test"});pushStatus.textContent=r.sent?"내 기기 "+r.sent+"대로 시험 알림을 보냈습니다.":"알림을 보내지 못했습니다. 알림을 껐다가 다시 켜 주세요."}catch(_){pushStatus.textContent="시험 알림을 보내지 못했습니다. 잠시 후 다시 시도해 주세요."}finally{pushTest.disabled=false}};
+  pushTest.onclick=async()=>{pushTest.disabled=true;try{const r=await pushCall({action:"test"});if(!r.sent)pushToggle.hidden=false;pushStatus.textContent=r.sent?"내 기기 "+r.sent+"대로 시험 알림을 보냈습니다.":"알림을 보내지 못했습니다. 알림을 껐다가 다시 켜 주세요."}catch(_){pushStatus.textContent="시험 알림을 보내지 못했습니다. 잠시 후 다시 시도해 주세요."}finally{pushTest.disabled=false}};
   async function publish(items,onProgress=note){
     if(!approved||!account||busy)throw Error("permission");if(!items.length||items.length>10)throw Error("max");
     busy=true;const uid=account.id;let done=0;try{for(const item of items){await publishOne(item.file,item.meta,uid);done++;onProgress(done+" / "+items.length+"장 등록 중…")}await load();note(done+"장의 사진을 사진 목록에 등록했습니다.");syncImporter();return done}
