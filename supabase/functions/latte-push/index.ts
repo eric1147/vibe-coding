@@ -1,0 +1,83 @@
+// 라떼 페이지 웹 푸시: 가족 계정의 알림 등록·해제, 시험 알림, 새 사진 알림.
+// 비밀 키(LATTE_VAPID_PRIVATE)는 Supabase 비밀 저장소에만 둔다.
+import { createClient } from "npm:@supabase/supabase-js@2.95.0";
+import webpush from "npm:web-push@3.6.7";
+
+const ORIGIN = "https://eric1147.github.io";
+const PAGE = ORIGIN + "/vibe-coding/pet.html#photos";
+const PUSH_HOSTS = [/^fcm\.googleapis\.com$/, /^web\.push\.apple\.com$/, /\.push\.apple\.com$/, /\.push\.services\.mozilla\.com$/, /\.notify\.windows\.com$/];
+const WINDOW_MS = 30 * 60 * 1000;
+const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
+const vapidDetails = { subject: PAGE.split("#")[0], publicKey: Deno.env.get("LATTE_VAPID_PUBLIC")!, privateKey: Deno.env.get("LATTE_VAPID_PRIVATE")! };
+const cors = { "Access-Control-Allow-Origin": ORIGIN, "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin" };
+const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+type Sub = { endpoint: string; user_id: string; p256dh: string; auth: string };
+
+function pushHost(url: string) {
+  try { const u = new URL(url); return u.protocol === "https:" && !u.port && PUSH_HOSTS.some((h) => h.test(u.hostname)); } catch { return false; }
+}
+async function send(subs: Sub[], message: Record<string, string>) {
+  let sent = 0;
+  await Promise.all(subs.map(async (s) => {
+    try {
+      const d = webpush.generateRequestDetails({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(message), { vapidDetails, TTL: 86400, urgency: "normal" });
+      const r = await fetch(d.endpoint, { method: "POST", headers: d.headers as HeadersInit, body: d.body as BodyInit, signal: AbortSignal.timeout(10000) });
+      if (r.ok) sent++;
+      else if (r.status === 404 || r.status === 410) await db.from("latte_push_subscriptions").delete().eq("endpoint", s.endpoint);
+      else console.error("push", new URL(s.endpoint).hostname, r.status);
+    } catch (e) { console.error("push", (e as Error).name); }
+  }));
+  return sent;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: cors });
+  if (req.method !== "POST") return reply({ error: "method" }, 405);
+  try {
+    const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+    const { data: { user } } = token ? await db.auth.getUser(token) : { data: { user: null } };
+    if (!user) return reply({ error: "login" }, 401);
+    const member = await db.from("latte_photo_members").select("user_id").eq("user_id", user.id).maybeSingle();
+    if (member.error) throw member.error;
+    if (!member.data) return reply({ error: "member" }, 403);
+    const body = await req.json().catch(() => ({}));
+
+    if (body.action === "subscribe") {
+      const s = body.subscription, k = s?.keys;
+      if (typeof s?.endpoint !== "string" || s.endpoint.length > 2000 || !pushHost(s.endpoint) || !/^[\w-]{80,200}=*$/.test(k?.p256dh || "") || !/^[\w-]{16,100}=*$/.test(k?.auth || "")) return reply({ error: "subscription" }, 400);
+      const r = await db.from("latte_push_subscriptions").upsert({ endpoint: s.endpoint, user_id: user.id, p256dh: k.p256dh, auth: k.auth });
+      if (r.error) throw r.error;
+      return reply({ ok: true });
+    }
+    if (body.action === "unsubscribe") {
+      const r = await db.from("latte_push_subscriptions").delete().eq("endpoint", String(body.endpoint || "")).eq("user_id", user.id);
+      if (r.error) throw r.error;
+      return reply({ ok: true });
+    }
+    if (body.action === "test") {
+      const r = await db.from("latte_push_subscriptions").select("*").eq("user_id", user.id).limit(10);
+      if (r.error) throw r.error;
+      return reply({ sent: await send(r.data as Sub[], { title: "🐾 라떼 알림 시험", body: "새 사진이 올라오면 이렇게 알려 드릴게요.", url: PAGE }) });
+    }
+    if (body.action === "notify") {
+      // 장수는 요청 값을 믿지 않고, 이 계정이 지난 알림 뒤에 실제로 올린 사진을 센다.
+      const last = await db.from("latte_push_state").select("last_at").eq("owner_id", user.id).maybeSingle();
+      if (last.error) throw last.error;
+      const now = new Date(), since = new Date(Math.max(now.getTime() - WINDOW_MS, last.data ? Date.parse(last.data.last_at) : 0)).toISOString();
+      const n = await db.from("latte_shared_photos").select("id", { count: "exact", head: true }).eq("owner_id", user.id).gt("created_at", since).lte("created_at", now.toISOString());
+      if (n.error) throw n.error;
+      if (!n.count) return reply({ photos: 0, sent: 0 });
+      const mark = await db.from("latte_push_state").upsert({ owner_id: user.id, last_at: now.toISOString() });
+      if (mark.error) throw mark.error;
+      const members = await db.from("latte_photo_members").select("user_id").neq("user_id", user.id);
+      if (members.error) throw members.error;
+      const subs = await db.from("latte_push_subscriptions").select("*").in("user_id", members.data.map((m) => m.user_id));
+      if (subs.error) throw subs.error;
+      return reply({ photos: n.count, sent: await send(subs.data as Sub[], { title: "🐾 라떼의 새 사진", body: `새 사진 ${n.count}장이 올라왔어요`, url: PAGE }) });
+    }
+    return reply({ error: "action" }, 400);
+  } catch (e) {
+    console.error("latte-push", (e as Error).message);
+    return reply({ error: "server" }, 500);
+  }
+});
