@@ -1490,7 +1490,7 @@ void main(){
       recordControl();syncImporter();syncLegacy();pushSync();
     }catch(_){if(ticket===authSeq){lock("가족 계정 권한을 확인하지 못했습니다. 잠시 후 다시 로그인해 주세요.");return false}}
     if(ticket!==authSeq)return false;
-    if(announce)welcome();await Promise.all([load(),loadRecords(true)]);return true
+    if(announce)welcome();await Promise.all([load(),loadRecords(true)]);updRestore();return true
   }
   function authError(err){const msg=String(err?.message||"");if(/invalid login credentials/i.test(msg))return "이메일 또는 비밀번호가 올바르지 않습니다.";if(/email not confirmed/i.test(msg))return "이메일 인증을 완료해 주세요.";if(/rate limit/i.test(msg))return "잠시 후 다시 로그인해 주세요.";return "로그인할 수 없습니다. 네트워크를 확인하고 다시 시도해 주세요."}
   let signingIn=false;
@@ -1608,6 +1608,37 @@ void main(){
   impForm.onsubmit=async e=>{e.preventDefault();if(busy||!approved)return;const items=[...impList.querySelectorAll("input:checked")].map(el=>candidates[Number(el.value)]);if(!items.length||items.length>10){impStatus.textContent="사진을 1~10장 선택해 주세요.";return}impSubmit.disabled=true;try{await publish(items,s=>impStatus.textContent=s);closeImport()}catch(_){impStatus.textContent="일부 사진을 등록하지 못했습니다. 다시 시도해 주세요."}finally{impSubmit.disabled=false}};
   window.lattePublicAlbum={prepareRecord:recordControl,canShare:()=>approved&&!busy,shareRecord:(r,files)=>publish(files.map(file=>({file,meta:recordMeta(r)}))),setLocalRecords:records=>{localRecords=records;syncImporter()}};
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&account&&!busy){load();loadRecords()}});setInterval(()=>{if(!document.hidden&&account&&!busy){load();loadRecords()}},30000);
+  /* 자동 업데이트: 서버의 수정 시각이 지금 화면보다 새로우면 새 버전을 받아 바꾼다. 따로 올릴 버전 번호는 없다.
+     글쓰기·사진 등록·창이 열려 있는 동안에는 기다렸다가 끝나면 바꾼다. */
+  const UPD="latte-update", loadedAt=Date.parse(document.lastModified)||Date.now();
+  let updTarget=0,updReady="",updBusy=false;
+  function updRead(){try{return JSON.parse(sessionStorage.getItem(UPD))||{}}catch(_){return {}}}
+  function updSafe(){
+    if(busy||signingIn)return false;const a=document.activeElement;
+    for(const d of document.querySelectorAll("dialog[open]"))if(d!==login||loginForm.elements.email.value||loginForm.elements.password.value)return false;
+    return !(a&&a.matches("input,textarea,select")&&!login.contains(a))
+  }
+  function updApply(){
+    if(!updReady||!updSafe())return;
+    try{sessionStorage.setItem(UPD,JSON.stringify({target:updTarget,at:Date.now(),y:Math.round(scrollY)}))}catch(_){return}
+    const u=updReady;updReady="";location.replace(u)
+  }
+  async function updCheck(){
+    if(document.hidden||updBusy)return;if(updReady){updApply();return}
+    updBusy=true;
+    try{
+      const h=await fetch(location.pathname+"?t="+Date.now(),{method:"HEAD",cache:"no-store"}),t=Date.parse(h.headers.get("last-modified")||"");
+      if(!h.ok||!t||t<=loadedAt+999)return;
+      const last=updRead();if(last.target===t&&Date.now()-last.at<300000)return;
+      const u=location.pathname+"?v="+t,n=await fetch(u,{cache:"reload"});if(!n.ok||Date.parse(n.headers.get("last-modified")||"")<t)return;
+      await n.arrayBuffer();updTarget=t;updReady=u
+    }catch(_){}finally{updBusy=false}
+    updApply()
+  }
+  function updRestore(){const v=updRead();if(v.y>=0&&Date.now()-v.at<60000){const y=v.y;delete v.y;try{sessionStorage.setItem(UPD,JSON.stringify(v))}catch(_){}requestAnimationFrame(()=>window.scrollTo({top:y,behavior:"instant"}))}}
+  if(/[?&]v=\d+/.test(location.search))history.replaceState(null,"",location.pathname+location.hash);
+  document.addEventListener("visibilitychange",updCheck);window.addEventListener("pageshow",updCheck);
+  setInterval(updCheck,30000);setInterval(()=>{if(updReady&&!document.hidden)updApply()},2000);
   init();
 })();
 
