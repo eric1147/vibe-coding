@@ -528,6 +528,7 @@ html[data-gallery-locked] #sharedLogin{position:fixed;inset:0;margin:auto;max-he
 .slides-track::-webkit-scrollbar{display:none}
 .slides-track>*{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;border-radius:0}
 .slides-many,.shot[data-many]::after{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 2h11a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3h-1V9a3 3 0 0 0-3-3H5V5a3 3 0 0 1 3-3z' fill='%23fff'/%3E%3Crect x='2' y='8' width='14' height='14' rx='3' fill='%23fff'/%3E%3C/svg%3E") center/20px no-repeat rgba(48,30,66,.55);pointer-events:none}
+.slides-count{position:absolute;top:10px;right:10px;padding:3px 12px;border-radius:99px;background:rgba(48,30,66,.8);color:#fff;font:400 16px/1.5 var(--body);pointer-events:none}
 .slides-go{position:absolute;top:50%;width:40px;height:40px;margin-top:-20px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.9);color:var(--ink);font:400 24px/38px var(--body);text-align:center;cursor:pointer;box-shadow:0 2px 8px rgba(48,30,66,.3)}
 .slides-go.prev{left:10px}.slides-go.next{right:10px}
 .slides-go:disabled{visibility:hidden}
@@ -841,18 +842,19 @@ header.wrap nav{justify-content:flex-end;min-width:0}
 })();
 </script>
 <script>
+/* 바깥 화면은 여러 장 아이콘만, 크게 연 화면(count)은 2/5처럼 숫자를 보인다(2026-12-27 사용자 요청). */
 /* 사진 여러 장 넘겨 보기: 휴대폰은 옆으로 밀고, PC는 화살표로 넘긴다. 화면을 다시 그려도 보던 장을 유지한다. */
 (function(){
 "use strict";
 var seen=new Map(),calm=matchMedia("(prefers-reduced-motion:reduce)");
 function mk(t,c,x){var e=document.createElement(t);e.className=c;if(x)e.textContent=x;return e}
 window.latteSlides=function(items,o){
-  o=o||{};var n=items.length,box=mk("div","slides"),track=mk("div","slides-track"),many=mk("span","slides-many"),prev=mk("button","slides-go prev","‹"),next=mk("button","slides-go next","›");
+  o=o||{};var n=items.length,box=mk("div","slides"),track=mk("div","slides-track"),many=mk("span",o.count?"slides-count":"slides-many"),prev=mk("button","slides-go prev","‹"),next=mk("button","slides-go next","›");
   var at=Math.max(0,Math.min(n-1,o.start!=null?o.start:seen.get(o.key)||0)),ready=false;
-  box.setAttribute("role","group");box.setAttribute("aria-label","사진 "+n+"장, 옆으로 넘겨 보기");many.setAttribute("aria-hidden","true");
+  box.setAttribute("role","group");box.setAttribute("aria-label","사진 "+n+"장, 옆으로 넘겨 보기");if(!o.count)many.setAttribute("aria-hidden","true");
   prev.type=next.type="button";prev.setAttribute("aria-label","이전 사진");next.setAttribute("aria-label","다음 사진");
   items.forEach(function(x){track.append(x)});
-  function paint(){box.dataset.at=at;prev.disabled=at===0;next.disabled=at===n-1;if(o.key)seen.set(o.key,at);if(o.onchange)o.onchange(at)}
+  function paint(){box.dataset.at=at;if(o.count)many.textContent=(at+1)+"/"+n;prev.disabled=at===0;next.disabled=at===n-1;if(o.key)seen.set(o.key,at);if(o.onchange)o.onchange(at)}
   box.go=function(i,quick){i=Math.max(0,Math.min(n-1,i));track.scrollTo({left:i*track.clientWidth,behavior:quick||calm.matches?"instant":"smooth"})};
   box.step=function(d){box.go(at+d)};
   prev.onclick=function(e){e.stopPropagation();box.step(-1)};next.onclick=function(e){e.stopPropagation();box.step(1)};
@@ -863,7 +865,7 @@ window.latteSlides=function(items,o){
 window.latteBig=function(list,i){
   var d=document.getElementById("big"),one=d.querySelector(":scope>img"),p=d.querySelector("p"),old=d.querySelector(".slides");if(old)old.remove();
   if(list.length<2){var g=list[0].img();one.src=g.src;one.alt=g.alt;one.hidden=false;p.textContent=list[0].text}
-  else{one.hidden=true;one.removeAttribute("src");d.prepend(window.latteSlides(list.map(function(x){var w=document.createElement("div");w.append(x.img());return w}),{start:i,onchange:function(k){p.textContent=list[k].text}}))}
+  else{one.hidden=true;one.removeAttribute("src");d.prepend(window.latteSlides(list.map(function(x){var w=document.createElement("div");w.append(x.img());return w}),{start:i,count:true,onchange:function(k){p.textContent=list[k].text}}))}
   d.showModal()};
 document.getElementById("big").addEventListener("keydown",function(e){var b=this.querySelector(".slides");if(b&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){e.preventDefault();b.step(e.key==="ArrowLeft"?-1:1)}});
 document.getElementById("big").addEventListener("close",function(){var b=this.querySelector(".slides");if(b)b.remove()});
