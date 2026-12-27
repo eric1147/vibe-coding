@@ -521,6 +521,29 @@ html[data-gallery-locked] #sharedLogin{position:fixed;inset:0;margin:auto;max-he
 .album-upload-card small{font-size:12px;line-height:1.4;color:var(--ink-soft)}
 .album-upload-card input[type=date]{min-width:0;width:100%;font-size:12px;padding:5px;border:1px solid #dccfe5;border-radius:8px;box-sizing:border-box}
 @media(max-width:520px){.album-upload-preview{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* 사진 여러 장 넘겨 보기 */
+.slides{position:relative;overflow:hidden;border-radius:26px}
+.slides-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+.slides-track::-webkit-scrollbar{display:none}
+.slides-track>*{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;border-radius:0}
+.slides-count{position:absolute;top:10px;right:10px;padding:3px 11px;border-radius:99px;background:rgba(48,30,66,.72);color:#fff;font:400 14px/1.5 var(--body);pointer-events:none}
+.slides-dots{position:absolute;inset:auto 0 10px;display:flex;justify-content:center;gap:5px;pointer-events:none}
+.slides-dots i{width:7px;height:7px;border-radius:50%;background:#fff;opacity:.5;box-shadow:0 0 3px rgba(48,30,66,.6)}
+.slides-dots i.on{opacity:1;transform:scale(1.25)}
+.slides-go{position:absolute;top:50%;width:40px;height:40px;margin-top:-20px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.9);color:var(--ink);font:400 24px/38px var(--body);text-align:center;cursor:pointer;box-shadow:0 2px 8px rgba(48,30,66,.3)}
+.slides-go.prev{left:10px}.slides-go.next{right:10px}
+.slides-go:disabled{visibility:hidden}
+@media(hover:none){.slides-go{display:none}}
+.pics .slides{width:min(100%,420px)}
+.pics .slides .shot{width:100%}
+.shared-gallery-grid .slides{border-radius:0}
+.shared-gallery-grid .slides-go{width:32px;height:32px;margin-top:-16px;font-size:20px;line-height:30px}
+.shot[data-n]{position:relative}
+.shot[data-n]::after{content:attr(data-n);position:absolute;top:6px;right:6px;padding:1px 8px;border-radius:99px;background:rgba(48,30,66,.72);color:#fff;font:400 13px/1.5 var(--body)}
+#big .slides{width:min(92vw,1000px);max-width:100%;margin:auto}
+#big .slides-track>*{display:grid;place-items:center}
+#big .slides img{max-height:calc(100dvh - 220px);margin:auto}
 </style>
 <style>
 header.wrap{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,auto);column-gap:clamp(14px,3vw,36px);align-items:center}
@@ -744,6 +767,7 @@ header.wrap nav{justify-content:flex-end;min-width:0}
     <p id="sharedUploadCount" class="sub" aria-live="polite">사진을 선택해 주세요.</p>
     <div id="sharedUploadPreview" class="album-upload-preview" aria-label="선택한 사진과 자동 감지 날짜"></div>
     <p class="sub" id="sharedDateHint" hidden>사진마다 감지된 날짜가 표시됩니다. 필요한 경우 날짜를 수정할 수 있습니다.</p>
+    <p class="sub">여러 장을 함께 고르면 한 게시물로 묶여 옆으로 넘겨 볼 수 있습니다.</p>
     <label>사진 제목<input name="caption" maxlength="160" placeholder="사진에 담긴 라떼의 모습"></label>
     <p class="sub">등록하는 사진과 제목·날짜는 로그인한 모든 가족에게 공유됩니다.</p>
     <p id="sharedUploadStatus" class="err" role="status" aria-live="polite"></p>
@@ -820,6 +844,35 @@ header.wrap nav{justify-content:flex-end;min-width:0}
 })();
 </script>
 <script>
+/* 사진 여러 장 넘겨 보기: 휴대폰은 옆으로 밀고, PC는 화살표로 넘긴다. 화면을 다시 그려도 보던 장을 유지한다. */
+(function(){
+"use strict";
+var seen=new Map(),calm=matchMedia("(prefers-reduced-motion:reduce)");
+function mk(t,c,x){var e=document.createElement(t);e.className=c;if(x)e.textContent=x;return e}
+window.latteSlides=function(items,o){
+  o=o||{};var n=items.length,box=mk("div","slides"),track=mk("div","slides-track"),count=mk("span","slides-count"),dots=mk("div","slides-dots"),prev=mk("button","slides-go prev","‹"),next=mk("button","slides-go next","›");
+  var at=Math.max(0,Math.min(n-1,o.start!=null?o.start:seen.get(o.key)||0)),ready=false;
+  box.setAttribute("role","group");box.setAttribute("aria-label","사진 "+n+"장, 옆으로 넘겨 보기");dots.setAttribute("aria-hidden","true");
+  prev.type=next.type="button";prev.setAttribute("aria-label","이전 사진");next.setAttribute("aria-label","다음 사진");
+  items.forEach(function(x){track.append(x);dots.append(document.createElement("i"))});
+  function paint(){count.textContent=(at+1)+"/"+n;[].forEach.call(dots.children,function(d,i){d.className=i===at?"on":""});prev.disabled=at===0;next.disabled=at===n-1;if(o.key)seen.set(o.key,at);if(o.onchange)o.onchange(at)}
+  box.go=function(i,quick){i=Math.max(0,Math.min(n-1,i));track.scrollTo({left:i*track.clientWidth,behavior:quick||calm.matches?"instant":"smooth"})};
+  box.step=function(d){box.go(at+d)};
+  prev.onclick=function(e){e.stopPropagation();box.step(-1)};next.onclick=function(e){e.stopPropagation();box.step(1)};
+  track.addEventListener("scroll",function(){if(!ready||!track.clientWidth)return;var i=Math.max(0,Math.min(n-1,Math.round(track.scrollLeft/track.clientWidth)));if(i!==at){at=i;paint()}},{passive:true});
+  new ResizeObserver(function(){if(!track.clientWidth){ready=false;return}ready=false;box.go(at,true);requestAnimationFrame(function(){ready=true})}).observe(track);
+  box.append(track,count,dots,prev,next);paint();return box};
+/* 크게 보기. list=[{img:function(){그림 요소},text}] */
+window.latteBig=function(list,i){
+  var d=document.getElementById("big"),one=d.querySelector(":scope>img"),p=d.querySelector("p"),old=d.querySelector(".slides");if(old)old.remove();
+  if(list.length<2){var g=list[0].img();one.src=g.src;one.alt=g.alt;one.hidden=false;p.textContent=list[0].text}
+  else{one.hidden=true;one.removeAttribute("src");d.prepend(window.latteSlides(list.map(function(x){var w=document.createElement("div");w.append(x.img());return w}),{start:i,onchange:function(k){p.textContent=list[k].text}}))}
+  d.showModal()};
+document.getElementById("big").addEventListener("keydown",function(e){var b=this.querySelector(".slides");if(b&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){e.preventDefault();b.step(e.key==="ArrowLeft"?-1:1)}});
+document.getElementById("big").addEventListener("close",function(){var b=this.querySelector(".slides");if(b)b.remove()});
+})();
+</script>
+<script>
 /* 추억 기록. 기록 하나 = {id,date,time,type,tag,title,memo,place,min,km,photos:[Blob],at} */
 (function(){
 "use strict";
@@ -875,16 +928,20 @@ function why(e){return e&&e.name==="QuotaExceededError"?"저장 공간이 부족
 /* 사진: 긴 쪽 1600px JPEG로 줄여 저장 */
 function shrink(f){return new Promise(function(ok,no){var u=URL.createObjectURL(f),i=new Image();i.onerror=function(){URL.revokeObjectURL(u);no(new Error("img"))};
   i.onload=function(){var k=Math.min(1,1600/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){b?ok(b):no(new Error("img"))},"image/jpeg",.85)};i.src=u})}
-function shot(b,t,r){return el("button",{type:"button",className:"shot",onclick:function(){var i=$("big").querySelector("img");i.src=url(b);i.alt=t;$("big").querySelector("p").textContent=r?[ko(r.date,true)+(r.place?" · "+r.place:""),name(r)+(r.memo?"\n"+r.memo:"")].join("\n"):"";$("big").showModal()}},pic(b,t))}
+function shot(b,t,r){return el("button",{type:"button",className:"shot",onclick:function(){var s=r?[ko(r.date,true)+(r.place?" · "+r.place:""),name(r)+(r.memo?"\n"+r.memo:"")].join("\n"):"",l=r&&r.photos.indexOf(b)>=0?r.photos:[b];
+  latteBig(l.map(function(p){return{img:function(){return pic(p,t)},text:s}}),l.indexOf(b))}},pic(b,t))}
+/* 한 기록의 사진 전부: 한 장이면 그대로, 여러 장이면 넘겨 보기 */
+function shotsOf(r,where){var l=r.photos.map(function(p){return shot(p,name(r),r)});return l.length<2?l[0]||null:latteSlides(l,{key:where+(r.id||r.date+r.title)})}
+/* 작은 대표 사진: 여러 장이면 장수를 표시 */
+function thumb(r,t){var b=shot(r.photos[0],t,r);if(r.photos.length>1)b.dataset.n=r.photos.length+"장";return b}
 function fix(r){if(r.album||!canEdit(r))return null;return el("button",{type:"button",className:"edit",textContent:"고치기","aria-label":name(r)+" 고치기",onclick:function(){form(r)}})}
 
 /* 화면 */
 function draw(){today=ymd(new Date());daily();weekly();found();walks();likes();since();album();story();letters()}
 function daily(){$("todayDate").textContent=ko(today,true);var l=dayAll(today),b=$("todayBox");
   if(!l.length){b.replaceChildren(el("p",{className:"none",textContent:"아직 오늘 모습이 없어요. 지금 라떼는 뭐 하고 있나요?"}));return}
-  b.replaceChildren(el("ul",{className:"moments"}));l.forEach(function(r){var more=null;
-    if(r.photos.length>1){more=el("div",{className:"more"});r.photos.slice(1).forEach(function(p){more.append(shot(p,name(r),r))})}
-    b.firstChild.append(el("li",{},r.photos[0]?shot(r.photos[0],name(r),r):null,more,el("h3",{textContent:name(r)}),el("p",{textContent:[r.time,facts(r),r.memo].filter(Boolean).join("\n")}),fix(r)))})}
+  b.replaceChildren(el("ul",{className:"moments"}));l.forEach(function(r){
+    b.firstChild.append(el("li",{},shotsOf(r,"day:"),el("h3",{textContent:name(r)}),el("p",{textContent:[r.time,facts(r),r.memo].filter(Boolean).join("\n")}),fix(r)))})}
 function weekly(){var d=day(today);d.setDate(d.getDate()-(d.getDay()+6)%7+off*7);var n=0,w=0,m=0,c=0,u=$("week");u.replaceChildren();var a=ymd(d);
   for(var i=0;i<7;i++){(function(s){var l=dayAll(s),p=cover(on(s))||cover(l);n+=l.reduce(function(x,r){return x+r.photos.length},0);if(l.length)c++;l.forEach(function(r){if(r.type==="walk"){w++;m+=+r.min||0}});
     var b=el("button",{type:"button",disabled:s>today&&!l.length,onclick:function(){l.length?pick(s):form(null,"daily",s)}},p?pic(p,""):el("i",{textContent:l.length?"글":s>today?"":"+"}),el("b",{textContent:W[day(s).getDay()]+"요일"}),el("small",{textContent:(day(s).getMonth()+1)+"월 "+day(s).getDate()+"일"+(l.length?" · "+l.length+"개":"")}));
@@ -902,14 +959,14 @@ function found(){var q=$("q").value.trim().toLowerCase(),y=$("ym"),v=y.value,ms=
   if(!ds.length)u.append(el("li",{className:"none",textContent:recs.length?"조건에 맞는 날이 없어요.":"아직 남긴 날이 없어요. 생일이나 첫 여행부터 남겨 보세요."}));
   one()}
 function one(){var o=$("one"),l=sel?dayAll(sel):[];o.hidden=!l.length;if(!l.length){sel="";return}
-  var u=el("ol",{className:"line"});l.forEach(function(r){var g=el("div",{className:"pics"});r.photos.forEach(function(p){g.append(shot(p,name(r),r))});
+  var u=el("ol",{className:"line"});l.forEach(function(r){var g=el("div",{className:"pics"});if(r.photos.length)g.append(shotsOf(r,"one:"));
     u.append(el("li",{},r.time?el("time",{textContent:r.time}):null,el("h4",{textContent:name(r)+(r.type==="special"&&r.title?" ("+r.tag+")":"")}),el("p",{textContent:[facts(r),r.memo].filter(Boolean).join("\n")}),r.photos.length?g:null,fix(r)))});
   o.replaceChildren(el("h3",{textContent:ko(sel,true)}),u)}
 function pick(s){sel=s;found();$("one").scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}
 function walks(){var a=recs.filter(function(r){return r.type==="walk"}).reverse(),m=a.filter(function(r){return r.date.slice(0,7)===today.slice(0,7)}),sum=function(k){return m.reduce(function(x,r){return x+(+r[k]||0)},0)},t=sum("min");
   $("walkMonth").textContent=+today.slice(5,7)+"월에 함께 걸은 기록";$("total").replaceChildren();
   [["횟수",m.length+"번"],["시간",t>=60?Math.floor(t/60)+"시간"+(t%60?" "+t%60+"분":""):t+"분"],["거리",Math.round(sum("km")*10)/10+"km"]].forEach(function(x){$("total").append(el("div",{},el("dt",{textContent:x[0]}),el("dd",{textContent:x[1]})))});
-  var u=$("walks");u.replaceChildren();a.slice(0,walkN).forEach(function(r){u.append(el("li",{},r.photos[0]?shot(r.photos[0],name(r),r):el("i",{}),el("div",{},el("h3",{textContent:name(r)}),el("p",{textContent:[[ko(r.date),r.time,facts(r)].filter(Boolean).join(" · "),r.memo].filter(Boolean).join("\n")})),fix(r)))});
+  var u=$("walks");u.replaceChildren();a.slice(0,walkN).forEach(function(r){u.append(el("li",{},r.photos[0]?thumb(r,name(r)):el("i",{}),el("div",{},el("h3",{textContent:name(r)}),el("p",{textContent:[[ko(r.date),r.time,facts(r)].filter(Boolean).join(" · "),r.memo].filter(Boolean).join("\n")})),fix(r)))});
   if(!a.length)u.append(el("li",{className:"none",style:"display:block",textContent:"아직 산책 기록이 없어요."}));$("moreWalk").hidden=a.length<=walkN}
 
 /* 함께한 날 · 연대기 · 앨범 · 편지 · 좋아하는 것 사진 */
@@ -919,7 +976,7 @@ function since(){var p=info(),n=p.met?Math.round((day(today)-day(p.met))/864e5)+
   $("since").replaceChildren();(t.length?t:["처음 만난 날과 생일 넣기"]).forEach(function(x){$("since").append(el("span",{textContent:x}))})}
 function story(){var p=info(),l=recs.filter(function(r){return r.type==="special"}).map(function(r){return{d:r.date,n:name(r),m:r.memo,r:r}});
   if(p.birth)l.push({d:p.birth,n:"라떼가 태어난 날"});if(p.met)l.push({d:p.met,n:"처음 만난 날"});l.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});
-  var u=$("line");u.replaceChildren();l.forEach(function(x){u.append(el("li",{},el("time",{textContent:ko(x.d,true)}),el("div",{},el("h3",{textContent:x.n}),x.m?el("p",{textContent:x.m}):null,x.r?el("button",{type:"button",className:"edit",textContent:"그날 보기","aria-label":x.n+" 그날 보기",onclick:function(){pick(x.d)}}):null),x.r&&x.r.photos[0]?shot(x.r.photos[0],x.n,x.r):null))});
+  var u=$("line");u.replaceChildren();l.forEach(function(x){u.append(el("li",{},el("time",{textContent:ko(x.d,true)}),el("div",{},el("h3",{textContent:x.n}),x.m?el("p",{textContent:x.m}):null,x.r?el("button",{type:"button",className:"edit",textContent:"그날 보기","aria-label":x.n+" 그날 보기",onclick:function(){pick(x.d)}}):null),x.r&&x.r.photos[0]?thumb(x.r,x.n):null))});
   if(!l.length)u.append(el("li",{style:"display:block"},el("p",{textContent:"처음 만난 날이나 특별한 날을 남기면 여기에 차례로 이어집니다."})))}
 function album(){window.latteLocalRecords=localAll.filter(r=>["daily","special","walk"].includes(r.type));window.latteLegacyRecords=localAll.slice();window.latteLegacyState=localState;window.lattePublicAlbum?.setLocalRecords(window.latteLocalRecords);window.latteSharedRecords?.setLegacy(window.latteLegacyRecords,localState)}
 function letters(){var l=all.filter(function(r){return r.type==="letter"}).reverse(),u=$("mail");u.replaceChildren();l.forEach(function(r){u.append(el("li",{},el("p",{textContent:r.memo}),r.title?el("b",{textContent:r.title}):null,el("small",{textContent:ko(r.date,true)}),canEdit(r)?el("button",{type:"button",className:"edit",textContent:"고치기","aria-label":"편지 고치기",onclick:function(){letter(r)}}):null))});
@@ -1284,7 +1341,7 @@ void main(){
   "use strict";
   const config={"url":"https://lyisquhratscikvxemjb.supabase.co","key":"sb_publishable_p16UIHNYTVaPiC5xPka1Sw_X4hY9zFa"}, $=id=>document.getElementById(id), root=$("sharedAlbum"), status=$("sharedAlbumStatus"), grid=$("sharedAlbumGrid"), upload=$("sharedUpload"), login=$("sharedLogin"), loginForm=$("sharedLoginForm"), loginStatus=$("sharedLoginStatus"), loginButton=$("sharedLoginButton"), logout=$("sharedLogout"), more=$("sharedMore"), refresh=$("sharedRefresh"), importer=$("sharedImport"), impDialog=$("sharedImportDialog"), impForm=$("sharedImportForm"), impList=$("sharedImportList"), impStatus=$("sharedImportStatus"), impSubmit=$("sharedImportSubmit"), years=$("sharedYears"), badge=$("sharedAdminBadge"), uploadOpen=$("sharedUploadOpen"), uploadDialog=$("sharedUploadDialog"), uploadClose=$("sharedUploadClose"), uploadStatus=$("sharedUploadStatus"), uploadCount=$("sharedUploadCount"), uploadPreview=$("sharedUploadPreview"), uploadSubmit=$("sharedUploadSubmit");
   let previewUrls=[],uploadItems=[],dateSeq=0;
-  let account=null, approved=false, admin=false, localRecords=window.latteLocalRecords||[], PAGE=8, limit=PAGE, albumRows=[], seq=0, authSeq=0, busy=false, selectionYear="전체", cached=new Map(), importUrls=[], candidates=[], lastNotice=0, welcomeTimer;
+  let account=null, approved=false, admin=false, localRecords=window.latteLocalRecords||[], PAGE=8, limit=PAGE, albumRows=[], seq=0, authSeq=0, busy=false, selectionYear="전체", cached=new Map(), importUrls=[], candidates=[], drawTurn=0, lastNotice=0, welcomeTimer;
   const bucket="latte-public-photos", table="latte_shared_photos";
   function node(tag,atts={},label){const e=document.createElement(tag);for(const [k,v] of Object.entries(atts)){if(k in e)e[k]=v;else e.setAttribute(k,v)}if(label!==undefined)e.textContent=label;return e}
   function note(s,sticky=true){status.textContent=s;if(sticky)lastNotice=Date.now()}
@@ -1411,7 +1468,7 @@ void main(){
         return {id:row.record_key,owner_id:row.owner_id,shared:true,type:row.kind,date:row.record_date,time:str("time",5),tag:str("tag",40),title:str("title",160),memo:str("memo"),place:str("place",60),min:num("min",1440),km:num("km",100),birth:str("birth",10),met:str("met",10),photos:(row.photo_paths||[]).map(path=>({path,url:images.get(path)||null})),at:Date.parse(row.updated_at)||0}
       });
       if(ticket!==recordGeneration||account?.id!==owner)return;
-      recordSignature=signature;window.latteMemoryView?.replace(result,owner);recordStatus("가족 기록 동기화 완료 · "+rows.length+"개");
+      recordSignature=signature;window.latteMemoryView?.replace(result,owner);if(albumRows.length)render(albumRows,seq);recordStatus("가족 기록 동기화 완료 · "+rows.length+"개");
     }catch(_){if(ticket===recordGeneration)recordStatus("가족 기록을 불러오지 못했습니다. 기록 새로고침을 눌러 주세요.")}
   }
   /* 기록 날짜를 고치면 그 기록의 사진 날짜도 맞춘다. 다른 기록이 함께 쓰는 사진은 두고, 실패해도 기록 저장은 그대로 성공한다. */
@@ -1513,36 +1570,72 @@ void main(){
   });
   async function init(){try{const r=await client.auth.getSession();if(!r.data.session){lock("");return}const valid=await client.auth.getUser();if(valid.error||!valid.data.user)throw valid.error||Error("invalid session");await establish(valid.data.user)}catch(_){lock("로그인 정보가 만료되었습니다. 다시 로그인해 주세요.")}}
   async function photoBlob(path){if(cached.has(path))return cached.get(path);const r=await client.storage.from(bucket).download(path);if(r.error)throw r.error;if(!account)throw Error("login required");if(cached.has(path))return cached.get(path);const u=URL.createObjectURL(r.data);cached.set(path,u);return u}
+  /* 한 번에 올린 사진은 한 문장으로 저장해 등록 시각(created_at)이 똑같다. 그 사진들과 한 기록에 든 사진을 한 게시물로 묶는다. 순서는 파일 이름 끝자리. */
+  function order(a,b){const x=a.object_path.slice(-5,-4),y=b.object_path.slice(-5,-4);return x<y?-1:x>y?1:0}
+  function posts(rows){
+    const rec=new Map(),out=new Map();recordRows.forEach(r=>{if((r.photo_paths||[]).length>1)r.photo_paths.forEach((p,i)=>{if(!rec.has(p))rec.set(p,{k:"r:"+r.owner_id+r.record_key,i})})});
+    rows.filter(r=>selectionYear==="전체"||r.photo_date.startsWith(selectionYear)).forEach(r=>{const k=rec.get(r.object_path)?.k||"t:"+r.owner_id+r.created_at;if(!out.has(k))out.set(k,{key:k,rows:[]});out.get(k).rows.push(r)});
+    return [...out.values()].map(g=>{g.rows.sort((a,b)=>g.key[0]==="r"?rec.get(a.object_path).i-rec.get(b.object_path).i:order(a,b));return g})
+  }
+  let drawn="",broken=false;
   function render(rows,ticket){
+    const sig=JSON.stringify([account?.id,admin,limit,posts(rows).map(g=>[g.key,g.rows])]);if(sig===drawn&&!broken&&grid.childElementCount)return;drawn=sig;broken=false;const turn=++drawTurn;
     grid.replaceChildren();
     const available=[...new Set(rows.map(r=>r.photo_date.slice(0,4)))].sort().reverse();
     if(selectionYear!=="전체"&&!available.includes(selectionYear))selectionYear="전체";
     years.replaceChildren();years.hidden=!rows.length;
     ["전체",...available].forEach(y=>{const b=node("button",{type:"button","aria-pressed":String(y===selectionYear)},y==="전체"?y:y+"년");b.onclick=()=>{selectionYear=y;limit=PAGE;render(rows,seq)};years.append(b)});
-    const shown=rows.filter(r=>selectionYear==="전체"||r.photo_date.startsWith(selectionYear)), rest=shown.length-limit;
-    more.hidden=shown.length<=PAGE;more.textContent=rest>0?"사진 더보기 ("+rest+"장)":"사진 접기";more.setAttribute("aria-expanded",String(limit>PAGE));
-    shown.slice(0,limit).forEach(row=>{
-      const label=row.caption||"라떼 사진", img=node("img",{alt:label,loading:"lazy",decoding:"async"}), btn=node("button",{type:"button",className:"shared-image","aria-label":label+" 크게 보기"}), info=node("div",{className:"shared-info"}), li=node("li");
-      btn.append(img);btn.disabled=true;
-      photoBlob(row.object_path).then(u=>{if(ticket!==seq||!btn.isConnected)return;img.src=u;btn.disabled=false}).catch(()=>{img.alt="사진을 불러오지 못했습니다. 새로고침해 주세요."});
-      btn.onclick=()=>{if(!img.src)return;const dlg=$("big");dlg.querySelector("img").src=img.src;dlg.querySelector("img").alt=label;dlg.querySelector("p").textContent=row.photo_date+" · "+row.category+"\n"+label;dlg.showModal()};
-      info.append(node("p",{},label),node("small",{},row.photo_date+" · "+row.category));
-      if(account&&(admin||account.id===row.owner_id)){const del=node("button",{type:"button",className:"edit"},admin&&account.id!==row.owner_id?"관리자 삭제":"내 사진 삭제");del.onclick=async()=>{if(busy||!confirm("이 사진을 모든 가족의 앨범에서 삭제하시겠습니까? 삭제하면 복구하기 어렵습니다."))return;busy=true;del.disabled=true;try{const a=await client.storage.from(bucket).remove([row.object_path]);if(a.error)throw a.error;const b=await client.from(table).delete().eq("id",row.id).select("id");if(b.error||!b.data?.length)throw b.error||Error("delete denied");if(cached.has(row.object_path)){URL.revokeObjectURL(cached.get(row.object_path));cached.delete(row.object_path)}await load();note("사진을 삭제했습니다.")}catch(_){note("사진 삭제에 실패했습니다. 관리자에게 문의해 주세요.");del.disabled=false}finally{busy=false}};info.append(del)}
-      li.append(btn,info);grid.append(li);
+    const shown=posts(rows), rest=shown.length-limit;
+    more.hidden=shown.length<=PAGE;more.textContent=rest>0?"사진 더보기 ("+rest+"개)":"사진 접기";more.setAttribute("aria-expanded",String(limit>PAGE));
+    shown.slice(0,limit).forEach(post=>{
+      const list=post.rows,n=list.length,info=node("div",{className:"shared-info"}),li=node("li"),title=node("p"),when=node("small"),asked=new Set();let now=0;
+      const text=row=>row.photo_date+" · "+row.category+"\n"+(row.caption||"라떼 사진");
+      const full=row=>{const im=node("img",{alt:row.caption||"라떼 사진"});if(cached.has(row.object_path))im.src=cached.get(row.object_path);else photoBlob(row.object_path).then(u=>{im.src=u}).catch(()=>{im.alt="사진을 불러오지 못했습니다."});return im};
+      const cells=list.map((row,i)=>{
+        const label=row.caption||"라떼 사진", img=node("img",{alt:label,decoding:"async"}), btn=node("button",{type:"button",className:"shared-image","aria-label":label+(n>1?" "+(i+1)+"번째 사진":"")+" 크게 보기"});
+        btn.append(img);btn.onclick=()=>{if(img.src)latteBig(list.map(r=>({img:()=>full(r),text:text(r)})),i)};return btn});
+      const fetchAt=i=>{if(!list[i]||asked.has(i))return;asked.add(i);const img=cells[i].firstChild;photoBlob(list[i].object_path).then(u=>{if(turn===drawTurn&&account)img.src=u}).catch(()=>{broken=true;img.alt="사진을 불러오지 못했습니다. 새로고침해 주세요."})};
+      const del=node("button",{type:"button",className:"edit"});
+      const show=i=>{now=i;const row=list[i];title.textContent=row.caption||"라떼 사진";when.textContent=row.photo_date+" · "+row.category;fetchAt(i);fetchAt(i+1);
+        del.hidden=!(account&&(admin||account.id===row.owner_id));del.textContent=(admin&&account?.id!==row.owner_id?"관리자 삭제":"내 사진 삭제")+(n>1?" ("+(i+1)+"/"+n+")":"")};
+      del.onclick=async()=>{const row=list[now];if(busy||!confirm((n>1?"지금 보이는 "+(now+1)+"번째 사진 한 장을":"이 사진을")+" 모든 가족의 앨범에서 삭제하시겠습니까? 삭제하면 복구하기 어렵습니다."))return;busy=true;del.disabled=true;try{const a=await client.storage.from(bucket).remove([row.object_path]);if(a.error)throw a.error;const b=await client.from(table).delete().eq("id",row.id).select("id");if(b.error||!b.data?.length)throw b.error||Error("delete denied");if(cached.has(row.object_path)){URL.revokeObjectURL(cached.get(row.object_path));cached.delete(row.object_path)}await load();note("사진을 삭제했습니다.")}catch(_){note("사진 삭제에 실패했습니다. 관리자에게 문의해 주세요.");del.disabled=false}finally{busy=false}};
+      info.append(title,when,del);
+      if(n>1)li.append(latteSlides(cells,{key:"album:"+post.key,onchange:show}),info);else{show(0);li.append(cells[0],info)}
+      grid.append(li);
     })
   }
-  async function load(){if(!account)return;const ticket=++seq;try{const r=await client.from(table).select("id,owner_id,object_path,caption,category,photo_date,created_at").order("created_at",{ascending:false}).range(0,999);if(r.error)throw r.error;if(ticket!==seq||!account)return;const rows=albumRows=r.data||[];render(rows,ticket);window.latteMemoryView?.album(rows,{get:p=>cached.get(p),load:photoBlob});if(!busy&&Date.now()-lastNotice>12000)note(rows.length?"가족의 라떼 사진을 함께 감상해 보세요.":"아직 등록된 사진이 없습니다.",false)}catch(_){if(ticket===seq&&account)note("앨범을 불러오지 못했습니다. 새로고침해 주세요.",false)}}
-  refresh.onclick=load;more.onclick=()=>{const total=albumRows.filter(r=>selectionYear==="전체"||r.photo_date.startsWith(selectionYear)).length;limit=limit>=total?PAGE:limit+20;render(albumRows,seq)};
+  async function load(){if(!account)return;const ticket=++seq;try{const r=await client.from(table).select("id,owner_id,object_path,caption,category,photo_date,created_at").order("created_at",{ascending:false}).range(0,999);if(r.error)throw r.error;if(ticket!==seq||!account)return;const rows=albumRows=(r.data||[]).sort((a,b)=>a.created_at===b.created_at?order(b,a):0);render(rows,ticket);window.latteMemoryView?.album(rows,{get:p=>cached.get(p),load:photoBlob});if(!busy&&Date.now()-lastNotice>12000)note(rows.length?"가족의 라떼 사진을 함께 감상해 보세요.":"아직 등록된 사진이 없습니다.",false)}catch(_){if(ticket===seq&&account)note("앨범을 불러오지 못했습니다. 새로고침해 주세요.",false)}}
+  refresh.onclick=load;more.onclick=()=>{const total=posts(albumRows).length;limit=limit>=total?PAGE:limit+20;render(albumRows,seq)};
   function shrink(file){return new Promise((resolve,reject)=>{const u=URL.createObjectURL(file),im=new Image();im.onerror=()=>{URL.revokeObjectURL(u);reject(Error("image"))};im.onload=()=>{try{const c=document.createElement("canvas"),k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight));c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b&&b.size<=4194304?resolve(b):reject(Error("size")),"image/jpeg",.82)}catch(e){reject(e)}finally{URL.revokeObjectURL(u)}};im.src=u})}
   async function keyFor(b){const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",await b.arrayBuffer())),x=>x.toString(16).padStart(2,"0")).join("").slice(0,32);return hash.replace(/^(........)(....)(....)(....)(............)$/,"$1-$2-$3-$4-$5")}
   function marker(k){return "latte-album-shared:"+k}
   function mark(k){try{localStorage.setItem(marker(k),"1")}catch(_){}}
   function marked(k){try{return localStorage.getItem(marker(k))==="1"}catch(_){return false}}
+  /* 같은 사진이 이미 있으면 그 경로. 함께 올린 사진은 이름 끝자리가 순서라서 끝자리만 다른 이름도 찾는다. */
+  async function findPrior(uid,key){const r=await client.from(table).select("object_path").in("object_path",[..."0123456789abcdef"].map(c=>uid+"/"+key.slice(0,-1)+c+".jpg")).limit(1);if(r.error)throw r.error;return r.data?.[0]?.object_path||null}
+  /* 한 게시물로 함께 등록: 파일을 모두 올린 뒤 한 번에 저장한다. 중간에 실패하면 올린 파일을 지워 일부만 남지 않게 한다. */
+  async function publishTogether(items,uid,onProgress){
+    const fresh=[],keys=new Set(),drop=()=>fresh.length?client.storage.from(bucket).remove(fresh.map(x=>x.path)).catch(()=>{}):null;
+    try{
+      for(let i=0;i<items.length;i++){
+        if(account?.id!==uid||!approved)throw Error("permission");
+        const {file,meta}=items[i],key=await keyFor(file);if(keys.has(key))continue;keys.add(key);
+        if(await findPrior(uid,key)){mark(key);continue}
+        const path=uid+"/"+key.slice(0,-1)+i.toString(16)+".jpg",b=await shrink(file),up=await client.storage.from(bucket).upload(path,b,{contentType:"image/jpeg",upsert:false});
+        if(up.error&&!/exist|duplicate/i.test(up.error.message||""))throw up.error;
+        fresh.push({path,key,meta});onProgress((i+1)+" / "+items.length+"장 올리는 중…")
+      }
+      if(account?.id!==uid||!approved)throw Error("permission")
+    }catch(err){await drop();throw err}
+    if(!fresh.length)return 0;
+    const rec=await client.from(table).insert(fresh.map(x=>({object_path:x.path,caption:String(x.meta.caption||"").slice(0,160),category:x.meta.category,photo_date:x.meta.date})));
+    if(rec.error){const check=await client.from(table).select("id").in("object_path",fresh.map(x=>x.path));if(check.error||!check.data?.length){if(!check.error)await drop();throw rec.error}}
+    fresh.forEach(x=>mark(x.key));return fresh.length
+  }
   async function publishOne(file,meta,uid){
     if(account?.id!==uid||!approved)throw Error("permission");
     const key=await keyFor(file),path=uid+"/"+key+".jpg";
-    const prior=await client.from(table).select("id").eq("object_path",path).maybeSingle();if(prior.error)throw prior.error;
-    if(prior.data){mark(key);return path}
+    const prior=await findPrior(uid,key);if(prior){mark(key);return prior}
     const b=await shrink(file),up=await client.storage.from(bucket).upload(path,b,{contentType:"image/jpeg",upsert:false});
     if(up.error)throw up.error;
     const rec=await client.from(table).insert({object_path:path,caption:String(meta.caption||"").slice(0,160),category:meta.category,photo_date:meta.date});
@@ -1576,10 +1669,10 @@ void main(){
     finally{pushToggle.disabled=false}
   };
   pushTest.onclick=async()=>{pushTest.disabled=true;try{const r=await pushCall({action:"test"});if(!r.sent)pushToggle.hidden=false;pushStatus.textContent=r.sent?"내 기기 "+r.sent+"대로 시험 알림을 보냈습니다.":"알림을 보내지 못했습니다. 알림을 껐다가 다시 켜 주세요."}catch(_){pushStatus.textContent="시험 알림을 보내지 못했습니다. 잠시 후 다시 시도해 주세요."}finally{pushTest.disabled=false}};
-  async function publish(items,onProgress=note){
+  async function publish(items,onProgress=note,together=false){
     if(!approved||!account||busy)throw Error("permission");if(!items.length||items.length>10)throw Error("max");
-    busy=true;const uid=account.id;let done=0;try{for(const item of items){await publishOne(item.file,item.meta,uid);done++;onProgress(done+" / "+items.length+"장 등록 중…")}await load();note(done+"장의 사진을 사진 목록에 등록했습니다.");syncImporter();return done}
-    catch(err){await load();note(done+"장은 등록되었고 나머지는 등록하지 못했습니다. 다시 시도해 주세요.");throw err}
+    busy=true;const uid=account.id;let done=0;try{if(together&&items.length>1){done=await publishTogether(items,uid,onProgress);await load();note(done?done+"장의 사진을 "+(done>1?"한 게시물로 ":"")+"등록했습니다."+(done<items.length?" 이미 있던 사진은 뺐습니다.":""):"이미 등록된 사진입니다.");syncImporter();return done}for(const item of items){await publishOne(item.file,item.meta,uid);done++;onProgress(done+" / "+items.length+"장 등록 중…")}await load();note(done+"장의 사진을 사진 목록에 등록했습니다.");syncImporter();return done}
+    catch(err){await load();note(together&&items.length>1?"사진을 등록하지 못했습니다. 다시 시도해 주세요.":done+"장은 등록되었고 나머지는 등록하지 못했습니다. 다시 시도해 주세요.");throw err}
     finally{busy=false;if(done)pushCall({action:"notify"}).catch(()=>{})}
   }
   upload.addEventListener("submit",async e=>{
@@ -1589,7 +1682,7 @@ void main(){
     if(uploadItems.length!==files.length||uploadItems.some(item=>!item.date||item.date>today())){uploadStatus.textContent="사진마다 올바른 날짜를 확인해 주세요.";return}
     const meta={caption:upload.elements.caption.value.trim(),category:upload.elements.category.value};
     uploadSubmit.disabled=true;uploadClose.disabled=true;uploadStatus.textContent="사진을 준비하고 있습니다…";note("사진을 준비하고 있습니다…");
-    try{await publish(uploadItems.map(item=>({file:item.file,meta:{...meta,date:item.date}})),s=>{uploadStatus.textContent=s;note(s)});closeUpload()}
+    try{await publish(uploadItems.map(item=>({file:item.file,meta:{...meta,date:item.date}})),s=>{uploadStatus.textContent=s;note(s)},true);closeUpload()}
     catch(_){uploadStatus.textContent="등록을 완료하지 못했습니다. 사진을 확인하고 다시 시도해 주세요. 이미 등록된 사진은 중복되지 않습니다."}
     finally{uploadSubmit.disabled=false;uploadClose.disabled=false}
   });
