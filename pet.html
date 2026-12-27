@@ -491,10 +491,6 @@ html[data-gallery-locked] #sharedLogin{position:fixed;inset:0;margin:auto;max-he
 .import-list input{position:absolute;top:9px;left:9px;width:21px;height:21px;min-height:0;accent-color:#5e4477}
 .import-list img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
 .import-list small{overflow-wrap:anywhere}
-#sharedWelcome{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;background:#fffdf8;border:1px solid #e5d4bc;box-shadow:0 8px 30px #29201928;border-radius:16px;padding:14px 45px 14px 17px;width:min(460px,calc(100% - 32px));display:grid;gap:4px;color:#4f3b30}
-#sharedWelcome strong{font-size:17px}
-#sharedWelcome span{font-size:14px;line-height:1.4}
-#sharedWelcome button{position:absolute;right:10px;top:8px;border:0;background:none;color:inherit;font-size:24px;cursor:pointer}
 
 
 .shared-upload-actions{justify-content:flex-end;align-items:flex-start}
@@ -785,7 +781,6 @@ header.wrap nav{justify-content:flex-end;min-width:0}
     <div class="acts"><button class="b soft" type="button" id="sharedImportClose">닫기</button><button class="b" type="submit" id="sharedImportSubmit">선택 사진 등록</button></div>
   </form>
 </dialog>
-<div id="sharedWelcome" role="status" aria-live="polite" hidden><strong>로그인 완료!</strong><span id="sharedWelcomeText">라떼 홈페이지에 오신 것을 환영합니다.</span><button id="sharedWelcomeClose" type="button" aria-label="알림 닫기">×</button></div>
 
 
 <dialog id="legacyRecordsDialog" aria-labelledby="legacyRecordsTitle"><form id="legacyRecordsForm">
@@ -1348,7 +1343,7 @@ void main(){
   "use strict";
   const config={"url":"https://lyisquhratscikvxemjb.supabase.co","key":"sb_publishable_p16UIHNYTVaPiC5xPka1Sw_X4hY9zFa"}, $=id=>document.getElementById(id), root=$("sharedAlbum"), status=$("sharedAlbumStatus"), grid=$("sharedAlbumGrid"), upload=$("sharedUpload"), login=$("sharedLogin"), loginForm=$("sharedLoginForm"), loginStatus=$("sharedLoginStatus"), loginButton=$("sharedLoginButton"), logout=$("sharedLogout"), more=$("sharedMore"), refresh=$("sharedRefresh"), importer=$("sharedImport"), impDialog=$("sharedImportDialog"), impForm=$("sharedImportForm"), impList=$("sharedImportList"), impStatus=$("sharedImportStatus"), impSubmit=$("sharedImportSubmit"), years=$("sharedYears"), badge=$("sharedAdminBadge"), uploadOpen=$("sharedUploadOpen"), uploadDialog=$("sharedUploadDialog"), uploadClose=$("sharedUploadClose"), uploadStatus=$("sharedUploadStatus"), uploadCount=$("sharedUploadCount"), uploadPreview=$("sharedUploadPreview"), uploadSubmit=$("sharedUploadSubmit");
   let previewUrls=[],uploadItems=[],dateSeq=0;
-  let account=null, approved=false, admin=false, localRecords=window.latteLocalRecords||[], PAGE=8, limit=PAGE, albumRows=[], seq=0, authSeq=0, busy=false, selectionYear="전체", cached=new Map(), importUrls=[], candidates=[], drawTurn=0, lastNotice=0, welcomeTimer;
+  let account=null, approved=false, admin=false, localRecords=window.latteLocalRecords||[], PAGE=8, limit=PAGE, albumRows=[], seq=0, authSeq=0, busy=false, selectionYear="전체", cached=new Map(), importUrls=[], candidates=[], drawTurn=0, lastNotice=0;
   const bucket="latte-public-photos", table="latte_shared_photos";
   function node(tag,atts={},label){const e=document.createElement(tag);for(const [k,v] of Object.entries(atts)){if(k in e)e[k]=v;else e.setAttribute(k,v)}if(label!==undefined)e.textContent=label;return e}
   function note(s,sticky=true){status.textContent=s;if(sticky)lastNotice=Date.now()}
@@ -1434,7 +1429,7 @@ void main(){
     card.hidden=!user;headerStatus.textContent="";
   }
   function lock(message){
-    ++authSeq;++seq;account=null;approved=false;admin=false;busy=false;limit=PAGE;albumRows=[];renderHeaderAccount(null);upload.hidden=true;uploadOpen.disabled=true;uploadSubmit.disabled=false;badge.hidden=true;$("pushToggle").hidden=$("pushTest").hidden=true;$("pushStatus").textContent="";recordControl();resetRecords();resetImages();closeUpload();closeImport();$("sharedWelcome").hidden=true;
+    ++authSeq;++seq;account=null;approved=false;admin=false;busy=false;limit=PAGE;albumRows=[];renderHeaderAccount(null);upload.hidden=true;uploadOpen.disabled=true;uploadSubmit.disabled=false;badge.hidden=true;$("pushToggle").hidden=$("pushTest").hidden=true;$("pushStatus").textContent="";recordControl();resetRecords();resetImages();closeUpload();closeImport();
     document.documentElement.setAttribute("data-gallery-locked","");
     for(const d of document.querySelectorAll("dialog[open]")){if(d!==login)d.close()}
     if(!login.open)login.showModal();
@@ -1444,8 +1439,6 @@ void main(){
     renderHeaderAccount(account);document.documentElement.removeAttribute("data-gallery-locked");
     if(login.open)login.close();window.dispatchEvent(new Event("latte:access"));
   }
-  function welcome(){clearTimeout(welcomeTimer);$("sharedWelcomeText").textContent=(admin?"관리자 계정으로 로그인했습니다. ":"라떼 홈페이지에 오신 것을 환영합니다. ")+"이 기기에 로그인 상태가 유지됩니다."; $("sharedWelcome").hidden=false;welcomeTimer=setTimeout(()=>$("sharedWelcome").hidden=true,6500)}
-  $("sharedWelcomeClose").onclick=()=>{$("sharedWelcome").hidden=true;clearTimeout(welcomeTimer)};
   login.addEventListener("cancel",e=>e.preventDefault());
   if(login.open){login.close();login.showModal()}
   if(!window.supabase?.createClient){loginStatus.textContent="로그인 서비스 연결에 실패했습니다. 페이지를 새로고침해 주세요.";loginButton.disabled=true;return}
@@ -1554,7 +1547,7 @@ void main(){
       recordControl();syncImporter();syncLegacy();pushSync();
     }catch(_){if(ticket===authSeq){lock("가족 계정 권한을 확인하지 못했습니다. 잠시 후 다시 로그인해 주세요.");return false}}
     if(ticket!==authSeq)return false;
-    if(announce)welcome();await Promise.all([load(),loadRecords(true)]);updRestore();return true
+    await Promise.all([load(),loadRecords(true)]);updRestore();return true
   }
   function authError(err){const msg=String(err?.message||"");if(/invalid login credentials/i.test(msg))return "이메일 또는 비밀번호가 올바르지 않습니다.";if(/email not confirmed/i.test(msg))return "이메일 인증을 완료해 주세요.";if(/rate limit/i.test(msg))return "잠시 후 다시 로그인해 주세요.";return "로그인할 수 없습니다. 네트워크를 확인하고 다시 시도해 주세요."}
   let signingIn=false;
