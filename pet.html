@@ -527,10 +527,7 @@ html[data-gallery-locked] #sharedLogin{position:fixed;inset:0;margin:auto;max-he
 .slides-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
 .slides-track::-webkit-scrollbar{display:none}
 .slides-track>*{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;border-radius:0}
-.slides-count{position:absolute;top:10px;right:10px;padding:3px 11px;border-radius:99px;background:rgba(48,30,66,.72);color:#fff;font:400 14px/1.5 var(--body);pointer-events:none}
-.slides-dots{position:absolute;inset:auto 0 10px;display:flex;justify-content:center;gap:5px;pointer-events:none}
-.slides-dots i{width:7px;height:7px;border-radius:50%;background:#fff;opacity:.5;box-shadow:0 0 3px rgba(48,30,66,.6)}
-.slides-dots i.on{opacity:1;transform:scale(1.25)}
+.slides-many,.shot[data-many]::after{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 2h11a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3h-1V9a3 3 0 0 0-3-3H5V5a3 3 0 0 1 3-3z' fill='%23fff'/%3E%3Crect x='2' y='8' width='14' height='14' rx='3' fill='%23fff'/%3E%3C/svg%3E") center/20px no-repeat rgba(48,30,66,.55);pointer-events:none}
 .slides-go{position:absolute;top:50%;width:40px;height:40px;margin-top:-20px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.9);color:var(--ink);font:400 24px/38px var(--body);text-align:center;cursor:pointer;box-shadow:0 2px 8px rgba(48,30,66,.3)}
 .slides-go.prev{left:10px}.slides-go.next{right:10px}
 .slides-go:disabled{visibility:hidden}
@@ -539,8 +536,8 @@ html[data-gallery-locked] #sharedLogin{position:fixed;inset:0;margin:auto;max-he
 .pics .slides .shot{width:100%}
 .shared-gallery-grid .slides{border-radius:0}
 .shared-gallery-grid .slides-go{width:32px;height:32px;margin-top:-16px;font-size:20px;line-height:30px}
-.shot[data-n]{position:relative}
-.shot[data-n]::after{content:attr(data-n);position:absolute;top:6px;right:6px;padding:1px 8px;border-radius:99px;background:rgba(48,30,66,.72);color:#fff;font:400 13px/1.5 var(--body)}
+.shot[data-many]{position:relative}
+.shot[data-many]::after{content:"";top:5px;right:5px;width:26px;height:26px;background-size:16px}
 #big .slides{width:min(92vw,1000px);max-width:100%;margin:auto}
 #big .slides-track>*{display:grid;place-items:center}
 #big .slides img{max-height:calc(100dvh - 220px);margin:auto}
@@ -850,18 +847,18 @@ header.wrap nav{justify-content:flex-end;min-width:0}
 var seen=new Map(),calm=matchMedia("(prefers-reduced-motion:reduce)");
 function mk(t,c,x){var e=document.createElement(t);e.className=c;if(x)e.textContent=x;return e}
 window.latteSlides=function(items,o){
-  o=o||{};var n=items.length,box=mk("div","slides"),track=mk("div","slides-track"),count=mk("span","slides-count"),dots=mk("div","slides-dots"),prev=mk("button","slides-go prev","‹"),next=mk("button","slides-go next","›");
+  o=o||{};var n=items.length,box=mk("div","slides"),track=mk("div","slides-track"),many=mk("span","slides-many"),prev=mk("button","slides-go prev","‹"),next=mk("button","slides-go next","›");
   var at=Math.max(0,Math.min(n-1,o.start!=null?o.start:seen.get(o.key)||0)),ready=false;
-  box.setAttribute("role","group");box.setAttribute("aria-label","사진 "+n+"장, 옆으로 넘겨 보기");dots.setAttribute("aria-hidden","true");
+  box.setAttribute("role","group");box.setAttribute("aria-label","사진 "+n+"장, 옆으로 넘겨 보기");many.setAttribute("aria-hidden","true");
   prev.type=next.type="button";prev.setAttribute("aria-label","이전 사진");next.setAttribute("aria-label","다음 사진");
-  items.forEach(function(x){track.append(x);dots.append(document.createElement("i"))});
-  function paint(){count.textContent=(at+1)+"/"+n;[].forEach.call(dots.children,function(d,i){d.className=i===at?"on":""});prev.disabled=at===0;next.disabled=at===n-1;if(o.key)seen.set(o.key,at);if(o.onchange)o.onchange(at)}
+  items.forEach(function(x){track.append(x)});
+  function paint(){box.dataset.at=at;prev.disabled=at===0;next.disabled=at===n-1;if(o.key)seen.set(o.key,at);if(o.onchange)o.onchange(at)}
   box.go=function(i,quick){i=Math.max(0,Math.min(n-1,i));track.scrollTo({left:i*track.clientWidth,behavior:quick||calm.matches?"instant":"smooth"})};
   box.step=function(d){box.go(at+d)};
   prev.onclick=function(e){e.stopPropagation();box.step(-1)};next.onclick=function(e){e.stopPropagation();box.step(1)};
   track.addEventListener("scroll",function(){if(!ready||!track.clientWidth)return;var i=Math.max(0,Math.min(n-1,Math.round(track.scrollLeft/track.clientWidth)));if(i!==at){at=i;paint()}},{passive:true});
   new ResizeObserver(function(){if(!track.clientWidth){ready=false;return}ready=false;box.go(at,true);requestAnimationFrame(function(){ready=true})}).observe(track);
-  box.append(track,count,dots,prev,next);paint();return box};
+  box.append(track,many,prev,next);paint();return box};
 /* 크게 보기. list=[{img:function(){그림 요소},text}] */
 window.latteBig=function(list,i){
   var d=document.getElementById("big"),one=d.querySelector(":scope>img"),p=d.querySelector("p"),old=d.querySelector(".slides");if(old)old.remove();
@@ -932,8 +929,8 @@ function shot(b,t,r){return el("button",{type:"button",className:"shot",onclick:
   latteBig(l.map(function(p){return{img:function(){return pic(p,t)},text:s}}),l.indexOf(b))}},pic(b,t))}
 /* 한 기록의 사진 전부: 한 장이면 그대로, 여러 장이면 넘겨 보기 */
 function shotsOf(r,where){var l=r.photos.map(function(p){return shot(p,name(r),r)});return l.length<2?l[0]||null:latteSlides(l,{key:where+(r.id||r.date+r.title)})}
-/* 작은 대표 사진: 여러 장이면 장수를 표시 */
-function thumb(r,t){var b=shot(r.photos[0],t,r);if(r.photos.length>1)b.dataset.n=r.photos.length+"장";return b}
+/* 작은 대표 사진: 여러 장이면 숫자 없이 겹친 사진 아이콘만 표시(2026-12-27 사용자 요청) */
+function thumb(r,t){var b=shot(r.photos[0],t,r);if(r.photos.length>1)b.dataset.many="";return b}
 function fix(r){if(r.album||!canEdit(r))return null;return el("button",{type:"button",className:"edit",textContent:"고치기","aria-label":name(r)+" 고치기",onclick:function(){form(r)}})}
 
 /* 화면 */
@@ -1597,8 +1594,8 @@ void main(){
       const fetchAt=i=>{if(!list[i]||asked.has(i))return;asked.add(i);const img=cells[i].firstChild;photoBlob(list[i].object_path).then(u=>{if(turn===drawTurn&&account)img.src=u}).catch(()=>{broken=true;img.alt="사진을 불러오지 못했습니다. 새로고침해 주세요."})};
       const del=node("button",{type:"button",className:"edit"});
       const show=i=>{now=i;const row=list[i];title.textContent=row.caption||"라떼 사진";when.textContent=row.photo_date+" · "+row.category;fetchAt(i);fetchAt(i+1);
-        del.hidden=!(account&&(admin||account.id===row.owner_id));del.textContent=(admin&&account?.id!==row.owner_id?"관리자 삭제":"내 사진 삭제")+(n>1?" ("+(i+1)+"/"+n+")":"")};
-      del.onclick=async()=>{const row=list[now];if(busy||!confirm((n>1?"지금 보이는 "+(now+1)+"번째 사진 한 장을":"이 사진을")+" 모든 가족의 앨범에서 삭제하시겠습니까? 삭제하면 복구하기 어렵습니다."))return;busy=true;del.disabled=true;try{const a=await client.storage.from(bucket).remove([row.object_path]);if(a.error)throw a.error;const b=await client.from(table).delete().eq("id",row.id).select("id");if(b.error||!b.data?.length)throw b.error||Error("delete denied");if(cached.has(row.object_path)){URL.revokeObjectURL(cached.get(row.object_path));cached.delete(row.object_path)}await load();note("사진을 삭제했습니다.")}catch(_){note("사진 삭제에 실패했습니다. 관리자에게 문의해 주세요.");del.disabled=false}finally{busy=false}};
+        del.hidden=!(account&&(admin||account.id===row.owner_id));del.textContent=(admin&&account?.id!==row.owner_id?"관리자 삭제":"내 사진 삭제")};
+      del.onclick=async()=>{const row=list[now];if(busy||!confirm((n>1?"지금 보이는 사진 한 장을":"이 사진을")+" 모든 가족의 앨범에서 삭제하시겠습니까? 삭제하면 복구하기 어렵습니다."))return;busy=true;del.disabled=true;try{const a=await client.storage.from(bucket).remove([row.object_path]);if(a.error)throw a.error;const b=await client.from(table).delete().eq("id",row.id).select("id");if(b.error||!b.data?.length)throw b.error||Error("delete denied");if(cached.has(row.object_path)){URL.revokeObjectURL(cached.get(row.object_path));cached.delete(row.object_path)}await load();note("사진을 삭제했습니다.")}catch(_){note("사진 삭제에 실패했습니다. 관리자에게 문의해 주세요.");del.disabled=false}finally{busy=false}};
       info.append(title,when,del);
       if(n>1)li.append(latteSlides(cells,{key:"album:"+post.key,onchange:show}),info);else{show(0);li.append(cells[0],info)}
       grid.append(li);
