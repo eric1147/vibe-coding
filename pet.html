@@ -542,6 +542,35 @@ html[data-gallery-locked] #sharedLogin{position:fixed;inset:0;margin:auto;max-he
 #big .slides{width:min(92vw,1000px);max-width:100%;margin:auto}
 #big .slides-track>*{display:grid;place-items:center}
 #big .slides img{max-height:calc(100dvh - 220px);margin:auto}
+
+/* 산책 측정과 경로 */
+.route-map{position:relative;background:#e4efe6;overflow:hidden}
+.route-map svg{display:block;width:100%;height:100%}
+.route-map a{position:absolute;right:0;bottom:0;padding:1px 6px;background:rgba(255,255,255,.8);color:#333;font:400 11px/1.5 var(--body);text-decoration:none}
+#track{width:min(560px,100%);max-width:100%;height:100dvh;max-height:100dvh;background:#2b1c3b;color:#fff;overflow:auto}
+#track[open]{display:flex;flex-direction:column}
+.track-map{flex:1 1 260px;min-height:180px;background:#3a2850}
+.track-map .route-map{height:100%}
+.track-map svg{position:absolute;inset:0}
+.track-body{padding:20px 20px calc(24px + env(safe-area-inset-bottom));text-align:center}
+.track-nums{display:grid;grid-template-columns:1fr 1fr;gap:10px;font:400 16px/1.4 var(--body)}
+.track-nums b{display:block;font:400 clamp(42px,14vw,68px)/1.1 var(--display);font-variant-numeric:tabular-nums}
+#trackHint{margin-top:10px;min-height:3em;font-size:15px;line-height:1.5;color:#dccdf0}
+.track-acts{display:none;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:12px}
+#track[data-view=live] [data-when=live],#track[data-view=paused] [data-when=paused],#track[data-view=ask] [data-when=ask],#track[data-view=failed] [data-when=failed],#track[data-view=saved] [data-when=saved]{display:flex}
+#track .end{background:#e0457b;color:#fff}
+#track .edit{width:100%;color:#dccdf0}
+#trackUnlock{display:none;position:absolute;inset:0;align-items:flex-end;justify-content:center;padding:0 20px calc(46px + env(safe-area-inset-bottom));border:0;background:rgba(20,10,30,.25);color:#fff;font:400 20px/1.4 var(--display);cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+#track[data-locked] #trackUnlock{display:flex}
+#track[data-locked] .track-acts{visibility:hidden}
+#trackUnlock.on{background:rgba(224,69,123,.35)}
+#routeView{width:min(680px,calc(100% - 24px));padding:22px;border-radius:30px;background:#fff}
+#routeView h2{font-size:clamp(24px,5vw,32px)}
+#routeView .route-map{margin:14px 0;border-radius:20px;aspect-ratio:640/440}
+.route-thumb{padding:0;border:0;cursor:pointer;overflow:hidden;width:110px;height:84px;border-radius:20px;background:var(--mint)}
+.route-thumb .route-map{height:100%;background:none}
+.route-open{display:block}
+@media(max-width:760px){.route-thumb{width:84px}}
 </style>
 <style>
 header.wrap{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,auto);column-gap:clamp(14px,3vw,36px);align-items:center}
@@ -720,7 +749,7 @@ header.wrap nav{justify-content:flex-end;min-width:0}
 </div></section>
 
 <section id="walk"><div class="wrap rise">
-  <div class="top2"><div><div class="latte-heading"><h2>산책</h2><span class="latte-motion latte-motion--winter" data-holiday-only hidden><picture data-holiday-pose="snowman"><source media="(prefers-reduced-motion: reduce)"><img alt="눈덩이를 굴려 눈사람을 만드는 라떼" loading="lazy" decoding="async"></picture></span></div><p class="sub" id="walkMonth"></p></div><button class="b" type="button" data-add="walk">산책 기록하기</button></div>
+  <div class="top2"><div><div class="latte-heading"><h2>산책</h2><span class="latte-motion latte-motion--winter" data-holiday-only hidden><picture data-holiday-pose="snowman"><source media="(prefers-reduced-motion: reduce)"><img alt="눈덩이를 굴려 눈사람을 만드는 라떼" loading="lazy" decoding="async"></picture></span></div><p class="sub" id="walkMonth"></p></div><div class="acts"><button class="b" type="button" id="walkStart">산책 시작</button><button class="b soft" type="button" data-add="walk">직접 기록하기</button></div></div>
   <dl class="total" id="total"></dl>
   <ul class="walks" id="walks"></ul>
   <button class="b soft" type="button" id="moreWalk" hidden>산책 더 보기</button>
@@ -821,6 +850,20 @@ header.wrap nav{justify-content:flex-end;min-width:0}
 </form></dialog>
 <input type="file" id="likeFile" accept="image/*" hidden>
 <dialog id="big" aria-label="사진 크게 보기"><img alt=""><p></p><button class="b soft" type="button">닫기</button></dialog>
+<dialog id="track" aria-label="산책 측정" data-view="live">
+  <div id="trackMap" class="track-map"></div>
+  <div class="track-body">
+    <p class="track-nums"><span><b id="trackTime">00:00</b>시간</span><span><b id="trackKm">0.00</b>km</span></p>
+    <p id="trackHint" role="status"></p>
+    <div class="track-acts" data-when="live"><button class="b soft" type="button" id="trackPause">일시정지</button><button class="b soft" type="button" id="trackLock">화면 잠금</button><button class="b end" type="button" id="trackEnd">산책 끝</button></div>
+    <div class="track-acts" data-when="paused"><button class="b soft" type="button" id="trackGo">다시 걷기</button><button class="b end" type="button" id="trackEnd2">산책 끝</button></div>
+    <div class="track-acts" data-when="ask"><button class="b end" type="button" id="trackSave">저장하고 끝내기</button><button class="b soft" type="button" id="trackBack">계속 산책하기</button><button class="edit" type="button" id="trackDrop">기록 버리기</button></div>
+    <div class="track-acts" data-when="failed"><button class="b end" type="button" id="trackRetry">다시 저장</button></div>
+    <div class="track-acts" data-when="saved"><button class="b soft" type="button" id="trackMore">사진·메모 더하기</button><button class="b end" type="button" id="trackClose">닫기</button></div>
+  </div>
+  <button type="button" id="trackUnlock">🔒 길게 눌러 잠금 풀기</button>
+</dialog>
+<dialog id="routeView" aria-labelledby="routeTitle"><h2 id="routeTitle"></h2><p class="sub"></p><div class="route-slot"></div><div class="acts"><button class="b" type="button">닫기</button></div></dialog>
 <p id="msg" role="status"></p>
 
 <script>
@@ -875,6 +918,44 @@ document.getElementById("big").addEventListener("close",function(){var b=this.qu
 })();
 </script>
 <script>
+/* 산책 경로: 압축 저장(encoded polyline)과 지도 그리기. 지도 그림은 OpenStreetMap에서 받는다. */
+(function(){
+"use strict";
+var NS="http://www.w3.org/2000/svg",W=640;
+function sv(t,o){var e=document.createElementNS(NS,t);Object.keys(o||{}).forEach(function(k){e.setAttribute(k,o[k])});return e}
+function num(v){v=v<0?~(v<<1):v<<1;var s="";while(v>=32){s+=String.fromCharCode((32|v&31)+63);v>>=5}return s+String.fromCharCode(v+63)}
+function enc(seg){var a=0,b=0;return seg.map(function(p){var x=Math.round(p[0]*1e5),y=Math.round(p[1]*1e5),s=num(x-a)+num(y-b);a=x;b=y;return s}).join("")}
+function dec(s){var i=0,a=0,b=0,o=[];function n(){var r=0,k=0,c;do{c=s.charCodeAt(i++)-63;r|=(c&31)<<k;k+=5}while(c>=32&&i<s.length);return r&1?~(r>>1):r>>1}while(i<s.length){a+=n();b+=n();o.push([a/1e5,b/1e5])}return o}
+function meters(a,b){var r=Math.PI/180,x=(b[1]-a[1])*r*Math.cos((a[0]+b[0])/2*r),y=(b[0]-a[0])*r;return Math.sqrt(x*x+y*y)*6371008.8}
+/* 모양을 유지하면서 점을 줄인다(Douglas–Peucker, 단위 m) */
+function thin(p,tol){if(p.length<3)return p;var keep=[0,p.length-1],st=[[0,p.length-1]],k=Math.cos(p[0][0]*Math.PI/180);
+  while(st.length){var q=st.pop(),a=p[q[0]],b=p[q[1]],best=0,at=0,dx=(b[1]-a[1])*k,dy=b[0]-a[0],l=dx*dx+dy*dy;
+    for(var i=q[0]+1;i<q[1];i++){var px=(p[i][1]-a[1])*k,py=p[i][0]-a[0],t=l?Math.max(0,Math.min(1,(px*dx+py*dy)/l)):0,d=Math.hypot(px-t*dx,py-t*dy)*111195;if(d>best){best=d;at=i}}
+    if(best>tol){keep.push(at);st.push([q[0],at],[at,q[1]])}}
+  return keep.sort(function(x,y){return x-y}).map(function(i){return p[i]})}
+function pack(segs){segs=segs.filter(function(s){return s.length>1}).slice(0,40);for(var t=2;t<2000;t*=1.6){var o=segs.map(function(s){return enc(thin(s,t))});if(o.join("").length<=6500)return o}return []}
+function clean(r){return Array.isArray(r)&&r.length&&r.length<=40&&r.every(function(s){return typeof s==="string"&&/^[?-~]+$/.test(s)})&&r.join("").length<=6500?r.slice():null}
+function unpack(r){return clean(r)?r.map(dec).filter(function(s){return s.length&&s.every(function(p){return Math.abs(p[0])<=85&&Math.abs(p[1])<=180})}):[]}
+function xy(p,z){var n=256*Math.pow(2,z),s=Math.sin(p[0]*Math.PI/180);return [(p[1]+180)/360*n,(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n]}
+/* o.tiles: 지도 바탕, o.follow: 지금 위치를 가운데로 */
+function map(o){o=o||{};var box=document.createElement("div"),svg=sv("svg",{viewBox:"0 0 640 440",role:"img","aria-label":"산책 경로"}),gt=sv("g"),gl=sv("g"),tiles=new Map();box.className="route-map";svg.append(gt,gl);box.append(svg);
+  if(o.tiles){var c=document.createElement("a");c.href="https://www.openstreetmap.org/copyright";c.target="_blank";c.rel="noopener";c.textContent="© OpenStreetMap";box.append(c)}
+  box.update=function(segs){var all=[].concat.apply([],segs);gl.replaceChildren();if(!all.length)return;
+    var H=box.clientWidth?Math.round(W*box.clientHeight/box.clientWidth):440;svg.setAttribute("viewBox","0 0 "+W+" "+H);   /* 놓인 칸의 비율에 맞춘다 */
+    var z=16,m,ox,oy;
+    if(o.follow){m=xy(all[all.length-1],z);ox=m[0]-W/2;oy=m[1]-H/2}
+    else{for(z=o.tiles?17:22;z>2;z--){var X=[],Y=[];all.forEach(function(p){var q=xy(p,z);X.push(q[0]);Y.push(q[1])});var a=X.reduce(function(x,y){return Math.min(x,y)}),b=X.reduce(function(x,y){return Math.max(x,y)}),d=Y.reduce(function(x,y){return Math.min(x,y)}),e=Y.reduce(function(x,y){return Math.max(x,y)});ox=(a+b)/2-W/2;oy=(d+e)/2-H/2;if(b-a<=W-90&&e-d<=H-90)break}}
+    if(o.tiles){var want=new Set();for(var tx=Math.floor(ox/256);tx*256<ox+W;tx++)for(var ty=Math.floor(oy/256);ty*256<oy+H;ty++){var n=Math.pow(2,z);if(ty<0||ty>=n)continue;var u="https://tile.openstreetmap.org/"+z+"/"+((tx%n)+n)%n+"/"+ty+".png",t=tiles.get(u);want.add(u);if(!t){t=sv("image",{href:u,width:256.5,height:256.5});t.addEventListener("error",function(){this.style.display="none"});tiles.set(u,t);gt.append(t)}t.setAttribute("x",tx*256-ox);t.setAttribute("y",ty*256-oy)}
+      tiles.forEach(function(t,u){if(!want.has(u)){t.remove();tiles.delete(u)}})}
+    segs.forEach(function(s){if(s.length<2)return;var d="M"+s.map(function(p){var q=xy(p,z);return (q[0]-ox).toFixed(1)+" "+(q[1]-oy).toFixed(1)}).join("L"),w=o.small?22:8;gl.append(sv("path",{d:d,fill:"none",stroke:"#fff","stroke-width":w+(o.small?10:6),"stroke-linejoin":"round","stroke-linecap":"round"}),sv("path",{d:d,fill:"none",stroke:"#e0457b","stroke-width":w,"stroke-linejoin":"round","stroke-linecap":"round"}))});
+    if(!o.small)[[all[0],"#2f9e5f"],[all[all.length-1],"#46305c"]].forEach(function(k){var q=xy(k[0],z);gl.append(sv("circle",{cx:q[0]-ox,cy:q[1]-oy,r:11,fill:k[1],stroke:"#fff","stroke-width":4}))})};
+  return box}
+function open(r,title,facts){var d=document.getElementById("routeView"),m=map({tiles:true});d.querySelector("h2").textContent=title;d.querySelector(".sub").textContent=facts;d.querySelector(".route-slot").replaceChildren(m);d.showModal();m.update(unpack(r))}
+document.querySelector("#routeView .b").onclick=function(){document.getElementById("routeView").close()};
+window.latteRoute={pack:pack,clean:clean,unpack:unpack,meters:meters,map:map,open:open};
+})();
+</script>
+<script>
 /* 추억 기록. 기록 하나 = {id,date,time,type,tag,title,memo,place,min,km,photos:[Blob],at} */
 (function(){
 "use strict";
@@ -916,7 +997,7 @@ function remove(r){return window.latteSharedRecords?.remove(r)||Promise.reject(n
 function saveError(){return "서버에 저장하지 못했습니다. 로그인 상태와 인터넷 연결을 확인한 뒤 다시 시도해 주세요."}
 function send(f,r,err,dialog,message){var b=f.querySelector('button[type="submit"]');if(b.disabled)return;b.disabled=true;$(err).textContent="가족 기록에 저장하는 중…";return share(r).then(function(){$(dialog).close();say(message)},function(){$(err).textContent=saveError()}).finally(function(){b.disabled=false})}
 function latest(id){return all.filter(function(r){return r.id===id}).sort(function(a,b){return b.at-a.at})[0]}
-window.latteMemoryView={album:function(rows,api){
+window.latteMemoryView={edit:function(id){var r=latest(id);if(r)form(r)},album:function(rows,api){
   var s=ymd(new Date())+JSON.stringify(rows.map(function(x){return [x.object_path,x.photo_date,x.caption]})),old=[...gone].sort().join();
   shotApi=api||null;if(!api)shotWait.clear();listed=api&&rows.length<1000?new Set(rows.map(function(x){return x.object_path})):null;gone=new Set();
   if(listed)all.forEach(function(r){(raws.get(r)||[]).forEach(function(p){if(p.path&&!listed.has(p.path))gone.add(p.path)})});
@@ -934,6 +1015,10 @@ function shot(b,t,r){return el("button",{type:"button",className:"shot",onclick:
   latteBig(l.map(function(p){return{img:function(){return pic(p,t)},text:s}}),l.indexOf(b))}},pic(b,t))}
 /* 한 기록의 사진 전부: 한 장이면 그대로, 여러 장이면 넘겨 보기 */
 function shotsOf(r,where){var l=r.photos.map(function(p){return shot(p,name(r),r)});return l.length<2?l[0]||null:latteSlides(l,{key:where+(r.id||r.date+r.title)})}
+/* 측정한 산책의 경로 보기 */
+function routeOpen(r){latteRoute.open(r.route,name(r),[ko(r.date,true),r.time,facts(r)].filter(Boolean).join(" · "))}
+function routeBtn(r){return r.route?el("button",{type:"button",className:"edit route-open",textContent:"경로 보기",onclick:function(){routeOpen(r)}}):null}
+function routeThumb(r){var m=latteRoute.map({small:true});m.update(latteRoute.unpack(r.route));return el("button",{type:"button",className:"route-thumb","aria-label":name(r)+" 경로 보기",onclick:function(){routeOpen(r)}},m)}
 /* 작은 대표 사진: 여러 장이면 숫자 없이 겹친 사진 아이콘만 표시(2026-12-27 사용자 요청) */
 function thumb(r,t){var b=shot(r.photos[0],t,r);if(r.photos.length>1)b.dataset.many="";return b}
 function fix(r){if(r.album||!canEdit(r))return null;return el("button",{type:"button",className:"edit",textContent:"고치기","aria-label":name(r)+" 고치기",onclick:function(){form(r)}})}
@@ -943,7 +1028,7 @@ function draw(){today=ymd(new Date());daily();weekly();found();walks();likes();s
 function daily(){$("todayDate").textContent=ko(today,true);var l=dayAll(today),b=$("todayBox");
   if(!l.length){b.replaceChildren(el("p",{className:"none",textContent:"아직 오늘 모습이 없어요. 지금 라떼는 뭐 하고 있나요?"}));return}
   b.replaceChildren(el("ul",{className:"moments"}));l.forEach(function(r){
-    b.firstChild.append(el("li",{},shotsOf(r,"day:"),el("h3",{textContent:name(r)}),el("p",{textContent:[r.time,facts(r),r.memo].filter(Boolean).join("\n")}),fix(r)))})}
+    b.firstChild.append(el("li",{},shotsOf(r,"day:"),el("h3",{textContent:name(r)}),el("p",{textContent:[r.time,facts(r),r.memo].filter(Boolean).join("\n")}),routeBtn(r),fix(r)))})}
 function weekly(){var d=day(today);d.setDate(d.getDate()-(d.getDay()+6)%7+off*7);var n=0,w=0,m=0,c=0,u=$("week");u.replaceChildren();var a=ymd(d);
   for(var i=0;i<7;i++){(function(s){var l=dayAll(s),p=cover(on(s))||cover(l);n+=l.reduce(function(x,r){return x+r.photos.length},0);if(l.length)c++;l.forEach(function(r){if(r.type==="walk"){w++;m+=+r.min||0}});
     var b=el("button",{type:"button",disabled:s>today&&!l.length,onclick:function(){l.length?pick(s):form(null,"daily",s)}},p?pic(p,""):el("i",{textContent:l.length?"글":s>today?"":"+"}),el("b",{textContent:W[day(s).getDay()]+"요일"}),el("small",{textContent:(day(s).getMonth()+1)+"월 "+day(s).getDate()+"일"+(l.length?" · "+l.length+"개":"")}));
@@ -962,13 +1047,13 @@ function found(){var q=$("q").value.trim().toLowerCase(),y=$("ym"),v=y.value,ms=
   one()}
 function one(){var o=$("one"),l=sel?dayAll(sel):[];o.hidden=!l.length;if(!l.length){sel="";return}
   var u=el("ol",{className:"line"});l.forEach(function(r){var g=el("div",{className:"pics"});if(r.photos.length)g.append(shotsOf(r,"one:"));
-    u.append(el("li",{},r.time?el("time",{textContent:r.time}):null,el("h4",{textContent:name(r)+(r.type==="special"&&r.title?" ("+r.tag+")":"")}),el("p",{textContent:[facts(r),r.memo].filter(Boolean).join("\n")}),r.photos.length?g:null,fix(r)))});
+    u.append(el("li",{},r.time?el("time",{textContent:r.time}):null,el("h4",{textContent:name(r)+(r.type==="special"&&r.title?" ("+r.tag+")":"")}),el("p",{textContent:[facts(r),r.memo].filter(Boolean).join("\n")}),r.photos.length?g:null,routeBtn(r),fix(r)))});
   o.replaceChildren(el("h3",{textContent:ko(sel,true)}),u)}
 function pick(s){sel=s;found();$("one").scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}
 function walks(){var a=recs.filter(function(r){return r.type==="walk"}).reverse(),m=a.filter(function(r){return r.date.slice(0,7)===today.slice(0,7)}),sum=function(k){return m.reduce(function(x,r){return x+(+r[k]||0)},0)},t=sum("min");
   $("walkMonth").textContent=+today.slice(5,7)+"월에 함께 걸은 기록";$("total").replaceChildren();
   [["횟수",m.length+"번"],["시간",t>=60?Math.floor(t/60)+"시간"+(t%60?" "+t%60+"분":""):t+"분"],["거리",Math.round(sum("km")*10)/10+"km"]].forEach(function(x){$("total").append(el("div",{},el("dt",{textContent:x[0]}),el("dd",{textContent:x[1]})))});
-  var u=$("walks");u.replaceChildren();a.slice(0,walkN).forEach(function(r){u.append(el("li",{},r.photos[0]?thumb(r,name(r)):el("i",{}),el("div",{},el("h3",{textContent:name(r)}),el("p",{textContent:[[ko(r.date),r.time,facts(r)].filter(Boolean).join(" · "),r.memo].filter(Boolean).join("\n")})),fix(r)))});
+  var u=$("walks");u.replaceChildren();a.slice(0,walkN).forEach(function(r){u.append(el("li",{},r.photos[0]?thumb(r,name(r)):r.route?routeThumb(r):el("i",{}),el("div",{},el("h3",{textContent:name(r)}),el("p",{textContent:[[ko(r.date),r.time,facts(r)].filter(Boolean).join(" · "),r.memo].filter(Boolean).join("\n")}),routeBtn(r)),fix(r)))});
   if(!a.length)u.append(el("li",{className:"none",style:"display:block",textContent:"아직 산책 기록이 없어요."}));$("moreWalk").hidden=a.length<=walkN}
 
 /* 함께한 날 · 연대기 · 앨범 · 편지 · 좋아하는 것 사진 */
@@ -1013,7 +1098,7 @@ F.addEventListener("submit",function(e){e.preventDefault();busy.then(function(){
   if(!E.date.value){$("err").textContent="날짜를 골라 주세요.";return}
   if(E.date.value>ymd(new Date())){$("err").textContent="아직 오지 않은 날은 남길 수 없어요.";return}
   if(!pics.length&&!v("title")&&!v("memo")&&!(t==="walk"&&(v("place")||v("min")||v("km")))){$("err").textContent="사진이나 글을 하나 이상 넣어 주세요.";return}
-  var w=t==="walk",r={id:draftId,owner_id:edit?.owner_id,date:E.date.value,time:E.time.value,type:t,tag:t==="special"?E.tag.value:"",title:v("title"),memo:v("memo"),place:w?v("place"):"",min:w?Math.max(0,+v("min")||0):0,km:w?Math.max(0,+v("km")||0):0,photos:pics.concat(lost(edit).slice(0,Math.max(0,10-pics.length))),at:Date.now()};
+  var w=t==="walk",r={id:draftId,owner_id:edit?.owner_id,date:E.date.value,time:E.time.value,type:t,tag:t==="special"?E.tag.value:"",title:v("title"),memo:v("memo"),place:w?v("place"):"",min:w?Math.max(0,+v("min")||0):0,km:w?Math.max(0,+v("km")||0):0,route:w&&edit?edit.route:null,photos:pics.concat(lost(edit).slice(0,Math.max(0,10-pics.length))),at:Date.now()};
   if(r.photos.length>10){$("err").textContent="기록 하나에 최대 10장까지 등록할 수 있습니다.";return}
   return send(F,r,"err","form","라떼의 추억을 가족에게 공유했어요")})});
 $("fNo").onclick=function(){$("form").close()};
@@ -1337,6 +1422,65 @@ void main(){
 })();
 </script>
 
+<script>
+/* 산책 측정: 시작하면 시간과 거리를 재고, 끝내면 경로와 함께 저장한다(2026-12-27 사용자 요청).
+   웹은 화면이 꺼지면 위치를 받지 못하므로 화면을 켜 두게 하고, 끊긴 구간은 직선으로 잇는다. 진행 중 기록은 이 기기에 계속 저장해 새로고침해도 이어진다. */
+(function(){
+"use strict";
+var KEY="latte-walk-live",$=function(id){return document.getElementById(id)},R=window.latteRoute,D=$("track"),T=null,watch=null,wake=null,timer=0,map=null,drawn=0,ask=0,bad=0,sending=false;
+function api(){return window.latteSharedRecords}
+function store(){try{if(T)localStorage.setItem(KEY,JSON.stringify(T));else localStorage.removeItem(KEY)}catch(_){}}
+function read(){try{var t=JSON.parse(localStorage.getItem(KEY));return t&&t.id&&t.start>0&&Array.isArray(t.segs)?t:null}catch(_){return null}}
+function ms(){return Math.max(0,(T.end||T.pausedAt||Date.now())-T.start-T.off)}
+function clock(m){var s=Math.floor(m/1000),h=Math.floor(s/3600),p=function(x){return ("0"+x).slice(-2)};return (h?h+":":"")+p(Math.floor(s/60)%60)+":"+p(s%60)}
+function hint(t){$("trackHint").textContent=t}
+function view(v){D.dataset.view=v}
+function paint(force){if(!T)return;$("trackTime").textContent=clock(ms());$("trackKm").textContent=(T.m/1000).toFixed(2);
+  if(force||Date.now()-drawn>3000){drawn=Date.now();map.update(T.segs)}}
+function tick(){if(!T||T.end)return;paint();if(!T.pausedAt&&Date.now()-T.seen>10000){T.seen=Date.now();store()}}
+function screenOn(){if(!T||T.end||T.pausedAt||document.hidden||!navigator.wakeLock||wake&&!wake.released)return;navigator.wakeLock.request("screen").then(function(w){if(!T||T.end){w.release();return}wake=w},function(){})}
+function listen(){hush();bad=0;watch=navigator.geolocation.watchPosition(got,fail,{enableHighAccuracy:true,maximumAge:0,timeout:30000})}
+function hush(){if(watch!==null){navigator.geolocation.clearWatch(watch);watch=null}}
+function got(p){if(!T||T.end||T.pausedAt)return;var c=p.coords,now=Date.now(),q=[+c.latitude.toFixed(6),+c.longitude.toFixed(6),now];
+  if(c.accuracy>35){hint("GPS 신호가 약합니다. 하늘이 보이는 곳에서 잠시 기다려 주세요.");return}
+  hint("화면을 켜 둔 채 걸어 주세요. 화면이 꺼지면 그동안의 길은 직선으로 이어집니다.");
+  var s=T.segs[T.segs.length-1],l=s[s.length-1];
+  if(l){var d=R.meters(l,q),dt=Math.max(.5,(now-l[2])/1000);
+    if(d/dt>9){if(++bad<4)return;s=[];T.segs.push(s)}         /* 갑자기 튄 위치는 버리고, 계속되면 새 구간으로 */
+    else if(d<Math.max(5,c.accuracy*.5)){bad=0;return}          /* 서 있을 때 흔들리는 위치는 거리로 세지 않음 */
+    else T.m+=d}
+  bad=0;s.push(q);T.seen=now;store();paint(s.length<4)}
+function fail(e){if(!T||T.end)return;if(e.code===1){if(!T.segs.some(function(s){return s.length})){stop();T=null;store();D.close();alert("위치 사용이 허용되지 않아 산책을 측정할 수 없습니다.\n아이폰: 설정 > 개인정보 보호 및 보안 > 위치 서비스에서 라떼(또는 Safari)를 허용해 주세요.")}else hint("위치 사용이 꺼져 거리를 재지 못하고 있습니다. 시간은 계속 잽니다.")}
+  else hint("GPS 신호를 찾는 중입니다. 시간은 계속 잽니다.")}
+function stop(){hush();clearInterval(timer);if(wake){wake.release().catch(function(){});wake=null}}
+function run(){map=R.map({tiles:true,follow:true});$("trackMap").replaceChildren(map);view(T.pausedAt?"paused":"live");D.removeAttribute("data-locked");if(!D.open)D.showModal();clearInterval(timer);timer=setInterval(tick,1000);if(!T.pausedAt){listen();screenOn()}paint(true)}
+function start(){if(T&&!T.end){run();return}if(!navigator.geolocation){alert("이 브라우저는 위치 측정을 지원하지 않습니다.");return}if(!api()||!api().uid()){alert("로그인한 뒤 이용해 주세요.");return}
+  var n=Date.now();T={id:crypto.randomUUID?crypto.randomUUID():n.toString(36)+Math.random().toString(36).slice(2),owner:api().uid(),start:n,off:0,pausedAt:0,end:0,m:0,segs:[[]],seen:n};store();hint("GPS 신호를 찾는 중입니다…");run()}
+function pause(){if(!T||T.pausedAt)return;T.pausedAt=Date.now();hush();if(wake){wake.release().catch(function(){});wake=null}store();view("paused");paint(true)}
+function go(){if(!T||!T.pausedAt)return;T.off+=Date.now()-T.pausedAt;T.pausedAt=0;T.seen=Date.now();if(T.segs[T.segs.length-1].length)T.segs.push([]);store();view("live");listen();screenOn()}
+function finish(){if(!T||T.end)return;T.end=T.pausedAt||ask||Date.now();stop();store();send()}
+function record(){var d=new Date(T.start),p=function(x){return ("0"+x).slice(-2)};return {id:T.id,type:"walk",date:d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()),time:p(d.getHours())+":"+p(d.getMinutes()),tag:"",title:"",memo:"",place:"",min:Math.min(1440,Math.max(1,Math.round(ms()/60000))),km:Math.min(100,Math.round(T.m/10)/100),route:R.pack(T.segs),photos:[],at:Date.now()}}
+function send(){if(!T||sending)return;sending=true;var id=T.id,n=0;map=R.map({tiles:true});$("trackMap").replaceChildren(map);if(!D.open)D.showModal();view("saving");paint(true);hint("저장하는 중입니다…");
+  (function ready(){return api().canWrite()?Promise.resolve():++n>20?Promise.reject(new Error("busy")):new Promise(function(ok){setTimeout(ok,500)}).then(ready)})().then(function(){return api().save(record())}).then(function(){
+    sending=false;if(!T||T.id!==id)return;localStorage.removeItem(KEY);D.dataset.id=id;T=null;view("saved");hint("산책을 저장했습니다. 가족 모두 경로를 볼 수 있습니다.")
+  },function(){sending=false;if(T&&T.id===id){view("failed");hint("저장하지 못했습니다. 기록은 이 기기에 남아 있으니 인터넷을 확인한 뒤 다시 저장해 주세요.")}})}
+function resume(){if(document.documentElement.hasAttribute("data-gallery-locked")||!api()||!api().uid())return;var t=T||read();if(!t||t.owner!==api().uid())return;if(T&&D.open)return;T=t;
+  if(T.end){send();return}
+  if(!T.pausedAt&&Date.now()-T.seen>7200000)T.pausedAt=T.seen;   /* 두 시간 넘게 멈춰 있었으면 그때 멈춘 것으로 본다 */
+  hint("진행 중이던 산책을 이어서 잽니다.");run()}
+$("walkStart").onclick=start;$("trackPause").onclick=pause;$("trackGo").onclick=go;
+$("trackEnd").onclick=$("trackEnd2").onclick=function(){ask=Date.now();view("ask")};
+$("trackBack").onclick=function(){view(T.pausedAt?"paused":"live")};$("trackSave").onclick=finish;$("trackRetry").onclick=send;
+$("trackDrop").onclick=function(){if(confirm("이번 산책 기록을 저장하지 않고 버릴까요? 되돌릴 수 없습니다.")){stop();T=null;store();D.close()}};
+$("trackClose").onclick=function(){D.close()};$("trackMore").onclick=function(){D.close();window.latteMemoryView.edit(D.dataset.id)};
+$("trackLock").onclick=function(){D.setAttribute("data-locked","")};
+var hold=0,un=$("trackUnlock");un.onpointerdown=function(){clearTimeout(hold);un.classList.add("on");hold=setTimeout(function(){D.removeAttribute("data-locked");un.classList.remove("on")},900)};
+un.onpointerup=un.onpointerleave=un.onpointercancel=function(){clearTimeout(hold);un.classList.remove("on")};un.onclick=function(e){if(!e.detail)D.removeAttribute("data-locked")};un.oncontextmenu=function(e){e.preventDefault()};
+D.addEventListener("cancel",function(e){e.preventDefault()});
+document.addEventListener("visibilitychange",function(){if(!T||T.end)return;if(document.hidden){store();return}if(!T.pausedAt){listen();screenOn()}paint(true)});
+window.addEventListener("pagehide",function(){if(T)store()});window.addEventListener("latte:access",resume);window.addEventListener("online",function(){if(T&&T.end)send()});
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0"></script>
 <script>
 (function(){
@@ -1465,7 +1609,7 @@ void main(){
       for(let i=0;i<paths.length;i+=6){await Promise.all(paths.slice(i,i+6).map(async path=>{try{images.set(path,await photoBlob(path))}catch(_){images.set(path,null)}}));if(ticket!==recordGeneration||account?.id!==owner)return}
       const result=rows.map(row=>{
         const p=row.payload||{},str=(k,max=3000)=>String(p[k]??"").slice(0,max),num=(k,max)=>Math.max(0,Math.min(max,Number(p[k])||0));
-        return {id:row.record_key,owner_id:row.owner_id,shared:true,type:row.kind,date:row.record_date,time:str("time",5),tag:str("tag",40),title:str("title",160),memo:str("memo"),place:str("place",60),min:num("min",1440),km:num("km",100),birth:str("birth",10),met:str("met",10),photos:(row.photo_paths||[]).map(path=>({path,url:images.get(path)||null})),at:Date.parse(row.updated_at)||0}
+        return {id:row.record_key,owner_id:row.owner_id,shared:true,type:row.kind,date:row.record_date,time:str("time",5),tag:str("tag",40),title:str("title",160),memo:str("memo"),place:str("place",60),min:num("min",1440),km:num("km",100),birth:str("birth",10),met:str("met",10),route:row.kind==="walk"?latteRoute.clean(p.route):null,photos:(row.photo_paths||[]).map(path=>({path,url:images.get(path)||null})),at:Date.parse(row.updated_at)||0}
       });
       if(ticket!==recordGeneration||account?.id!==owner)return;
       recordSignature=signature;window.latteMemoryView?.replace(result,owner);if(albumRows.length)render(albumRows,seq);recordStatus("가족 기록 동기화 완료 · "+rows.length+"개");
@@ -1495,7 +1639,7 @@ void main(){
         else throw Error("invalid photo")
       }
       const str=(k,n)=>String(r[k]??"").slice(0,n),num=(k,max)=>Math.max(0,Math.min(max,Number(r[k])||0));
-      const data={kind:r.type,record_date:r.date,payload:{time:str("time",5),tag:str("tag",40),title:str("title",160),memo:str("memo",3000),place:str("place",60),min:num("min",1440),km:num("km",100),birth:str("birth",10),met:str("met",10)},photo_paths:paths,updated_at:new Date().toISOString()};
+      const data={kind:r.type,record_date:r.date,payload:{time:str("time",5),tag:str("tag",40),title:str("title",160),memo:str("memo",3000),place:str("place",60),min:num("min",1440),km:num("km",100),birth:str("birth",10),met:str("met",10),...(r.type==="walk"&&latteRoute.clean(r.route)?{route:latteRoute.clean(r.route)}:{})},photo_paths:paths,updated_at:new Date().toISOString()};
       if(!approved||account?.id!==uid)throw Error("permission");
       const key=String(r.id).slice(0,128),existing=await client.from(recordsTable).select("record_key,record_date,photo_paths").eq("owner_id",target).eq("record_key",key).maybeSingle();if(existing.error)throw existing.error;
       const write=existing.data?client.from(recordsTable).update(data).eq("owner_id",target).eq("record_key",key):client.from(recordsTable).insert({...data,owner_id:target,record_key:key});
@@ -1531,7 +1675,7 @@ void main(){
     finally{importingRecords=false;legacySubmit.disabled=false;syncLegacy();if(choices.some(r=>["daily","special","walk"].includes(r.type)&&r.photos?.length))pushCall({action:"notify"}).catch(()=>{})}
   };
   $("recordsRefresh").onclick=()=>loadRecords(true);
-  window.latteSharedRecords={save:saveRecord,remove:deleteRecord,isOwner,canEdit,canWrite:()=>approved&&!!account&&!busy,setLegacy:(records,state)=>{legacyRecords=records;legacyState=state;syncLegacy()},refresh:()=>loadRecords(true)};
+  window.latteSharedRecords={uid:()=>approved?account?.id:null,save:saveRecord,remove:deleteRecord,isOwner,canEdit,canWrite:()=>approved&&!!account&&!busy,setLegacy:(records,state)=>{legacyRecords=records;legacyState=state;syncLegacy()},refresh:()=>loadRecords(true)};
 
   async function establish(u,announce=false){
     if(!u||u.is_anonymous){lock("가족 계정으로 로그인해 주세요.");return false}
