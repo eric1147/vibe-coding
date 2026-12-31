@@ -449,7 +449,7 @@ const add=(p,type,label)=>canWrite(p)?`<button class="btn sm" data-do="add" data
 function story(p){
   const l=items(p,"photo","special").map(i=>({d:i.date,i}));
   if(p.born)l.push({d:p.born,t:"태어난 날",o:0});if(p.met)l.push({d:p.met,t:"처음 만난 날",o:1});if(p.memorial&&p.gone)l.push({d:p.gone,t:"떠난 날",o:9});
-  l.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(a.o??5)-(b.o??5));let y="";
+  l.sort((a,b)=>a.d>b.d?-1:a.d<b.d?1:(b.o??5)-(a.o??5)||(b.i?.created||0)-(a.i?.created||0));let y="";
   const q=[[`${jo(p.name,"을","를")} 처음 만난 날은 어땠나요?`,"처음 만난 날",p.met],[`${jo(p.name,"이","가")} 가장 좋아하던 곳은 어디인가요?`,"좋아하던 곳",""],[`${esc(p.name)} 때문에 크게 웃은 날이 있나요?`,"크게 웃은 날",""]];
   return`<div class="row between"><h2>추억 연대기</h2>${add(p,"special","특별한 날 남기기")}</div>${!items(p,"photo","special").length&&canWrite(p)?`<div class="empty"><h3>첫 추억을 남겨 보세요</h3><p>떠오르는 질문을 하나 고르면 됩니다.</p><div class="row">${q.map(([t,s,d])=>`<button class="btn" data-do="add" data-type="special" data-id="${p.id}" data-title="${s}" data-hint="${t}" data-date="${d||""}">${t}</button>`).join("")}</div></div>`:""}${l.length?`<ol class="time">${l.map(x=>{const h=x.d.slice(0,4)!==y?`<li class="yr">${y=x.d.slice(0,4)}년</li>`:"";return h+(x.t?`<li><div class="mark"><b>${x.t}</b><span class="muted">${ko(x.d)}</span></div></li>`:`<li>${who(x.i)}${shot(x.i)}<h3>${esc(x.i.title||"사진")}</h3><p style="white-space:pre-line">${esc(x.i.text)}</p>${acts(x.i)}${talk(x.i)}</li>`)}).join("")}</ol>`:canWrite(p)?"":'<div class="empty">아직 남긴 추억이 없습니다.</div>'}`
 }
