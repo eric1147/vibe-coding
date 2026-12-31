@@ -28,7 +28,7 @@ button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 header{position:sticky;top:0;z-index:6;background:var(--bg);border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px}
 .brand{font-weight:800;font-size:20px;letter-spacing:-.04em;text-decoration:none;white-space:nowrap;display:flex;align-items:center;min-height:44px}
-#nav{display:flex;gap:4px}#nav a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;font-weight:600;text-decoration:none;color:var(--ink2)}#nav a:hover{background:var(--soft)}#nav a[aria-current]{color:var(--ink)}
+#nav{display:flex;gap:4px}#nav a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;font-weight:600;text-decoration:none;color:var(--ink2)}#nav a:hover{background:var(--soft)}#nav a[aria-current]{color:var(--ink)}#nav .home{gap:6px}#nav .home svg{width:20px;height:20px}
 #nav{margin-left:auto}#bell{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:12px}#bell:hover{background:var(--soft)}#bell svg{width:24px;height:24px}#bell span{position:absolute;top:3px;right:2px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#d92d45;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center}
 #bar{display:none}
 .talk{margin-top:8px;display:grid;gap:4px;font-size:15px}.talk .link{font-size:13px;font-weight:400;color:var(--ink2);padding:0 4px;min-height:28px}
@@ -416,7 +416,7 @@ function draw(){
   else h=landing();
   document.body.classList.toggle("dusk",dusk);app.innerHTML=h;fillMedia(app);
   const at=a==="look"||a==="pet"&&!canWrite(pet(b)||{members:[]})?"look":a==="mine"||a==="pet"?"mine":a==="account"||a==="admin"||a==="login"||a==="alerts"?a:a==="book"?"mine":"home",cur=k=>at===k?' aria-current="page"':"",wp=a==="pet"&&pet(b)&&canWrite(pet(b));
-  $("#nav").innerHTML=`<a href="#/look"${cur("look")}>둘러보기</a>`+(me?`<a href="#/mine"${cur("mine")}>내 반려동물</a>${me.admin?`<a href="#/admin"${cur("admin")}>관리자</a>`:""}<a href="#/account"${cur("account")}>계정</a>`:`<a href="#/login"${cur("login")}>로그인</a>`);
+  $("#nav").innerHTML=`<a class="home" href="#/"${cur("home")}>${IC.home}홈</a><a href="#/look"${cur("look")}>둘러보기</a>`+(me?`<a href="#/mine"${cur("mine")}>내 반려동물</a>${me.admin?`<a href="#/admin"${cur("admin")}>관리자</a>`:""}<a href="#/account"${cur("account")}>계정</a>`:`<a href="#/login"${cur("login")}>로그인</a>`);
   const fresh=me?notes().filter(x=>x.fresh).length:0;$("#bell").hidden=!me;$("#bell").innerHTML=IC.bell+(fresh?`<span>${fresh>9?"9+":fresh}</span>`:"");$("#bell").setAttribute("aria-label",fresh?`알림, 새 소식 ${fresh}개`:"알림");
   $("#bar").innerHTML=`<a href="#/"${cur("home")}>${IC.home}홈</a><a href="#/look"${cur("look")}>${IC.look}둘러보기</a>${wp?`<button type="button" data-do="pick" data-id="${esc(b)}" aria-label="추억 남기기">${IC.plus}</button>`:""}`+(me?`<a href="#/mine"${cur("mine")}>${IC.pets}내 반려동물</a><a href="#/account"${cur("account")}>${IC.me}계정</a>`:`<a href="#/login"${cur("login")}>${IC.me}로그인</a>`);
   const t=app.querySelector(".tabs [aria-current]");if(t)t.parentNode.scrollLeft=t.offsetLeft-60
@@ -615,6 +615,8 @@ const FORM={
 };
 document.addEventListener("submit",async e=>{const f=e.target,h=FORM[f.dataset.form];e.preventDefault();if(!h||f.dataset.busy)return;f.dataset.busy="1";const b=f.querySelector("button.main"),er=f.querySelector(".err");er.textContent="";if(b)b.disabled=true;
   try{await h(Object.fromEntries(new FormData(f)),f)}catch(x){er.textContent=x.name==="Error"&&x.message?x.message:"저장하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요."}finally{delete f.dataset.busy;if(b)b.disabled=false}});
+/* 이미 첫 화면이면 맨 위로 */
+addEventListener("click",e=>{if(e.target.closest?.('a[href="#/"]')&&/^#?\/?$/.test(location.hash))scrollTo({top:0})});
 addEventListener("hashchange",()=>{if(dlg.open)dlg.close();const was=route,y=scrollY;draw();
   /* 같은 공간 안에서 메뉴만 바꾸면 맨 위로 튀지 않고 메뉴 자리에서 이어 본다. */
   if(was[0]==="pet"&&route[0]==="pet"&&was[1]===route[1]&&$(".tabs")){const top=$(".panel").getBoundingClientRect().top+scrollY-$(".tabs").offsetHeight-$("header").offsetHeight;scrollTo(0,Math.min(y,top))}else scrollTo(0,0);app.focus({preventScroll:true})});
