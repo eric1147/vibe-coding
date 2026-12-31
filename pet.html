@@ -57,6 +57,7 @@ main{padding-block:8px 100px}section{margin-top:40px}
 /* 첫 화면 */
 .land{padding-block:64px 40px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px 40px}
 .land h1{font-size:clamp(38px,6.4vw,76px);font-weight:800;letter-spacing:-.05em;line-height:1.14}.land div{max-width:360px}.land p{font-size:17px;margin-bottom:20px}
+.land .plus{padding:0;width:48px;height:48px;display:grid;place-items:center}.land .plus svg{width:22px;height:22px}
 .bento{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:206px;gap:14px}
 .bento>*{border-radius:28px;overflow:hidden;padding:24px;background:var(--soft);text-decoration:none;position:relative}
 .bento .big{grid-area:span 2/span 2;background:var(--pop)}.bento .big img{position:absolute;inset:auto 0 0;margin:auto;width:92%;height:calc(100% - 72px);object-fit:contain;object-position:bottom}.bento .big b{font-size:26px;letter-spacing:-.03em}
@@ -125,7 +126,7 @@ dialog h2{margin-bottom:6px}
  #bar a{flex:1;display:grid;justify-items:center;gap:1px;padding:6px 0;font-size:11px;font-weight:600;text-decoration:none;color:var(--ink2)}#bar a[aria-current]{color:var(--ink)}#bar svg{width:24px;height:24px}
  #bar button{flex:none;display:grid;place-items:center;width:52px;height:44px;margin-inline:6px;border:0;border-radius:16px;background:var(--pop);color:var(--onpop)}
  #toast{bottom:88px}main{padding-bottom:130px}
- .land{padding-block:34px 26px}.bento{grid-template-columns:1fr 1fr;grid-auto-rows:168px;gap:10px}.bento>*{border-radius:24px;padding:18px}.bento .note p{font-size:16px}
+ .land{padding-block:34px 26px}.land .plus{display:none}.bento{grid-template-columns:1fr 1fr;grid-auto-rows:168px;gap:10px}.bento>*{border-radius:24px;padding:18px}.bento .note p{font-size:16px}
  .space{grid-template-columns:1fr;gap:26px;padding-top:12px}.prof{position:static}.prof .pic{aspect-ratio:4/3}.prof .btn.main{display:none}
  .pets{grid-template-columns:1fr 1fr;gap:22px 12px}.day{grid-template-columns:1fr;gap:4px}h2{font-size:21px}
  #dlg{width:100%;max-width:100%;margin:auto 0 0;border-radius:28px 28px 0 0;padding:26px 20px calc(24px + env(safe-area-inset-bottom));max-height:92dvh}
@@ -433,7 +434,7 @@ setInterval(async()=>{const a=app.querySelector(".show a"),l=showIds();if(!a||SH
   try{const n=(SHOW.n+1)%l.length,u=await urlOf(l[n]),e=new Image;if(u){e.src=u;e.alt="라떼의 추억 사진";e.className="in";await e.decode()}
     SHOW.n=n;if(u&&a.isConnected){const old=a.querySelectorAll("img");old[old.length-1].after(e);e.offsetWidth;e.className="";setTimeout(()=>old.forEach(o=>o.remove()),1100)}}
   catch(_){SHOW.n++}finally{SHOW.busy=false}},4500);
-const landing=()=>{const L=pet(LATTE),see=L&&canSee(L),h=see?"#/pet/"+LATTE:"#/login",n=see&&daysOf(L);return`<div class="land"><h1>함께한 하루를<br>오래 간직하는 곳</h1><div><p>반려동물의 사진과 하루, 편지를 한곳에 모으세요. 함께 사는 지금부터 떠난 뒤까지 같은 자리에 남습니다.</p><div class="row"><a class="btn main" href="${me?"#/mine":"#/login"}">${me?"내 반려동물 보기":"로그인"}</a>${see?`<a class="btn" href="${h}">라떼 보러 가기</a>`:""}${L&&canWrite(L)?`<button class="btn" data-do="add" data-type="photo" data-id="${LATTE}">라떼 사진 올리기</button>`:""}</div></div></div>
+const landing=()=>{const L=pet(LATTE),see=L&&canSee(L),h=see?"#/pet/"+LATTE:"#/login",n=see&&daysOf(L);return`<div class="land"><h1>함께한 하루를<br>오래 간직하는 곳</h1><div><p>반려동물의 사진과 하루, 편지를 한곳에 모으세요. 함께 사는 지금부터 떠난 뒤까지 같은 자리에 남습니다.</p><div class="row"><a class="btn main" href="${me?"#/mine":"#/login"}">${me?"내 반려동물 보기":"로그인"}</a>${see?`<a class="btn" href="${h}">라떼 보러 가기</a>`:""}${L&&canWrite(L)?`<button class="btn plus" data-do="add" data-type="photo" data-id="${LATTE}" aria-label="라떼 사진 올리기">${IC.plus}</button>`:""}</div></div></div>
 <div class="bento">${showTile(h)||`<a class="big" href="${h}"><b>라떼의 추억 공간</b><img src="${ASSETS.latte}" width="1000" height="831" alt="앞발을 뻗고 엎드려 웃는 골든 리트리버 라떼"></a>`}<div class="wide"><h3>처음 만난 날부터</h3><p class="num">${n?n.toLocaleString()+"일째":"매일매일"}</p><p class="muted">함께한 날을 세고, 특별한 날을 이어 봅니다.</p></div><div class="photo"><img src="${ASSETS.wave}" alt="앞발을 들어 인사하는 라떼"></div><div class="photo" style="background:#ffe0dc"><img src="${ASSETS.snow}" alt="눈사람 옆에서 노는 라떼"></div><div class="wide note"><h3>가족이 함께 쓰는 편지</h3><p style="margin-top:10px">오늘도 현관에서 제일 먼저 반겨 줘서 고마워.</p></div><div class="wide night"><img src="${ASSETS.cat}" alt="눈밭에 앉은 고양이"><span>떠난 뒤에는 추모 모드로 이어집니다</span></div></div>`};
 const card=p=>`<a class="pet" href="#/pet/${p.id}">${pic(p.cover,p.name)}<div class="txt"><h3>${esc(p.name)}</h3><p class="muted">${KIND[p.kind]}${daysOf(p)?" · 함께한 "+daysOf(p).toLocaleString()+"일":""}</p>${me&&canWrite(p)?`<p class="muted">${VIS[p.vis]}${p.hidden?" · 관리자가 숨김":""}${mine(p)?"":" · 초대받은 공간"}</p>`:""}</div></a>`;
 const look=()=>{const l=db.pets.filter(p=>p.vis==="all"&&!p.hidden);return`<section><h2>모두에게 공개한 추억 공간</h2>${l.length?`<div class="pets">${l.map(card).join("")}</div>`:'<div class="empty">아직 공개된 추억 공간이 없습니다.</div>'}</section>`};
