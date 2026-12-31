@@ -86,6 +86,7 @@ main{padding-block:8px 100px}section{margin-top:40px}
 .panel{padding-top:26px}
 .band{margin-bottom:14px;background:var(--soft);border-radius:20px;padding:16px 18px;font-weight:500}
 .today{display:grid;grid-template-columns:76px 1fr;gap:16px;align-items:center}.today>.pic{height:76px;border-radius:16px;border:0;padding:0;cursor:pointer;width:100%}.today .pic .pic{height:100%;width:100%}.today p{font-weight:400}
+.rmap{position:relative;display:block;width:100%;max-width:560px;aspect-ratio:640/440;margin-top:12px;border:0;padding:0;border-radius:18px;overflow:hidden;background:#e4efe6}.rmap [data-r],.rmap .route-map,.rmap .pic{height:100%;width:100%}.rmap>button{position:absolute;inset:0 0 20px;width:100%;border:0;background:none;cursor:pointer}.rmap.img{cursor:pointer;background:var(--soft)}.rmap.img .pic{background:none}.rmap.img img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;padding:0}.rmap>button:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
 /* 운영 현황 */
 .ophead{display:flex;justify-content:space-between;align-items:center;gap:12px}.alerts{display:grid;gap:6px;margin-top:14px;padding:16px 20px;border-radius:16px;background:var(--tint)}.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}.tiles li{background:var(--soft);border-radius:18px;padding:16px 18px;display:grid;gap:2px;color:var(--ink2);font-size:14px}.tiles b{font-size:26px;line-height:1.25;color:var(--ink)}
 .meter{margin:16px 0}.meter p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;margin-bottom:6px}.meter>div{height:12px;border-radius:99px;background:var(--soft);overflow:hidden}.meter i{display:block;height:100%;border-radius:99px;background:#ffc93c}.meter.hot i{background:#d3304a}
@@ -424,7 +425,7 @@ const daysOf=p=>{const end=p.memorial?p.gone:today();return p.met&&end&&end>=p.m
 /* ── 조각 ── */
 const pic=(m,alt="")=>!m?`<div class="pic none" aria-hidden="true">♡</div>`:`<div class="pic">${m.k==="vid"?`<video data-m="${m.id}" muted playsinline preload="metadata" aria-label="${esc(alt)}"></video>`:`<img data-m="${m.id}" alt="${esc(alt)}" class="${m.fit?"fit":""}">`}</div>`;
 /* map 표시가 있는 그림(산책 경로 캡처)은 산책 메뉴에서만, 가족에게만 보인다 */
-const pics=i=>i.media.filter(m=>!m.map),seen=(i,all)=>all&&canWrite(pet(i.pet))?i.media:pics(i);
+const pics=i=>i.media.filter(m=>!m.map),maps=i=>canWrite(pet(i.pet))?i.media.filter(m=>m.map):[],seen=(i,all)=>all?[...maps(i),...pics(i)]:pics(i);
 const shot=(i,all)=>{const l=seen(i,all);return l.length?`<div class="shots"><button class="shot" data-do="view" data-id="${i.id}" ${all?'data-all="1"':""} aria-label="${esc(i.title||"추억")} 크게 보기">${pic(l[0],i.title)}${l.length>1?`<span class="n">${l.length}장</span>`:l[0].k==="vid"?'<span class="n">영상</span>':""}</button></div>`:""};
 const acts=i=>canEdit(i)?`<div class="acts"><button class="link" data-do="edit" data-id="${i.id}">고치기</button><button class="link" data-do="trash" data-id="${i.id}">지우기</button></div>`:"";
 const tags=(i,p)=>{const l=of(i);return p.all||l.length>1?`<p class="tags" aria-label="함께한 아이">${l.map(x=>`<span>${esc(x.name)}</span>`).join("")}</p>`:""};
@@ -444,7 +445,7 @@ function draw(){
   else if(a==="look")h=look();else if(a==="login"||a==="photos"&&!me)h=login();
   else if(a==="mine")h=me?myPets():login();else if(a==="alerts")h=me?alerts():login();else if(a==="book"){const p=pet(b);h=p&&canWrite(p)?book(p):msg("추억 책을 만들 수 없습니다","이 공간의 주인과 가족만 만들 수 있습니다.")}else if(a==="account")h=me?account():login();else if(a==="admin")h=me?.admin?(setTimeout(readOps,0),admin()):msg("관리자만 볼 수 있습니다","관리자 계정으로 로그인해 주세요.");
   else h=landing();
-  document.body.classList.toggle("dusk",dusk);app.innerHTML=h;fillMedia(app);
+  document.body.classList.toggle("dusk",dusk);app.innerHTML=h;fillMedia(app);fillMaps();
   const at=a==="look"||a==="pet"&&!canWrite(pet(b)||{members:[]})?"look":a==="pet"&&b==="all"?"home":a==="mine"||a==="pet"?"mine":a==="account"||a==="admin"||a==="login"||a==="alerts"?a:a==="book"?"mine":"home",cur=k=>at===k?' aria-current="page"':"",wp=a==="pet"&&pet(b)&&canWrite(pet(b));
   $("#nav").innerHTML=!me?(guest?'<a href="#/login">로그인</a>':""):`<a class="home" href="#/"${cur("home")}>${IC.home}홈</a><a href="#/look"${cur("look")}>둘러보기</a>`+(me?`<a href="#/mine"${cur("mine")}>내 반려동물</a>${me.admin?`<a href="#/admin"${cur("admin")}>관리자</a>`:""}<a href="#/account"${cur("account")}>계정</a>`:`<a href="#/login"${cur("login")}>로그인</a>`);
   const fresh=me?notes().filter(x=>x.fresh).length:0;$("#bell").hidden=!me;$("#bell").innerHTML=IC.bell+(fresh?`<span>${fresh>9?"9+":fresh}</span>`:"");$("#bell").setAttribute("aria-label",fresh?`알림, 새 소식 ${fresh}개`:"알림");
@@ -522,7 +523,7 @@ function days(p){
 }
 function walks(p){
   const l=items(p,"walk").sort((a,b)=>(b.date+b.time)<(a.date+a.time)?-1:1);
-  return`<h2>산책</h2>${walkers(p).length?`<div class="empty"><p>시간과 거리, 걸은 길을 잽니다. 지도는 가족에게만 보입니다. 공간을 모두에게 공개해도 다른 사람에게는 출발·도착 200m를 뺀 길 모양만 보입니다.</p><div class="row"><button class="btn main" data-do="walkstart" data-id="${p.id}">산책 시작</button><button class="btn" data-do="add" data-type="walk" data-id="${p.id}">직접 적기</button></div></div>`:""}${l.map(i=>`<article class="day"><p class="muted">${ko(i.date)}<br>${esc(i.time||"")}${i.place?"<br>"+esc(i.place):""}</p><div>${tags(i,p)}<h3>${esc(i.title||"산책")}</h3><p>${dist(i)}</p><p style="white-space:pre-line">${esc(i.text)}</p>${shot(i,1)}${path(i)}${i.route?`<p><button class="btn sm" data-do="route" data-id="${i.id}" style="margin-top:8px">지도로 보기</button></p>`:""}<p class="muted">${name(i.by)}</p>${acts(i)}${talk(i)}</div></article>`).join("")||'<p style="margin-top:20px">아직 산책 기록이 없습니다.</p>'}`
+  return`<h2>산책</h2>${walkers(p).length?`<div class="empty"><p>시간과 거리, 걸은 길을 잽니다. 지도는 가족에게만 보입니다. 공간을 모두에게 공개해도 다른 사람에게는 출발·도착 200m를 뺀 길 모양만 보입니다.</p><div class="row"><button class="btn main" data-do="walkstart" data-id="${p.id}">산책 시작</button><button class="btn" data-do="add" data-type="walk" data-id="${p.id}">직접 적기</button></div></div>`:""}${l.map(i=>`<article class="day"><p class="muted">${ko(i.date)}<br>${esc(i.time||"")}${i.place?"<br>"+esc(i.place):""}</p><div>${tags(i,p)}<h3>${esc(i.title||"산책")}</h3><p>${dist(i)}</p><p style="white-space:pre-line">${esc(i.text)}</p>${way(i)}${i.route&&maps(i).length?shot(i,1):shot(i)}<p class="muted">${name(i.by)}</p>${acts(i)}${talk(i)}</div></article>`).join("")||'<p style="margin-top:20px">아직 산책 기록이 없습니다.</p>'}`
 }
 const dist=i=>[i.min?i.min+"분":"",i.km?i.km+"km":""].filter(Boolean).join(" · ");
 function manage(p){
@@ -573,8 +574,14 @@ document.addEventListener("change",e=>{const f=e.target.form;if(f?.id==="bk"){co
 /* ── 산책 경로: 좌표가 아니라 모양만, 출발·도착 200m 안쪽은 빼고 남긴다 ── */
 const gap=(a,b)=>{const r=Math.PI/180;return Math.hypot((b[1]-a[1])*r*Math.cos((a[0]+b[0])/2*r),(b[0]-a[0])*r)*6371000};
 function trail(l){if(l.length<3)return null;const s=l[0],e=l[l.length-1],k=l.filter(x=>gap(x,s)>200&&gap(x,e)>200);if(k.length<3)return null;const o=k[0],r=Math.PI/180,n=Math.ceil(k.length/300);return k.filter((_,i)=>i%n===0||i===k.length-1).map(x=>[Math.round((x[1]-o[1])*r*Math.cos(o[0]*r)*6371000),Math.round((o[0]-x[0])*r*6371000)])}
-const path=i=>{const l=i.route?shape(i.route):i.path;if(!l?.length)return"";const X=l.map(x=>x[0]),Y=l.map(x=>x[1]),a=Math.min(...X),b=Math.min(...Y),s=Math.max(Math.max(...X)-a,Math.max(...Y)-b,1),k=v=>(v/s*180).toFixed(1);return`<svg class="trail" viewBox="-10 -10 200 200" role="img" aria-label="걸은 길 모양"><polyline points="${l.map(x=>k(x[0]-a)+","+k(x[1]-b)).join(" ")}" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`};
-const shape=r=>{const l=latteRoute.unpack(r).flat(),o=l[0],k=Math.PI/180;return o?l.map(x=>[(x[1]-o[1])*k*Math.cos(o[0]*k)*6371000,(o[0]-x[0])*k*6371000]):null};window.latteTrail=trail;
+/* 산책 경로는 늘 지도로 보여 준다: 잰 위치가 있으면 실제 지도, 없으면 올린 지도 그림.
+   위치를 볼 수 없는 사람(모두에게 공개한 공간의 손님)에게만 집 위치가 드러나지 않게 길 모양을 보여 준다. */
+const way=i=>i.route&&latteRoute.unpack(i.route).length?`<div class="rmap"><div data-r="${i.id}"></div><button data-do="route" data-id="${i.id}" aria-label="${ko(i.date)} 산책 경로 지도 크게 보기"></button></div>`:maps(i).length?`<button class="rmap img" data-do="view" data-id="${i.id}" data-all="1" aria-label="${ko(i.date)} 산책 경로 지도 크게 보기">${pic(maps(i)[0],"산책 경로 지도")}</button>`:path(i);
+const drawMap=e=>{const i=find(e.dataset.r);if(!i?.route||!e.isConnected)return;const m=latteRoute.map({tiles:true});e.replaceChildren(m);m.update(latteRoute.unpack(i.route))};
+const mapEye="IntersectionObserver" in window?new IntersectionObserver(l=>l.forEach(x=>{if(x.isIntersecting){mapEye.unobserve(x.target);drawMap(x.target)}}),{rootMargin:"300px"}):null;
+const fillMaps=()=>app.querySelectorAll("[data-r]").forEach(e=>mapEye?mapEye.observe(e):drawMap(e));
+const path=i=>{const l=i.path;if(!l?.length)return"";const X=l.map(x=>x[0]),Y=l.map(x=>x[1]),a=Math.min(...X),b=Math.min(...Y),s=Math.max(Math.max(...X)-a,Math.max(...Y)-b,1),k=v=>(v/s*180).toFixed(1);return`<svg class="trail" viewBox="-10 -10 200 200" role="img" aria-label="걸은 길 모양"><polyline points="${l.map(x=>k(x[0]-a)+","+k(x[1]-b)).join(" ")}" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`};
+window.latteTrail=trail;
 let installer=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();installer=e;if(route[0]==="account")draw()});
 
 /* ── 대화 상자 ── */
