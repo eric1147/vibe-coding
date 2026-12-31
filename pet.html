@@ -60,8 +60,7 @@ main{padding-block:8px 100px}section{margin-top:40px}
 .bento{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:206px;gap:14px}
 .bento>*{border-radius:28px;overflow:hidden;padding:24px;background:var(--soft);text-decoration:none;position:relative}
 .bento .big{grid-area:span 2/span 2;background:var(--pop)}.bento .big img{position:absolute;inset:auto 0 0;margin:auto;width:92%;height:calc(100% - 72px);object-fit:contain;object-position:bottom}.bento .big b{font-size:26px;letter-spacing:-.03em}
-.bento .show{padding:0;background:#14161c}.show a{position:absolute;inset:0;color:#fff}.bento .show img{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%;transition:opacity 1s}.bento .show .in{opacity:0}.show b{position:absolute;inset:auto 0 0;padding:56px 76px 22px 24px;background:linear-gradient(#14161c00,#14161ce6 70%)}
-.show button{position:absolute;right:16px;bottom:16px;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:#14161c99;color:#fff;cursor:pointer}.show button svg{width:20px;height:20px}
+.bento .show{padding:0;background:#14161c}.show a{position:absolute;inset:0;color:#fff}.bento .show img{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%;transition:opacity 1s}.bento .show .in{opacity:0}.show b{position:absolute;inset:auto 0 0;padding:56px 24px 22px;background:linear-gradient(#14161c00,#14161ce6 70%)}
 .bento .wide{grid-column:span 2}.bento .num{font-size:clamp(34px,4.4vw,52px);font-weight:800;letter-spacing:-.05em;line-height:1.1;margin-top:8px}
 .bento .note{background:#dfeaff}.bento .note p{font-size:18px;line-height:1.65;font-weight:500}
 .bento .photo{padding:0;background:#d9f0e4}.bento .photo img{width:100%;height:100%;object-fit:contain;padding:14px 10px 0;object-position:bottom}
@@ -427,13 +426,12 @@ const msg=(t,s)=>`<section><h2>${t}</h2><p>${s}</p><p class="row" style="margin-
 const svg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const IC={home:svg('<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>'),look:svg('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>'),pets:svg('<path d="M12 20s-8-4.8-8-10.4A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.6C20 15.2 12 20 12 20z"/>'),me:svg('<circle cx="12" cy="8" r="4"/><path d="M4.5 20c1-4 4-5.5 7.5-5.5s6.5 1.5 7.5 5.5"/>'),bell:svg('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/>'),plus:svg('<path d="M12 5v14M5 12h14"/>')};
 /* 첫 화면 슬라이드 쇼: 볼 수 있는 사람에게만, 올린 사진을 최신순으로 (동영상·산책 경로 그림 제외) */
-const SHOW={n:0,stop:matchMedia("(prefers-reduced-motion:reduce)").matches,busy:false};
+const SHOW={n:0,busy:false};
 const showIds=()=>{const p=pet(LATTE);return p&&canSee(p)?[...new Set(items(p,"photo","special","day","walk").sort((a,b)=>a.date>b.date?-1:a.date<b.date?1:b.created-a.created).flatMap(i=>pics(i).filter(m=>m.k==="img").map(m=>m.id)))]:[]};
-const showBtn=()=>`<button type="button" data-do="slide" aria-label="${SHOW.stop?"사진 이어 보기":"사진 멈추기"}">${svg(SHOW.stop?'<path d="M8 5l11 7-11 7z"/>':'<path d="M9 5v14M15 5v14"/>')}</button>`;
-const showTile=h=>{const l=showIds();if(!l.length)return"";SHOW.n%=l.length;return`<div class="big show"><a href="${h}"><img data-m="${l[SHOW.n]}" alt="라떼의 추억 사진"><b>라떼의 추억 공간</b></a>${l.length>1?showBtn():""}</div>`};
-setInterval(async()=>{const a=app.querySelector(".show a"),l=showIds();if(!a||SHOW.stop||SHOW.busy||document.hidden||l.length<2)return;SHOW.busy=true;
+const showTile=h=>{const l=showIds();if(!l.length)return"";SHOW.n%=l.length;return`<div class="big show"><a href="${h}"><img data-m="${l[SHOW.n]}" alt="라떼의 추억 사진"><b>라떼의 추억 공간</b></a></div>`};
+setInterval(async()=>{const a=app.querySelector(".show a"),l=showIds();if(!a||SHOW.busy||document.hidden||l.length<2)return;SHOW.busy=true;
   try{const n=(SHOW.n+1)%l.length,u=await urlOf(l[n]),e=new Image;if(u){e.src=u;e.alt="라떼의 추억 사진";e.className="in";await e.decode()}
-    if(!SHOW.stop){SHOW.n=n;if(u&&a.isConnected){const old=a.querySelectorAll("img");old[old.length-1].after(e);e.offsetWidth;e.className="";setTimeout(()=>old.forEach(o=>o.remove()),1100)}}}
+    SHOW.n=n;if(u&&a.isConnected){const old=a.querySelectorAll("img");old[old.length-1].after(e);e.offsetWidth;e.className="";setTimeout(()=>old.forEach(o=>o.remove()),1100)}}
   catch(_){SHOW.n++}finally{SHOW.busy=false}},4500);
 const landing=()=>{const L=pet(LATTE),see=L&&canSee(L),h=see?"#/pet/"+LATTE:"#/login",n=see&&daysOf(L);return`<div class="land"><h1>함께한 하루를<br>오래 간직하는 곳</h1><div><p>반려동물의 사진과 하루, 편지를 한곳에 모으세요. 함께 사는 지금부터 떠난 뒤까지 같은 자리에 남습니다.</p><div class="row"><a class="btn main" href="${me?"#/mine":"#/login"}">${me?"내 반려동물 보기":"로그인"}</a>${see?`<a class="btn" href="${h}">라떼 보러 가기</a>`:""}</div></div></div>
 <div class="bento">${showTile(h)||`<a class="big" href="${h}"><b>라떼의 추억 공간</b><img src="${ASSETS.latte}" width="1000" height="831" alt="앞발을 뻗고 엎드려 웃는 골든 리트리버 라떼"></a>`}<div class="wide"><h3>처음 만난 날부터</h3><p class="num">${n?n.toLocaleString()+"일째":"매일매일"}</p><p class="muted">함께한 날을 세고, 특별한 날을 이어 봅니다.</p></div><div class="photo"><img src="${ASSETS.wave}" alt="앞발을 들어 인사하는 라떼"></div><div class="photo" style="background:#ffe0dc"><img src="${ASSETS.snow}" alt="눈사람 옆에서 노는 라떼"></div><div class="wide note"><h3>가족이 함께 쓰는 편지</h3><p style="margin-top:10px">오늘도 현관에서 제일 먼저 반겨 줘서 고마워.</p></div><div class="wide night"><img src="${ASSETS.cat}" alt="눈밭에 앉은 고양이"><span>떠난 뒤에는 추모 모드로 이어집니다</span></div></div>`};
@@ -579,7 +577,6 @@ const DO={
   edit:e=>{const i=find(e.id);if(view.open)view.close();itemForm(pet(i.pet),i.type,i)},
   trash:async e=>{if(view.open)view.close();await change(d=>{d.items.find(x=>x.id===e.id).trashed=Date.now()});draw();toast("휴지통으로 옮겼습니다.","되돌리기",()=>DO.restore(e))},
   restore:async e=>{await change(d=>{delete d.items.find(x=>x.id===e.id).trashed});draw();toast("되살렸습니다.")},
-  slide:()=>{SHOW.stop=!SHOW.stop;const b=app.querySelector(".show button");if(b){b.outerHTML=showBtn();app.querySelector(".show button").focus()}},
   week:e=>{weekOf=shift(weekOf,+e.n);draw()},weekto:e=>{weekOf=e.d;draw()},
   logout:async()=>{const u=user;user=null;await client.auth.signOut({scope:"local"}).catch(()=>{});user=u;history.replaceState(null,"","#/login");await leave()},
   route:e=>{const i=find(e.id);latteRoute.open(i.route,i.title||"산책",ko(i.date)+" · "+dist(i))},
