@@ -49,7 +49,10 @@ main{padding-block:8px 100px}section{margin-top:40px}
 .track-body{padding:20px 20px calc(24px + env(safe-area-inset-bottom));text-align:center}.track-nums{display:grid;grid-template-columns:1fr 1fr;gap:10px;color:#c9ced9}.track-nums b{display:block;color:#fff;font-size:clamp(42px,14vw,68px);font-weight:800;line-height:1.1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 #trackHint{margin-top:10px;min-height:3em;font-size:15px;line-height:1.5;color:#c9ced9}.track-acts{display:none;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:12px}
 #track[data-view=live] [data-when=live],#track[data-view=paused] [data-when=paused],#track[data-view=ask] [data-when=ask],#track[data-view=failed] [data-when=failed],#track[data-view=saved] [data-when=saved]{display:flex}
-#track .btn{background:#2b303c;color:#fff}#track .btn.main{background:#ffcb3d;color:#17181c}#track #trackDrop{width:100%;background:none;color:#c9ced9}
+#track[data-view=live] [data-when=live]{display:grid;grid-template-columns:1fr 1fr;max-width:340px;margin-inline:auto}#track .btn{background:#2b303c;color:#fff;justify-content:center}#track .btn.main{background:#ffcb3d;color:#17181c}#track #trackDrop{width:100%;background:none;color:#c9ced9}
+#trackShots{font-size:15px;color:#ffcb3d}#trackShots:empty{display:none}
+#trackCam{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));background:#0b0c10;text-align:center}#trackCam[hidden]{display:none}.cam-top{display:grid;gap:2px;font-variant-numeric:tabular-nums}#camClock{font-weight:700}#camNote{min-height:1.5em;font-size:14px;color:#c9ced9}#camView{flex:1 1 0;min-height:0;width:100%;object-fit:contain;border-radius:18px;background:#000}
+.cam-acts{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px}.cam-acts .btn{justify-content:center;position:relative;overflow:hidden}.cam-acts input{position:absolute;inset:0;opacity:0;font-size:0;cursor:pointer}.cam-acts label:focus-within{outline:3px solid #ffcb3d}#camShoot{width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:#ffcb3d;background-clip:padding-box;cursor:pointer}#camShoot:active{transform:scale(.94)}#camShoot:disabled{opacity:.4}
 #trackUnlock{display:none;position:absolute;inset:0;align-items:flex-end;justify-content:center;padding:0 20px calc(46px + env(safe-area-inset-bottom));border:0;background:#0b0c1066;color:#fff;font-size:19px;font-weight:600;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 #track[data-locked] #trackUnlock{display:flex}#track[data-locked] .track-acts{visibility:hidden}#trackUnlock.on{background:#ffcb3d59}
 #routeView{width:min(680px,calc(100% - 24px))}#routeView .route-map{margin:14px 0;border-radius:18px;aspect-ratio:640/440}
@@ -155,12 +158,13 @@ dialog h2{margin-bottom:6px}
 <nav id="bar" aria-label="아래 메뉴"></nav>
 <dialog id="dlg"></dialog><dialog id="view" aria-label="크게 보기"></dialog>
 <dialog id="track" aria-label="산책 측정" data-view="live"><div id="trackMap" class="track-map"></div><div class="track-body">
-<p class="track-nums"><span><b id="trackTime">00:00</b>시간</span><span><b id="trackKm">0.00</b>km</span></p><p id="trackHint" role="status"></p>
-<div class="track-acts" data-when="live"><button class="btn" type="button" id="trackPause">일시정지</button><button class="btn" type="button" id="trackLock">화면 잠금</button><button class="btn main" type="button" id="trackEnd">산책 끝</button></div>
-<div class="track-acts" data-when="paused"><button class="btn" type="button" id="trackGo">다시 걷기</button><button class="btn main" type="button" id="trackEnd2">산책 끝</button></div>
+<p class="track-nums"><span><b id="trackTime">00:00</b>시간</span><span><b id="trackKm">0.00</b>km</span></p><p id="trackHint" role="status"></p><p id="trackShots" role="status"></p>
+<div class="track-acts" data-when="live"><button class="btn" type="button" id="trackPhoto">사진 찍기</button><button class="btn" type="button" id="trackPause">일시정지</button><button class="btn" type="button" id="trackLock">화면 잠금</button><button class="btn main" type="button" id="trackEnd">산책 끝</button></div>
+<div class="track-acts" data-when="paused"><button class="btn" type="button" id="trackPhoto2">사진 찍기</button><button class="btn" type="button" id="trackGo">다시 걷기</button><button class="btn main" type="button" id="trackEnd2">산책 끝</button></div>
 <div class="track-acts" data-when="ask"><button class="btn main" type="button" id="trackSave">저장하고 끝내기</button><button class="btn" type="button" id="trackBack">계속 산책하기</button><button class="btn" type="button" id="trackDrop">기록 버리기</button></div>
 <div class="track-acts" data-when="failed"><button class="btn main" type="button" id="trackRetry">다시 저장</button></div>
 <div class="track-acts" data-when="saved"><button class="btn" type="button" id="trackMore">사진·이야기 더하기</button><button class="btn main" type="button" id="trackClose">닫기</button></div></div>
+<div id="trackCam" hidden><p class="cam-top"><span id="camClock"></span><span id="camNote" role="status"></span></p><video id="camView" playsinline muted autoplay></video><div class="cam-acts"><label class="btn">앨범에서<input id="camPick" type="file" accept="image/*" multiple></label><button type="button" id="camShoot" aria-label="사진 찍기"></button><button class="btn" type="button" id="camFlip">앞뒤 전환</button></div><button class="btn" type="button" id="camClose">산책 화면으로</button></div>
 <button type="button" id="trackUnlock">길게 눌러 잠금 풀기</button></dialog>
 <dialog id="routeView" aria-labelledby="routeTitle"><h2 id="routeTitle"></h2><p class="sub muted"></p><div class="route-slot"></div><div class="row"><button class="btn b" type="button">닫기</button></div></dialog>
 <div id="toast" role="status" hidden></div>
@@ -216,7 +220,7 @@ function hint(t){$("trackHint").textContent=t}
 function view(v){D.dataset.view=v}
 function paint(force){if(!T)return;$("trackTime").textContent=clock(ms());$("trackKm").textContent=(T.m/1000).toFixed(2);
   if(force||Date.now()-drawn>3000){drawn=Date.now();map.update(T.segs)}}
-function tick(){if(!T||T.end)return;paint();if(!T.pausedAt&&Date.now()-T.seen>10000){T.seen=Date.now();store()}}
+function tick(){if(!T||T.end)return;paint();camTime();if(!T.pausedAt&&Date.now()-T.seen>10000){T.seen=Date.now();store()}}
 function screenOn(){if(!T||T.end||T.pausedAt||document.hidden||!navigator.wakeLock||wake&&!wake.released)return;navigator.wakeLock.request("screen").then(function(w){if(!T||T.end){w.release();return}wake=w},function(){})}
 function listen(){hush();bad=0;watch=navigator.geolocation.watchPosition(got,fail,{enableHighAccuracy:true,maximumAge:0,timeout:30000})}
 function hush(){if(watch!==null){navigator.geolocation.clearWatch(watch);watch=null}}
@@ -231,33 +235,57 @@ function got(p){if(!T||T.end||T.pausedAt)return;var c=p.coords,now=Date.now(),q=
   bad=0;s.push(q);T.seen=now;store();paint(s.length<4)}
 function fail(e){if(!T||T.end)return;if(e.code===1){if(!T.segs.some(function(s){return s.length})){stop();T=null;store();D.close();alert("위치 사용이 허용되지 않아 산책을 측정할 수 없습니다.\n아이폰: 설정 > 개인정보 보호 및 보안 > 위치 서비스에서 라떼(또는 Safari)를 허용해 주세요.")}else hint("위치 사용이 꺼져 거리를 재지 못하고 있습니다. 시간은 계속 잽니다.")}
   else hint("GPS 신호를 찾는 중입니다. 시간은 계속 잽니다.")}
-function stop(){hush();clearInterval(timer);if(wake){wake.release().catch(function(){});wake=null}}
+function stop(){camOff();hush();clearInterval(timer);if(wake){wake.release().catch(function(){});wake=null}}
 function run(){map=R.map({tiles:true,follow:true});$("trackMap").replaceChildren(map);view(T.pausedAt?"paused":"live");D.removeAttribute("data-locked");if(!D.open)D.showModal();clearInterval(timer);timer=setInterval(tick,1000);if(!T.pausedAt){listen();screenOn()}paint(true)}
 function start(pet){if(T&&!T.end){run();return}if(!navigator.geolocation){alert("이 브라우저는 위치 측정을 지원하지 않습니다.");return}if(!api()||!api().uid()){alert("로그인한 뒤 이용해 주세요.");return}
   var n=Date.now();T={id:crypto.randomUUID?crypto.randomUUID():n.toString(36)+Math.random().toString(36).slice(2),owner:api().uid(),pet:pet,start:n,off:0,pausedAt:0,end:0,m:0,segs:[[]],seen:n};store();hint("GPS 신호를 찾는 중입니다…");run()}
+/* 산책 중 사진: 이 화면 안의 카메라로 찍어 위치 측정이 끊기지 않게 한다. 찍은 사진은 먼저 기기에 넣어 두고 차례로 올린다. */
+var PK="latte-walk-photos",cam=null,face="environment",camAsk=0,mem=[],left=0,flushing=null,again=false,shotErr="";
+function camTime(){if(!$("trackCam").hidden&&T)$("camClock").textContent=clock(ms())+" · "+(T.m/1000).toFixed(2)+"km"+(T.pausedAt?" · 일시정지":" · 측정 중")}
+function camOff(){camAsk++;if(cam){cam.getTracks().forEach(function(t){t.stop()});cam=null}if($("camView"))$("camView").srcObject=null;if($("trackCam"))$("trackCam").hidden=true}
+function camOn(){if(!T||T.end)return;$("trackCam").hidden=false;$("camShoot").disabled=true;$("camNote").textContent="카메라를 여는 중입니다…";camTime();var n=++camAsk;
+  if(cam){cam.getTracks().forEach(function(t){t.stop()});cam=null}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$("camNote").textContent="이 브라우저에서는 바로 찍을 수 없습니다. ‘앨범에서’를 눌러 주세요.";return}
+  navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:face},width:{ideal:1920},height:{ideal:1440}}}).then(function(s){if(n!==camAsk||$("trackCam").hidden){s.getTracks().forEach(function(t){t.stop()});return}
+    cam=s;var v=$("camView");v.srcObject=s;return Promise.resolve(v.play()).then(function(){$("camShoot").disabled=false;$("camNote").textContent="찍는 동안에도 시간과 경로를 계속 잽니다."})}).catch(function(e){if(n!==camAsk)return;$("camNote").textContent=e&&e.name==="NotAllowedError"?"카메라가 허용되지 않았습니다. 휴대폰 설정에서 허용하거나 ‘앨범에서’를 눌러 주세요.":"카메라를 열지 못했습니다. ‘앨범에서’를 눌러 주세요."})}
+function shoot(){var v=$("camView"),w=v.videoWidth,h=v.videoHeight;if(!w||!T||T.end)return;var k=Math.min(1,1600/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext("2d").drawImage(v,0,0,c.width,c.height);$("camShoot").disabled=true;
+  c.toBlob(function(b){$("camShoot").disabled=!cam;if(b)keep(b).then(function(){$("camNote").textContent="찍었습니다. 이번 산책 사진 "+T.shots+"장"})},"image/jpeg",.82)}
+function idb(mode,fn){return new Promise(function(ok,no){if(!window.indexedDB)return no(new Error("idb"));var q=indexedDB.open(PK,1);q.onupgradeneeded=function(){q.result.createObjectStore("q",{keyPath:"id"})};q.onerror=function(){no(q.error)};q.onsuccess=function(){var d=q.result,t=d.transaction("q",mode),x=fn(t.objectStore("q"));t.oncomplete=function(){d.close();ok(x&&x.result)};t.onerror=t.onabort=function(){d.close();no(t.error)}}})}
+function put(p){return idb("readwrite",function(s){return s.put(p)}).then(function(){mem=mem.filter(function(x){return x.id!==p.id});try{localStorage.setItem(PK,"1")}catch(_){}},function(){mem=mem.filter(function(x){return x.id!==p.id}).concat(p)})}
+function del(p){mem=mem.filter(function(x){return x.id!==p.id});return idb("readwrite",function(s){return s.delete(p.id)}).catch(function(){})}
+function list(){return idb("readonly",function(s){return s.getAll()}).catch(function(){return []}).then(function(l){return l.concat(mem).filter(function(p){return p.owner===(api()&&api().uid())}).sort(function(a,b){return a.at-b.at})})}
+function keep(b){var r=record();r.route=null;r.trail=null;T.shots=(T.shots||0)+1;store();var p={id:api().fileId(),walk:T.id,owner:T.owner,rec:r,blob:b,at:Date.now()+T.shots/1000};p.k=p.id;left++;shots();return put(p).then(function(){flush()})}
+function shots(){var e=$("trackShots");if(!e)return;var n=T&&T.shots||0;e.textContent=left?(n?"사진 "+n+"장 · ":"")+left+"장 올리는 중"+(shotErr?" · "+shotErr:""):n?"사진 "+n+"장을 올렸습니다.":""}
+/* 한 장씩 올린다. 실패하면 기기에 남겨 두고, 인터넷이 돌아오거나 다음 사진을 찍을 때 다시 올린다. */
+function flush(){if(flushing){again=true;return flushing}if(!api()||!api().uid()||!api().photo)return Promise.resolve();again=false;
+  flushing=list().then(function step(l){left=l.length;shots();if(!l.length){shotErr="";try{localStorage.removeItem(PK)}catch(_){}return}var p=l[0];
+    return api().photo(p.rec,p.k,p.blob).then(function(){shotErr="";return del(p).then(list).then(step)},function(e){var m=e&&e.message||"";if(/exist|duplicate/i.test(m)&&!p.re){p.k=api().fileId();p.re=1;return put(p).then(list).then(step)}shotErr=/[가-힣]/.test(m)?m:"인터넷이 연결되면 다시 올립니다.";shots()})}).catch(function(){}).then(function(){flushing=null;if(again)return flush()});return flushing}
+function picked(){var i=$("camPick"),l=[].slice.call(i.files||[],0,10);i.value="";if(T&&!T.pausedAt&&!T.end)listen();   /* 앨범을 여는 동안 멈췄을 수 있는 위치 측정을 다시 잇는다 */
+  l.reduce(function(q,f){return q.then(function(){return api().shrink(f)}).then(function(b){return T&&!T.end?keep(b):0}).then(function(){if(T)$("camNote").textContent="이번 산책 사진 "+T.shots+"장"},function(e){$("camNote").textContent=e.message||"사진을 열지 못했습니다."})},Promise.resolve())}
 function pause(){if(!T||T.pausedAt)return;T.pausedAt=Date.now();hush();if(wake){wake.release().catch(function(){});wake=null}store();view("paused");paint(true)}
 function go(){if(!T||!T.pausedAt)return;T.off+=Date.now()-T.pausedAt;T.pausedAt=0;T.seen=Date.now();if(T.segs[T.segs.length-1].length)T.segs.push([]);store();view("live");listen();screenOn()}
 function finish(){if(!T||T.end)return;T.end=T.pausedAt||ask||Date.now();stop();store();send()}
 function record(){var d=new Date(T.start),p=function(x){return ("0"+x).slice(-2)};return {id:T.id,type:"walk",date:d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()),time:p(d.getHours())+":"+p(d.getMinutes()),tag:"",title:"",memo:"",place:"",min:Math.min(1440,Math.max(1,Math.round(ms()/60000))),km:Math.min(100,Math.round(T.m/10)/100),route:R.pack(T.segs),pet:T.pet,trail:window.latteTrail([].concat.apply([],T.segs)),photos:[],at:Date.now()}}
 function send(){if(!T||sending)return;sending=true;var id=T.id,n=0;map=R.map({tiles:true});$("trackMap").replaceChildren(map);if(!D.open)D.showModal();view("saving");paint(true);hint("저장하는 중입니다…");
-  (function ready(){return api().canWrite()?Promise.resolve():++n>20?Promise.reject(new Error("busy")):new Promise(function(ok){setTimeout(ok,500)}).then(ready)})().then(function(){return api().save(record())}).then(function(){
-    sending=false;if(!T||T.id!==id)return;localStorage.removeItem(KEY);D.dataset.id=id;T=null;view("saved");hint("산책을 저장했습니다. 가족 모두 경로를 볼 수 있습니다.")
+  (T.shots?Promise.race([flush(),new Promise(function(ok){setTimeout(ok,25000)})]):Promise.resolve()).then(function ready(){return api().canWrite()?Promise.resolve():++n>20?Promise.reject(new Error("busy")):new Promise(function(ok){setTimeout(ok,500)}).then(ready)}).then(function(){return api().save(record())}).then(function(){
+    sending=false;if(!T||T.id!==id)return;localStorage.removeItem(KEY);D.dataset.id=id;T=null;view("saved");hint(left?"산책을 저장했습니다. 아직 올리지 못한 사진 "+left+"장은 이 기기에 두었다가 인터넷이 연결되면 올립니다.":"산책을 저장했습니다. 가족 모두 경로를 볼 수 있습니다.")
   },function(){sending=false;if(T&&T.id===id){view("failed");hint("저장하지 못했습니다. 기록은 이 기기에 남아 있으니 인터넷을 확인한 뒤 다시 저장해 주세요.")}})}
-function resume(){if(document.documentElement.hasAttribute("data-gallery-locked")||!api()||!api().uid())return;var t=T||read();if(!t||t.owner!==api().uid())return;if(T&&D.open)return;T=t;
+function resume(){if(document.documentElement.hasAttribute("data-gallery-locked")||!api()||!api().uid())return;try{if(localStorage.getItem(PK))flush()}catch(_){}var t=T||read();if(!t||t.owner!==api().uid())return;if(T&&D.open)return;T=t;
   if(T.end){send();return}
   if(!T.pausedAt&&Date.now()-T.seen>7200000)T.pausedAt=T.seen;   /* 두 시간 넘게 멈춰 있었으면 그때 멈춘 것으로 본다 */
   hint("진행 중이던 산책을 이어서 잽니다.");run()}
 window.latteWalk={start:start,on:function(){return !!T}};$("trackPause").onclick=pause;$("trackGo").onclick=go;
 $("trackEnd").onclick=$("trackEnd2").onclick=function(){ask=Date.now();view("ask")};
 $("trackBack").onclick=function(){view(T.pausedAt?"paused":"live")};$("trackSave").onclick=finish;$("trackRetry").onclick=send;
-$("trackDrop").onclick=function(){if(confirm("이번 산책 기록을 저장하지 않고 버릴까요? 되돌릴 수 없습니다.")){stop();T=null;store();D.close()}};
+$("trackDrop").onclick=function(){if(confirm(T.shots?"이번 산책 기록을 버릴까요? 경로는 되돌릴 수 없고, 찍은 사진은 휴지통으로 갑니다.":"이번 산책 기록을 저장하지 않고 버릴까요? 되돌릴 수 없습니다.")){var k=T.id,had=T.shots;stop();T=null;store();D.close();if(had)list().then(function(l){return Promise.all(l.filter(function(p){return p.walk===k}).map(del))}).then(function(){return flushing}).then(function(){left=0;shots();return api().drop(k)}).catch(function(){})}};
 $("trackClose").onclick=function(){D.close()};$("trackMore").onclick=function(){D.close();window.latteMemoryView.edit(D.dataset.id)};
+$("trackPhoto").onclick=$("trackPhoto2").onclick=camOn;$("camClose").onclick=camOff;$("camShoot").onclick=shoot;$("camFlip").onclick=function(){face=face==="user"?"environment":"user";camOn()};$("camPick").onchange=picked;
 $("trackLock").onclick=function(){D.setAttribute("data-locked","")};
 var hold=0,un=$("trackUnlock");un.onpointerdown=function(){clearTimeout(hold);un.classList.add("on");hold=setTimeout(function(){D.removeAttribute("data-locked");un.classList.remove("on")},900)};
 un.onpointerup=un.onpointerleave=un.onpointercancel=function(){clearTimeout(hold);un.classList.remove("on")};un.onclick=function(e){if(!e.detail)D.removeAttribute("data-locked")};un.oncontextmenu=function(e){e.preventDefault()};
 D.addEventListener("cancel",function(e){e.preventDefault()});
-document.addEventListener("visibilitychange",function(){if(!T||T.end)return;if(document.hidden){store();return}if(!T.pausedAt){listen();screenOn()}paint(true)});
-window.addEventListener("pagehide",function(){if(T)store()});window.addEventListener("latte:access",resume);window.addEventListener("online",function(){if(T&&T.end)send()});
+document.addEventListener("visibilitychange",function(){if(!T||T.end)return;if(document.hidden){store();camOff();return}if(!T.pausedAt){listen();screenOn()}paint(true)});
+window.addEventListener("pagehide",function(){if(T)store()});window.addEventListener("latte:access",resume);window.addEventListener("online",function(){if(T&&T.end)send();else flush()});
 })();
 </script>
 <script>"use strict";
@@ -313,7 +341,7 @@ async function commit(fn,blobs){
       if(o)for(const u of o.members)if(!p.members.includes(u))await hit(client.from("mem_members").delete().eq("pet_id",p.id).eq("user_id",u).select("user_id"))}
     const add=fresh("items");if(add.length)await must(client.from("mem_items").insert(add.map(i=>({id:i.id,pet_id:i.pet,by_id:user.id,type:i.type,...itemCol(i),legacy_key:i.legacy||null}))));
     for(const i of add)if(i.route)await must(client.from("mem_routes").insert({item_id:i.id,route:i.route}));
-    for(const i of kept("items")){const d=diff(itemCol(A("items",i.id)),itemCol(i));if(some(d))await hit(client.from("mem_items").update({...d,updated_at:new Date().toISOString()}).eq("id",i.id).select("id"))}
+    for(const i of kept("items")){const d=diff(itemCol(A("items",i.id)),itemCol(i));if(some(d))await hit(client.from("mem_items").update({...d,updated_at:new Date().toISOString()}).eq("id",i.id).select("id"));if(i.route&&!A("items",i.id).route)await must(client.from("mem_routes").insert({item_id:i.id,route:i.route}))}
     for(const c of fresh("comments"))await must(client.from("mem_comments").insert({id:c.id,item_id:c.item,by_id:user.id,text:c.text}));
     for(const w of fresh("words"))await must(client.from("mem_words").insert({id:w.id,pet_id:w.pet,by_id:user.id,text:w.text}));
     for(const r of fresh("reports"))await must(client.from("mem_reports").insert({id:r.id,pet_id:r.pet,word_id:r.word||null,by_id:user.id,reason:r.reason}));
@@ -626,8 +654,13 @@ async function exportPet(p){
 }
 
 /* ── 산책: 측정 코드는 아래 walk.js, 여기서는 저장만 잇는다 ── */
-window.latteSharedRecords={uid:()=>me?.id||null,canWrite:()=>!!me&&!busy,save:async r=>{const p=r.pet||LATTE;if(find(r.id)||db.items.some(i=>i.legacy===r.id))return;const u=/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(r.id);
-  await change(d=>d.items.push({id:u?r.id:id(),legacy:u?null:r.id,pet:p,also:[],by:me.id,type:"walk",date:r.date,time:r.time,title:"",text:"",place:"",min:r.min,km:r.km,path:r.trail,media:[],route:latteRoute.clean(r.route)}));draw()}};
+const isWalk=(i,k)=>i.id===k||i.legacy===k,walkItem=(r,media)=>{const u=/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(r.id);return{id:u?r.id:id(),legacy:u?null:r.id,pet:r.pet||LATTE,also:[],by:me.id,type:"walk",date:r.date,time:r.time,title:"",text:"",place:"",min:r.min,km:r.km,path:r.trail||null,media,route:latteRoute.clean(r.route)}};
+window.latteSharedRecords={uid:()=>me?.id||null,canWrite:()=>!!me&&!busy,save:async r=>{const o=db.items.find(i=>isWalk(i,r.id));if(o?.route)return;
+  await change(d=>{const i=d.items.find(x=>isWalk(x,r.id));if(i){Object.assign(i,{min:r.min,km:r.km,path:r.trail||null,route:latteRoute.clean(r.route)});delete i.trashed}else d.items.push(walkItem(r,[]))});draw()},
+  /* 산책 중에 찍은 사진 한 장: 올리는 동안에도 측정은 walk.js에서 그대로 이어진다 */
+  photo:async(r,k,blob)=>{const f=(r.pet||LATTE)+"/"+k+".jpg",o=db.items.find(i=>isWalk(i,r.id));if(o?.media.some(m=>m.id===f))return;if(o?.media.length>=40)throw Error("한 산책에는 사진을 40장까지 넣을 수 있습니다.");
+    await change(d=>{const i=d.items.find(x=>isWalk(x,r.id));if(i)i.media.push({id:f,k:"img"});else d.items.push(walkItem({...r,route:null,trail:null},[{id:f,k:"img"}]))},[[f,blob]]);if(!o)tell(r.pet||LATTE);draw()},
+  shrink:f=>shrink(f),fileId:()=>id(),drop:async k=>{if(db.items.some(i=>isWalk(i,k)))await change(d=>{d.items.find(x=>isWalk(x,k)).trashed=Date.now()});draw()}};
 window.latteMemoryView={edit:k=>{const i=find(k)||db.items.find(x=>x.legacy===k);if(i)itemForm(pet(i.pet),"walk",i)}};
 
 /* ── 동작 ── */
