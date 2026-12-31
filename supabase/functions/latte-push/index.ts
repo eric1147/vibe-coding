@@ -59,6 +59,30 @@ Deno.serve(async (req) => {
       if (r.error) throw r.error;
       return reply({ sent: await send(r.data as Sub[], { title: "🐾 라떼 알림 시험", body: "새 사진이 올라오면 이렇게 알려 드릴게요.", url: PAGE }) });
     }
+    if (body.action === "notify" && body.pet) {
+      // 추억 공간: 이 계정이 그 공간에 지난 알림 뒤 올린 사진·동영상을 세어, 같은 공간의 가족에게만 보낸다.
+      const p = await db.from("mem_pets").select("id,name,owner_id,vis").eq("id", String(body.pet)).maybeSingle();
+      if (p.error) throw p.error;
+      const m = p.data ? await db.from("mem_members").select("user_id").eq("pet_id", p.data.id) : null;
+      if (m?.error) throw m.error;
+      const family = p.data ? [p.data.owner_id, ...(m!.data ?? []).map((x) => x.user_id)] : [];
+      if (!p.data || !family.includes(user.id) || (p.data.vis === "me" && p.data.owner_id !== user.id)) return reply({ error: "pet" }, 403);
+      const last = await db.from("latte_push_state").select("last_at").eq("owner_id", user.id).maybeSingle();
+      if (last.error) throw last.error;
+      const now = new Date(), since = new Date(Math.max(now.getTime() - WINDOW_MS, last.data ? Date.parse(last.data.last_at) : 0)).toISOString();
+      const items = await db.from("mem_items").select("media").eq("pet_id", p.data.id).eq("by_id", user.id).is("trashed_at", null).gt("updated_at", since).lte("updated_at", now.toISOString());
+      if (items.error) throw items.error;
+      const n = items.data.reduce((sum, i) => sum + i.media.length, 0);
+      if (!n) return reply({ photos: 0, sent: 0 });
+      const mark = await db.from("latte_push_state").upsert({ owner_id: user.id, last_at: now.toISOString() });
+      if (mark.error) throw mark.error;
+      if (p.data.vis === "me") return reply({ photos: n, sent: 0 });
+      const want = await db.from("mem_profiles").select("user_id").in("user_id", family.filter((u) => u !== user.id)).eq("nophoto", false);
+      if (want.error) throw want.error;
+      const subs = await db.from("latte_push_subscriptions").select("*").in("user_id", want.data.map((x) => x.user_id));
+      if (subs.error) throw subs.error;
+      return reply({ photos: n, sent: await send(subs.data as Sub[], { title: `🐾 ${p.data.name}의 새 사진`, body: "새 사진이 올라왔어요", url: `${PAGE.split("#")[0]}#/pet/${p.data.id}/album` }) });
+    }
     if (body.action === "notify") {
       // 장수는 요청 값을 믿지 않고, 이 계정이 지난 알림 뒤에 실제로 올린 사진을 센다.
       const last = await db.from("latte_push_state").select("last_at").eq("owner_id", user.id).maybeSingle();
