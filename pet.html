@@ -255,7 +255,7 @@ function put(p){return idb("readwrite",function(s){return s.put(p)}).then(functi
 function del(p){mem=mem.filter(function(x){return x.id!==p.id});return idb("readwrite",function(s){return s.delete(p.id)}).catch(function(){})}
 function list(){return idb("readonly",function(s){return s.getAll()}).catch(function(){return []}).then(function(l){return l.concat(mem).filter(function(p){return p.owner===(api()&&api().uid())}).sort(function(a,b){return a.at-b.at})})}
 function keep(b){var r=record();r.route=null;r.trail=null;T.shots=(T.shots||0)+1;store();var p={id:api().fileId(),walk:T.id,owner:T.owner,rec:r,blob:b,at:Date.now()+T.shots/1000};p.k=p.id;left++;shots();return put(p).then(function(){flush()})}
-function shots(){var e=$("trackShots");if(!e)return;var n=T&&T.shots||0;e.textContent=left?(n?"사진 "+n+"장 · ":"")+left+"장 올리는 중"+(shotErr?" · "+shotErr:""):n?"사진 "+n+"장을 올렸습니다.":""}
+function shots(){var e=$("trackShots");if(!e)return;var n=T&&T.shots||0;e.textContent=left?(n?"사진 "+n+"장 · ":"")+left+"장 올리는 중"+(shotErr?" · "+shotErr:""):n?"사진 "+n+"장을 앨범에 올렸습니다.":""}
 /* 한 장씩 올린다. 실패하면 기기에 남겨 두고, 인터넷이 돌아오거나 다음 사진을 찍을 때 다시 올린다. */
 function flush(){if(flushing){again=true;return flushing}if(!api()||!api().uid()||!api().photo)return Promise.resolve();again=false;
   flushing=list().then(function step(l){left=l.length;shots();if(!l.length){shotErr="";try{localStorage.removeItem(PK)}catch(_){}return}var p=l[0];
@@ -453,7 +453,7 @@ const daysOf=p=>{const end=p.memorial?p.gone:today();return p.met&&end&&end>=p.m
 /* ── 조각 ── */
 const pic=(m,alt="")=>!m?`<div class="pic none" aria-hidden="true">♡</div>`:`<div class="pic">${m.k==="vid"?`<video data-m="${m.id}" muted playsinline preload="metadata" aria-label="${esc(alt)}"></video>`:`<img data-m="${m.id}" alt="${esc(alt)}" class="${m.fit?"fit":""}">`}</div>`;
 /* map 표시가 있는 그림(산책 경로 캡처)은 산책 메뉴에서만, 가족에게만 보인다 */
-const pics=i=>i.media.filter(m=>!m.map),maps=i=>canWrite(pet(i.pet))?i.media.filter(m=>m.map):[],seen=(i,all)=>all?[...maps(i),...pics(i)]:pics(i);
+const pics=i=>i.media.filter(m=>!m.map),maps=i=>canWrite(pet(i.pet))?i.media.filter(m=>m.map):[],seen=(i,all)=>all?maps(i):pics(i);
 const shot=(i,all)=>{const l=seen(i,all);return l.length?`<div class="shots"><button class="shot" data-do="view" data-id="${i.id}" ${all?'data-all="1"':""} aria-label="${esc(i.title||"추억")} 크게 보기">${pic(l[0],i.title)}${l.length>1?`<span class="n">${l.length}장</span>`:l[0].k==="vid"?'<span class="n">영상</span>':""}</button></div>`:""};
 const acts=i=>canEdit(i)?`<div class="acts"><button class="link" data-do="edit" data-id="${i.id}">고치기</button><button class="link" data-do="trash" data-id="${i.id}">지우기</button></div>`:"";
 const tags=(i,p)=>{const l=of(i);return p.all||l.length>1?`<p class="tags" aria-label="함께한 아이">${l.map(x=>`<span>${esc(x.name)}</span>`).join("")}</p>`:""};
@@ -551,7 +551,7 @@ function days(p){
 }
 function walks(p){
   const l=items(p,"walk").sort((a,b)=>(b.date+b.time)<(a.date+a.time)?-1:1);
-  return`<h2>산책</h2>${walkers(p).length?`<div class="empty"><p>시간과 거리, 걸은 길을 잽니다. 지도는 가족에게만 보입니다. 공간을 모두에게 공개해도 다른 사람에게는 출발·도착 200m를 뺀 길 모양만 보입니다.</p><div class="row"><button class="btn main" data-do="walkstart" data-id="${p.id}">산책 시작</button><button class="btn" data-do="add" data-type="walk" data-id="${p.id}">직접 적기</button></div></div>`:""}${l.map(i=>`<article class="day"><p class="muted">${ko(i.date)}<br>${esc(i.time||"")}${i.place?"<br>"+esc(i.place):""}</p><div>${tags(i,p)}<h3>${esc(i.title||"산책")}</h3><p>${dist(i)}</p><p style="white-space:pre-line">${esc(i.text)}</p>${way(i)}${i.route&&maps(i).length?shot(i,1):shot(i)}<p class="muted">${name(i.by)}</p>${acts(i)}${talk(i)}</div></article>`).join("")||'<p style="margin-top:20px">아직 산책 기록이 없습니다.</p>'}`
+  return`<h2>산책</h2>${walkers(p).length?`<div class="empty"><p>시간과 거리, 걸은 길을 잽니다. 지도는 가족에게만 보입니다. 공간을 모두에게 공개해도 다른 사람에게는 출발·도착 200m를 뺀 길 모양만 보입니다.</p><div class="row"><button class="btn main" data-do="walkstart" data-id="${p.id}">산책 시작</button><button class="btn" data-do="add" data-type="walk" data-id="${p.id}">직접 적기</button></div></div>`:""}${l.map(i=>`<article class="day"><p class="muted">${ko(i.date)}<br>${esc(i.time||"")}${i.place?"<br>"+esc(i.place):""}</p><div>${tags(i,p)}<h3>${esc(i.title||"산책")}</h3><p>${dist(i)}</p><p style="white-space:pre-line">${esc(i.text)}</p>${way(i)}<p class="muted">${name(i.by)}</p>${acts(i)}${talk(i)}</div></article>`).join("")||'<p style="margin-top:20px">아직 산책 기록이 없습니다.</p>'}`
 }
 const dist=i=>[i.min?i.min+"분":"",i.km?i.km+"km":""].filter(Boolean).join(" · ");
 function manage(p){
