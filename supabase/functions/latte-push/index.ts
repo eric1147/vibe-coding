@@ -37,7 +37,7 @@ Deno.serve(async (req) => {
     const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
     const { data: { user } } = token ? await db.auth.getUser(token) : { data: { user: null } };
     if (!user) return reply({ error: "login" }, 401);
-    const member = await db.from("latte_photo_members").select("user_id").eq("user_id", user.id).maybeSingle();
+    const member = await db.rpc("mem_is_member", { p_user: user.id });
     if (member.error) throw member.error;
     if (!member.data) return reply({ error: "member" }, 403);
     const body = await req.json().catch(() => ({}));
