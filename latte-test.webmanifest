@@ -1,0 +1,23 @@
+{
+  "id": "./pet-test.html",
+  "name": "펫담 테스트",
+  "short_name": "펫담 테스트",
+  "lang": "ko",
+  "start_url": "./pet-test.html",
+  "scope": "./pet-test.html",
+  "display": "standalone",
+  "background_color": "#dfe7fc",
+  "theme_color": "#dfe7fc",
+  "icons": [
+    {
+      "src": "img/petdam-test-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "img/petdam-test-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

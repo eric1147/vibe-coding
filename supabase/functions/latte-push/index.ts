@@ -5,14 +5,14 @@ import webpush from "npm:web-push@3.6.7";
 import { type Device, sendApns } from "./apns.ts";
 
 const ORIGIN = "https://eric1147.github.io";
-const PAGE = ORIGIN + "/vibe-coding/pet.html#photos";
+const PAGE = ORIGIN + "/vibe-coding/" + (Deno.env.get("PETDAM_PAGE") || "pet.html") + "#photos"; // 시험용 서버만 값을 둔다
 const PUSH_HOSTS = [/^fcm\.googleapis\.com$/, /^web\.push\.apple\.com$/, /\.push\.apple\.com$/, /\.push\.services\.mozilla\.com$/, /\.notify\.windows\.com$/];
 const WINDOW_MS = 30 * 60 * 1000;
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
 const vapidDetails = { subject: PAGE.split("#")[0], publicKey: Deno.env.get("LATTE_VAPID_PUBLIC")!, privateKey: Deno.env.get("LATTE_VAPID_PRIVATE")! };
 const cors = { "Access-Control-Allow-Origin": ORIGIN, "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin" };
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
-const apns = { key: Deno.env.get("PETDAM_APNS_KEY") || "", keyId: Deno.env.get("PETDAM_APNS_KEY_ID") || "", teamId: "Y4A39J83V5", topic: "io.github.eric1147.lattewalk" };
+const apns = { key: Deno.env.get("PETDAM_APNS_KEY") || "", keyId: Deno.env.get("PETDAM_APNS_KEY_ID") || "", teamId: "Y4A39J83V5", topic: Deno.env.get("PETDAM_APNS_TOPIC") || "io.github.eric1147.lattewalk" };
 type Sub = { endpoint: string; user_id: string; p256dh: string; auth: string };
 
 function pushHost(url: string) {

@@ -25,3 +25,10 @@ TestFlight 빌드는 올린 지 90일이 지나면 열리지 않으므로 그 �
 
 ## 검사
 `node tests/replay.test.js`
+
+## 테스트판
+
+- 수정은 먼저 `pet-test.html`과 ‘펫담 테스트’ 앱에서 시험하고, 확인한 뒤 본판에 옮긴다. 두 페이지는 내용이 같은 파일이라 `cp pet-test.html pet.html`로 옮긴다(주소로 테스트판인지 구분).
+- 테스트판은 서버(Supabase `petdam-test`), 로그인, 자료가 본판과 완전히 따로다. 서버를 새로 만들 때는 `supabase/test/base.sql`, 관리자 등록, `supabase/migrations` 순서로 실행한다.
+- 앱 올리기: `./ship.sh test upload`(테스트), `./ship.sh main upload`(본판).
+- 가족에게 꼭 앱 업데이트를 시켜야 하는 큰 업데이트일 때만 페이지의 `APP_NEED`를 새 빌드 번호로 올린다.

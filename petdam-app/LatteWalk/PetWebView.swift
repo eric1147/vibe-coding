@@ -10,7 +10,9 @@ struct PetWebView: UIViewRepresentable {
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, WKScriptMessageHandlerWithReply,
                              WKDownloadDelegate {
         static let host = "eric1147.github.io"
-        static let page = URL(string: "https://eric1147.github.io/vibe-coding/pet.html")!
+        /// 본판은 pet.html, 테스트판은 pet-test.html (빌드 설정 PETDAM_PAGE)
+        static let page = URL(string: "https://eric1147.github.io/vibe-coding/")!
+            .appendingPathComponent(Bundle.main.object(forInfoDictionaryKey: "PetdamPage") as? String ?? "pet.html")
 
         let web: WKWebView
         private let tracker = WalkTracker()
@@ -49,6 +51,8 @@ struct PetWebView: UIViewRepresentable {
             c.removeAllUserScripts()
             c.addUserScript(WKUserScript(source: js.replacingOccurrences(of: "/*LAST_QUEUED_TS*/0", with: "\(last)"),
                                          injectionTime: .atDocumentStart, forMainFrameOnly: true))
+            let build = Int(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "") ?? 0
+            c.addUserScript(WKUserScript(source: "window.__petdamApp = {build: \(build)}", injectionTime: .atDocumentStart, forMainFrameOnly: true))
             web.load(URLRequest(url: Self.page))
         }
 
@@ -126,6 +130,11 @@ struct PetWebView: UIViewRepresentable {
             }
             if let url = action.request.url, action.targetFrame?.isMainFrame ?? true,
                ["http", "https"].contains(url.scheme ?? ""), url.host != Self.host {
+                decisionHandler(.cancel)
+                UIApplication.shared.open(url)
+                return
+            }
+            if let url = action.request.url, url.scheme == "itms-beta" {   // TestFlight 열기
                 decisionHandler(.cancel)
                 UIApplication.shared.open(url)
                 return
