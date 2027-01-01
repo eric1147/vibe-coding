@@ -1,7 +1,7 @@
 {
   "id": "./pet.html",
-  "name": "골댕이라떼",
-  "short_name": "골댕이라떼",
+  "name": "펫담",
+  "short_name": "펫담",
   "lang": "ko",
   "start_url": "./pet.html",
   "scope": "./",
