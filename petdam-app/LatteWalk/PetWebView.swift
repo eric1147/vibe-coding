@@ -7,7 +7,7 @@ struct PetWebView: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView { context.coordinator.web }
     func updateUIView(_ view: WKWebView, context: Context) {}
 
-    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, WKDownloadDelegate {
         static let host = "eric1147.github.io"
         static let page = URL(string: "https://eric1147.github.io/vibe-coding/pet.html")!
 
@@ -16,6 +16,7 @@ struct PetWebView: UIViewRepresentable {
         private var sending = false
         private var round = 0
         private var pendingError: Int?
+        private var saved: [ObjectIdentifier: URL] = [:]
 
         override init() {
             let config = WKWebViewConfiguration()
@@ -82,6 +83,7 @@ struct PetWebView: UIViewRepresentable {
 
         func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
             guard message.frameInfo.isMainFrame, message.frameInfo.securityOrigin.host == Self.host else { return }
+            if let job = message.body as? [String: Any], let title = job["print"] as? String { book(title); return }
             switch message.body as? String {
             case "start": tracker.start(); deliver()
             case "stop": tracker.stop()
@@ -94,8 +96,9 @@ struct PetWebView: UIViewRepresentable {
         func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
                      decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
             if action.shouldPerformDownload {
-                decisionHandler(.cancel)
-                show("시험 앱에서는 파일 저장을 지원하지 않습니다. Safari에서 이용해 주세요.")
+                // 페이지가 직접 만든 파일(추억 내려받기)만 받는다
+                let mine = action.sourceFrame.isMainFrame && action.request.url?.scheme == "blob"
+                decisionHandler(mine ? .download : .cancel)
                 return
             }
             if let url = action.request.url, action.targetFrame?.isMainFrame ?? true,
@@ -105,6 +108,65 @@ struct PetWebView: UIViewRepresentable {
                 return
             }
             decisionHandler(.allow)
+        }
+
+        // MARK: 추억 내려받기·추억 책: 파일로 만들어 아이폰의 공유 화면(파일에 저장, 프린트 등)에 넘긴다
+
+        func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) {
+            download.delegate = self
+        }
+
+        func download(_ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String,
+                      completionHandler: @escaping (URL?) -> Void) {
+            let url = Self.place(suggestedFilename)
+            saved[ObjectIdentifier(download)] = url
+            completionHandler(url)
+        }
+
+        func downloadDidFinish(_ download: WKDownload) {
+            if let url = saved.removeValue(forKey: ObjectIdentifier(download)) { share(url) }
+        }
+
+        func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
+            if let url = saved.removeValue(forKey: ObjectIdentifier(download)) { Self.discard(url) }
+            show("파일을 만들지 못했습니다. 저장 공간을 확인하고 다시 시도해 주세요.")
+        }
+
+        /// 겹치지 않는 임시 폴더 안의 자리
+        private static func place(_ name: String) -> URL {
+            let dir = FileManager.default.temporaryDirectory.appendingPathComponent("share-" + UUID().uuidString)
+            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            let safe = name.components(separatedBy: CharacterSet(charactersIn: "/\\:")).joined(separator: "_")
+            return dir.appendingPathComponent(safe.isEmpty ? "펫담" : safe)
+        }
+
+        private static func discard(_ url: URL) { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+
+        private func share(_ url: URL) {
+            guard var top = web.window?.rootViewController else { return Self.discard(url) }
+            while let next = top.presentedViewController { top = next }
+            let sheet = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+            sheet.popoverPresentationController?.sourceView = web
+            sheet.popoverPresentationController?.sourceRect = CGRect(x: web.bounds.midX, y: web.bounds.maxY - 1, width: 1, height: 1)
+            sheet.completionWithItemsHandler = { kind, done, _, _ in if done || kind == nil { Self.discard(url) } }
+            top.present(sheet, animated: true)
+        }
+
+        /// 인쇄용 화면을 A5 PDF로 만든다
+        private func book(_ title: String) {
+            let paper = A5Paper(), page = paper.paperRect
+            paper.addPrintFormatter(web.viewPrintFormatter(), startingAtPageAt: 0)
+            let count = paper.numberOfPages
+            guard count > 0 else { return show("추억 책을 만들지 못했습니다. 다시 시도해 주세요.") }
+            let data = UIGraphicsPDFRenderer(bounds: page).pdfData { pdf in
+                paper.prepare(forDrawingPages: NSRange(location: 0, length: count))
+                for i in 0..<count { pdf.beginPage(); paper.drawPage(at: i, in: page) }
+            }
+            let url = Self.place(title + ".pdf")
+            do { try data.write(to: url); share(url) } catch {
+                Self.discard(url)
+                show("파일을 저장하지 못했습니다. 저장 공간을 확인해 주세요.")
+            }
         }
 
         /// 새 창으로 여는 링크. 다른 사이트는 위에서 이미 Safari로 보냈다.
@@ -163,4 +225,10 @@ struct PetWebView: UIViewRepresentable {
             return true
         }
     }
+}
+
+/// 추억 책의 종이. 페이지의 인쇄 설정(A5, 여백 12mm)과 같다.
+private final class A5Paper: UIPrintPageRenderer {
+    override var paperRect: CGRect { CGRect(x: 0, y: 0, width: 419.5, height: 595.3) }
+    override var printableRect: CGRect { paperRect }   // 여백은 페이지의 @page가 넣는다
 }

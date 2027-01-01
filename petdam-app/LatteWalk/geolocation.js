@@ -72,6 +72,9 @@
     }
   } });
 
+  /* 추억 책: 웹의 인쇄 창은 앱에서 열리지 않으므로 앱이 PDF로 만든다. */
+  window.print = function () { post({ print: document.title }); };
+
   /* 앱에서는 맞지 않는 안내 문구와, 앱에 필요 없는 뒤로 가기 링크 */
   document.addEventListener("DOMContentLoaded", function () {
     var css = document.createElement("style");
