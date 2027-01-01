@@ -554,7 +554,9 @@ function lkPaint(){const o=$("#lkout"),k=route[1];if(!o||!LK.d[k])return;const l
 function lkMe(){if(LK.finding)return;const end=(me_,note)=>{if(!LK.finding)return;clearTimeout(w);LK.finding=false;if(me_){LK.me=me_;LK.n=10}LK.note=note||"";if(route[0]==="look")draw()},w=setTimeout(()=>end(null,"위치를 찾지 못했습니다. 동네 이름으로 찾아보세요."),20000);LK.finding=true;LK.note="";draw();
   if(!navigator.geolocation)return end(null,"이 기기에서는 위치를 쓸 수 없습니다. 동네 이름으로 찾아보세요.");
   navigator.geolocation.getCurrentPosition(p=>end([p.coords.latitude,p.coords.longitude]),e=>end(null,e.code===1?"위치 사용이 꺼져 있습니다. 휴대폰 설정에서 위치를 허용하거나 동네 이름으로 찾아보세요.":"위치를 찾지 못했습니다. 동네 이름으로 찾아보세요."),{enableHighAccuracy:false,timeout:15000,maximumAge:300000})}
-const look=t=>{const k=LKT.some(x=>x[0]===t)?t:"tips";if(k==="vets"||k==="places")setTimeout(lkPaint,0);return`<nav class="tabs look-tabs" aria-label="둘러보기 메뉴">${LKT.map(([x,n])=>`<a href="#/look/${x}"${x===k?' aria-current="page"':""}>${n}</a>`).join("")}</nav><div class="panel">${k==="tips"?lkTips():k==="events"?lkEvents():k==="spaces"?openSpaces():lkSpots(k)}</div>`};
+/* 본판의 휴대폰·앱에서는 아직 예전 둘러보기를 보인다(2027-01-01 사용자: "모바일에서는 조금 고민"). 열 때는 lkOld를 지운다. */
+const LKW=matchMedia("(max-width:860px)"),lkOld=()=>!TEST&&(LKW.matches||IOSAPP||/iPhone|Android.*Mobile/.test(UA));LKW.addEventListener("change",()=>{if(route[0]==="look"&&!TEST)draw()});
+const look=t=>{if(lkOld())return`<section>${openSpaces()}</section>`;const k=LKT.some(x=>x[0]===t)?t:"tips";if(k==="vets"||k==="places")setTimeout(lkPaint,0);return`<nav class="tabs look-tabs" aria-label="둘러보기 메뉴">${LKT.map(([x,n])=>`<a href="#/look/${x}"${x===k?' aria-current="page"':""}>${n}</a>`).join("")}</nav><div class="panel">${k==="tips"?lkTips():k==="events"?lkEvents():k==="spaces"?openSpaces():lkSpots(k)}</div>`};
 const myPets=()=>`<section><h2>내 반려동물</h2><div class="pets">${db.pets.filter(canWrite).map(card).join("")}<button class="pet add" data-do="petform"><span>${IC.plus}반려동물 등록하기</span></button></div><p style="margin-top:22px"><button class="link" data-do="usecode">초대 코드로 가족의 공간에 들어가기</button></p></section>`;
 /* 로그인·가입·찾기. flow는 메일로 받은 번호를 넣는 두 번째 단계로 이어 준다. */
 let flow={};
