@@ -7,7 +7,8 @@ struct PetWebView: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView { context.coordinator.web }
     func updateUIView(_ view: WKWebView, context: Context) {}
 
-    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, WKDownloadDelegate {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, WKScriptMessageHandlerWithReply,
+                             WKDownloadDelegate {
         static let host = "eric1147.github.io"
         static let page = URL(string: "https://eric1147.github.io/vibe-coding/pet.html")!
 
@@ -29,6 +30,7 @@ struct PetWebView: UIViewRepresentable {
             web.navigationDelegate = self
             web.uiDelegate = self
             config.userContentController.add(self, name: "latteWalk")
+            config.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "petdamPush")
             tracker.onPoint = { [weak self] in self?.deliver() }
             tracker.onError = { [weak self] code in self?.report(code) }
             NotificationCenter.default.addObserver(self, selector: #selector(active),
@@ -39,6 +41,7 @@ struct PetWebView: UIViewRepresentable {
         private func load() {
             sending = false
             round += 1
+            PushCenter.onOpen = nil   // 새로 여는 동안 누른 알림은 다 열린 뒤에 보여 준다
             guard let url = Bundle.main.url(forResource: "geolocation", withExtension: "js"),
                   let js = try? String(contentsOf: url, encoding: .utf8) else { fatalError("geolocation.js 없음") }
             let last = Int(tracker.queue.last?.ts ?? 0)
@@ -91,7 +94,27 @@ struct PetWebView: UIViewRepresentable {
             }
         }
 
+        // MARK: 새 사진 알림
+
+        func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage,
+                                   replyHandler: @escaping (Any?, String?) -> Void) {
+            guard message.frameInfo.isMainFrame, message.frameInfo.securityOrigin.host == Self.host,
+                  let what = message.body as? String, ["ask", "status"].contains(what) else { return replyHandler(nil, "거절") }
+            PushCenter.token(ask: what == "ask") { replyHandler($0, nil) }
+        }
+
+        /// 누른 알림의 화면(예: #/pet/…/album)으로 간다. 우리 페이지 안의 주소만 연다.
+        private func open(_ url: URL) {
+            guard url.scheme == "https", url.host == Self.host, url.path == Self.page.path, let place = url.fragment,
+                  let data = try? JSONEncoder().encode("#" + place), let text = String(data: data, encoding: .utf8) else { return }
+            web.evaluateJavaScript("location.hash = \(text); 0")
+        }
+
         // MARK: 페이지 이동
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            PushCenter.onOpen = { [weak self] in self?.open($0) }
+        }
 
         func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
                      decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {

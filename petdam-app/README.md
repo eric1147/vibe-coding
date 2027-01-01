@@ -7,7 +7,7 @@
 
 ## 새 버전 올리기
 1. `LatteWalk.xcodeproj`의 `CURRENT_PROJECT_VERSION`을 1 올린다.
-2. Xcode에서 Any iOS Device를 고르고 Product > Archive를 실행한다.
+2. (명령줄로 서명 없이 archive하면 알림 권한이 빠지므로, 내보내기 전에 권한을 넣어 서명했는지 확인한다.) Xcode에서 Any iOS Device를 고르고 Product > Archive를 실행한다.
 3. Distribute App > App Store Connect로 업로드한다.
 4. App Store Connect > 펫담 > TestFlight에서 빌드가 `가족` 그룹에 있는지 확인한다.
 
@@ -17,7 +17,7 @@ TestFlight 빌드는 올린 지 90일이 지나면 열리지 않으므로 그 �
 - 앱에서는 처음에 한 번 다시 로그인해야 한다. Safari·홈 화면 앱에서 진행 중이던 산책은 이어지지 않는다.
 - 앱을 위로 밀어 완전히 끄면 측정도 멈춘다. 화면만 끄거나 다른 앱을 쓰는 것은 괜찮다.
 - 추억 내려받기와 추억 책(A5 PDF)은 아이폰의 공유 화면으로 저장하거나 인쇄한다.
-- 새 사진 알림은 아직 이 앱에서 되지 않는다(APNs 키 필요).
+- 새 사진 알림은 ‘계정 > 알림 받기’에서 켠다. 서버 함수 `latte-push`가 APNs로 보내며, 키는 Supabase 비밀 저장소에만 있다.
 - 안드로이드는 이 앱이 아니라 `pet.html#/app`에서 크롬으로 설치한다.
 
 ## 휴대폰에서 확인할 것

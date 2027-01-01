@@ -2,6 +2,7 @@
 // 비밀 키(LATTE_VAPID_PRIVATE)는 Supabase 비밀 저장소에만 둔다.
 import { createClient } from "npm:@supabase/supabase-js@2.95.0";
 import webpush from "npm:web-push@3.6.7";
+import { type Device, sendApns } from "./apns.ts";
 
 const ORIGIN = "https://eric1147.github.io";
 const PAGE = ORIGIN + "/vibe-coding/pet.html#photos";
@@ -11,6 +12,7 @@ const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
 const vapidDetails = { subject: PAGE.split("#")[0], publicKey: Deno.env.get("LATTE_VAPID_PUBLIC")!, privateKey: Deno.env.get("LATTE_VAPID_PRIVATE")! };
 const cors = { "Access-Control-Allow-Origin": ORIGIN, "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin" };
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+const apns = { key: Deno.env.get("PETDAM_APNS_KEY") || "", keyId: Deno.env.get("PETDAM_APNS_KEY_ID") || "", teamId: "Y4A39J83V5", topic: "io.github.eric1147.lattewalk" };
 type Sub = { endpoint: string; user_id: string; p256dh: string; auth: string };
 
 function pushHost(url: string) {
@@ -28,6 +30,18 @@ async function send(subs: Sub[], message: Record<string, string>) {
     } catch (e) { console.error("push", (e as Error).name); }
   }));
   return sent;
+}
+
+/** 이 사람들의 아이폰 앱으로 보낸다. 여기서 실패해도 웹 알림은 그대로 간다. */
+async function sendApp(users: string[], message: Record<string, string>) {
+  if (!apns.key || !users.length) return 0;
+  try {
+    const d = await db.from("petdam_push_devices").select("token,user_id,env").in("user_id", users);
+    if (d.error) throw d.error;
+    const r = await sendApns(d.data as Device[], message, apns);
+    if (r.gone.length) await db.from("petdam_push_devices").delete().in("token", r.gone);
+    return r.sent;
+  } catch (e) { console.error("apns", (e as Error).message); return 0; }
 }
 
 Deno.serve(async (req) => {
@@ -49,6 +63,18 @@ Deno.serve(async (req) => {
       if (r.error) throw r.error;
       return reply({ ok: true });
     }
+    if (body.action === "subscribe-ios") {
+      const token = String(body.token || "").toLowerCase();
+      if (!/^[0-9a-f]{64,200}$/.test(token) || !["production", "sandbox"].includes(body.env)) return reply({ error: "subscription" }, 400);
+      const r = await db.from("petdam_push_devices").upsert({ token, user_id: user.id, env: body.env });
+      if (r.error) throw r.error;
+      return reply({ ok: true });
+    }
+    if (body.action === "unsubscribe-ios") {
+      const r = await db.from("petdam_push_devices").delete().eq("token", String(body.token || "").toLowerCase()).eq("user_id", user.id);
+      if (r.error) throw r.error;
+      return reply({ ok: true });
+    }
     if (body.action === "unsubscribe") {
       const r = await db.from("latte_push_subscriptions").delete().eq("endpoint", String(body.endpoint || "")).eq("user_id", user.id);
       if (r.error) throw r.error;
@@ -57,7 +83,9 @@ Deno.serve(async (req) => {
     if (body.action === "test") {
       const r = await db.from("latte_push_subscriptions").select("*").eq("user_id", user.id).limit(10);
       if (r.error) throw r.error;
-      return reply({ sent: await send(r.data as Sub[], { title: "🐾 라떼 알림 시험", body: "새 사진이 올라오면 이렇게 알려 드릴게요.", url: PAGE }) });
+      const message = { title: "🐾 펫담 알림 시험", body: "새 사진이 올라오면 이렇게 알려 드릴게요.", url: PAGE };
+      const [web, app] = await Promise.all([send(r.data as Sub[], message), sendApp([user.id], message)]);
+      return reply({ sent: web + app });
     }
     if (body.action === "notify" && body.pet) {
       // 추억 공간: 이 계정이 그 공간에 지난 알림 뒤 올린 사진·동영상을 세어, 같은 공간의 가족에게만 보낸다.
@@ -81,7 +109,9 @@ Deno.serve(async (req) => {
       if (want.error) throw want.error;
       const subs = await db.from("latte_push_subscriptions").select("*").in("user_id", want.data.map((x) => x.user_id));
       if (subs.error) throw subs.error;
-      return reply({ photos: n, sent: await send(subs.data as Sub[], { title: `🐾 ${p.data.name}의 새 사진`, body: "새 사진이 올라왔어요", url: `${PAGE.split("#")[0]}#/pet/${p.data.id}/album` }) });
+      const message = { title: `🐾 ${p.data.name}의 새 사진`, body: "새 사진이 올라왔어요", url: `${PAGE.split("#")[0]}#/pet/${p.data.id}/album` };
+      const [web, app] = await Promise.all([send(subs.data as Sub[], message), sendApp(want.data.map((x) => x.user_id), message)]);
+      return reply({ photos: n, sent: web + app });
     }
     if (body.action === "notify") {
       // 장수는 요청 값을 믿지 않고, 이 계정이 지난 알림 뒤에 실제로 올린 사진을 센다.

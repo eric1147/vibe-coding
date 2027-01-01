@@ -2,6 +2,8 @@ import SwiftUI
 
 @main
 struct LatteWalkApp: App {
+    @UIApplicationDelegateAdaptor(PushCenter.self) private var push
+
     var body: some Scene {
         WindowGroup {
             PetWebView()

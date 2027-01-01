@@ -399,9 +399,18 @@ setInterval(refresh,60000);document.addEventListener("visibilitychange",refresh)
 const PUSH_KEY="BGH9cDSvlK6jqmNadmlkkaPUX26f2_v53SttZRw0-fmbLAfBuWYym_daZgPhfmjE_0k-bejlPsr_mfWye0Gbl34";let pushOn=false;
 const pushCan=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window,pushCall=async body=>{const r=await client.functions.invoke("latte-push",{body});if(r.error)throw r.error;return r.data};
 const pushSub=async()=>{const g=await navigator.serviceWorker.getRegistration("pet.html");return g?g.pushManager.getSubscription():null};
-async function pushSync(){if(!pushCan())return;try{const s=await pushSub();pushOn=!!s&&Notification.permission==="granted";if(pushOn)await pushCall({action:"subscribe",subscription:s.toJSON()})}catch(_){}}
+/* 아이폰 앱: 앱이 알림 허용을 묻고 기기 번호를 준다. 켠 적이 있을 때만 다시 등록한다. */
+const appPush=window.webkit?.messageHandlers?.petdamPush,APPPUSH="petdam-push",appFlag=v=>{try{if(v===undefined)return localStorage.getItem(APPPUSH)==="1";if(v)localStorage.setItem(APPPUSH,"1");else localStorage.removeItem(APPPUSH)}catch(_){return false}};
+async function appPushSwitch(){
+  if(!appPush)throw Error("TestFlight에서 펫담을 업데이트한 뒤 켜 주세요.");
+  if(pushOn){const r=await appPush.postMessage("status");if(r?.token)await pushCall({action:"unsubscribe-ios",token:r.token});appFlag(false);pushOn=false;return"이 기기의 알림을 껐습니다."}
+  const r=await appPush.postMessage("ask");if(!r?.token)throw Error(r?.denied?"알림이 허용되지 않았습니다. 아이폰 설정 > 알림 > 펫담에서 허용해 주세요.":"알림을 등록하지 못했습니다. 인터넷을 확인하고 다시 시도해 주세요.");
+  await pushCall({action:"subscribe-ios",token:r.token,env:r.env});appFlag(true);pushOn=true;return"이 기기로 새 사진 알림을 보내 드립니다."
+}
+async function pushSync(){if(window.__latteWalk){if(!appPush||!appFlag())return;try{const r=await appPush.postMessage("status");pushOn=!!r?.token;if(pushOn)await pushCall({action:"subscribe-ios",token:r.token,env:r.env})}catch(_){}return}if(!pushCan())return;try{const s=await pushSub();pushOn=!!s&&Notification.permission==="granted";if(pushOn)await pushCall({action:"subscribe",subscription:s.toJSON()})}catch(_){}}
 async function pushSwitch(){
-  if(!pushCan())throw Error(window.__latteWalk?"이 앱의 알림은 준비하고 있습니다.":/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent)?"아이폰은 사파리 공유 버튼에서 ‘홈 화면에 추가’를 누른 뒤, 홈 화면의 펫담 아이콘으로 열어 알림을 켜 주세요.":"이 브라우저는 알림을 지원하지 않습니다. 크롬이나 사파리로 열어 주세요.");
+  if(window.__latteWalk)return appPushSwitch();
+  if(!pushCan())throw Error(/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent)?"아이폰은 사파리 공유 버튼에서 ‘홈 화면에 추가’를 누른 뒤, 홈 화면의 펫담 아이콘으로 열어 알림을 켜 주세요.":"이 브라우저는 알림을 지원하지 않습니다. 크롬이나 사파리로 열어 주세요.");
   if(pushOn){const s=await pushSub();if(s){await pushCall({action:"unsubscribe",endpoint:s.endpoint});await s.unsubscribe()}pushOn=false;return"이 기기의 알림을 껐습니다."}
   if(await Notification.requestPermission()!=="granted")throw Error("알림이 허용되지 않았습니다. 휴대폰이나 브라우저 설정에서 이 페이지의 알림을 허용해 주세요.");
   const g=await navigator.serviceWorker.register("latte-sw.js",{scope:"./"});await navigator.serviceWorker.ready;

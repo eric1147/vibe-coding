@@ -4,8 +4,8 @@ self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 self.addEventListener("push", e => {
   let d = {};
   try { d = e.data.json() } catch (_) {}
-  e.waitUntil(self.registration.showNotification(d.title || "🐾 라떼의 새 사진", {
-    body: d.body || "라떼 페이지에서 확인해 보세요.", icon: "img/latte-icon-v2-192.png", tag: "latte-photo", renotify: true, data: d.url
+  e.waitUntil(self.registration.showNotification(d.title || "🐾 펫담의 새 사진", {
+    body: d.body || "펫담에서 확인해 보세요.", icon: "img/latte-icon-v2-192.png", tag: "latte-photo", renotify: true, data: d.url
   }));
 });
 self.addEventListener("notificationclick", e => {
