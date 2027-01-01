@@ -1,7 +1,7 @@
 // 실제 pet.html의 산책 스크립트에 geolocation.js를 붙여, 화면이 꺼진 동안의 점을 몰아서 전달해 본다.
 // 실행: node tests/replay.test.js [pet.html 경로]
 const fs = require("fs"), path = require("path"), vm = require("vm"), assert = require("assert");
-const html = fs.readFileSync(process.argv[2] || path.join(__dirname, "../../vibe-coding/pet.html"), "utf8");
+const html = fs.readFileSync(process.argv[2] || ["../../pet.html", "../../vibe-coding/pet.html"].map(f => path.join(__dirname, f)).find(f => fs.existsSync(f) && fs.readFileSync(f, "utf8").includes('KEY="latte-walk-live"')), "utf8");
 const walk = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).find(s => s.includes('KEY="latte-walk-live"'))?.replace(/^[\s\S]*?(?=\/\* 산책 측정)/, "");
 assert(walk, "pet.html에서 산책 스크립트를 찾지 못함");
 const shim = fs.readFileSync(path.join(__dirname, "../LatteWalk/geolocation.js"), "utf8");
