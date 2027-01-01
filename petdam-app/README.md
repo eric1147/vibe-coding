@@ -1,0 +1,25 @@
+# 펫담 아이폰 앱
+
+공개 사이트의 `pet.html`을 앱 안에서 열고, 산책 거리는 앱이 재서 화면을 꺼도 이어지게 한다. TestFlight로 가족에게 배포한다(옛 이름: 골댕이라떼). 사이트를 고치면 앱에도 바로 반영되고, 앱 코드를 고쳤을 때만 새 빌드를 올린다.
+
+- 번들 ID: `io.github.eric1147.lattewalk` (바꿀 수 없음)
+- Xcode 16 이상, iOS 17 이상
+
+## 새 버전 올리기
+1. `LatteWalk.xcodeproj`의 `CURRENT_PROJECT_VERSION`을 1 올린다.
+2. Xcode에서 Any iOS Device를 고르고 Product > Archive를 실행한다.
+3. Distribute App > App Store Connect로 업로드한다.
+4. App Store Connect > 펫담 > TestFlight에서 빌드가 `가족` 그룹에 있는지 확인한다.
+
+TestFlight 빌드는 올린 지 90일이 지나면 열리지 않으므로 그 전에 새 빌드를 올린다.
+
+## 알아 둘 점
+- 앱에서는 처음에 한 번 다시 로그인해야 한다. Safari·홈 화면 앱에서 진행 중이던 산책은 이어지지 않는다.
+- 앱을 위로 밀어 완전히 끄면 측정도 멈춘다. 화면만 끄거나 다른 앱을 쓰는 것은 괜찮다.
+- 알림(웹 푸시)과 백업 파일 저장은 이 앱에서 되지 않는다.
+
+## 휴대폰에서 확인할 것
+산책 시작 → 옆면 버튼으로 화면 끄고 10분 이상 걷기 → 다시 켜서 거리·경로 확인 → 일시정지·끝내기 뒤 위치 표시가 사라지는지 확인.
+
+## 검사
+`node tests/replay.test.js`
