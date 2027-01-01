@@ -6,8 +6,8 @@
   "start_url": "./pet-test.html",
   "scope": "./pet-test.html",
   "display": "standalone",
-  "background_color": "#dfe7fc",
-  "theme_color": "#dfe7fc",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "icons": [
     {
       "src": "img/petdam-test-192.png",

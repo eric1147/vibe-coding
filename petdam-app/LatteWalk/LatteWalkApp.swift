@@ -7,7 +7,8 @@ struct LatteWalkApp: App {
     var body: some Scene {
         WindowGroup {
             PetWebView()
-                .background(Color(red: 223 / 255, green: 231 / 255, blue: 252 / 255).ignoresSafeArea())
+                .background(Color.white.ignoresSafeArea())   // 화면 위아래 여백도 페이지와 같은 흰색
+                .preferredColorScheme(.light)               // 다크 모드에서도 시계·배터리 글씨가 보이게
         }
     }
 }
