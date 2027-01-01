@@ -6,6 +6,10 @@
 <title>펫담</title>
 <meta name="description" content="함께한 하루를 오래 간직하는 곳. 골든 리트리버 라떼의 추억 공간.">
 <link rel="icon" href="img/latte-icon-v2-192.png"><link rel="apple-touch-icon" href="img/latte-icon-v2-180.png"><meta name="apple-mobile-web-app-title" content="펫담"><link rel="manifest" href="latte.webmanifest"><meta name="theme-color" content="#ffffff">
+<script>/* 테스트판(pet-test.html)은 서버·로그인·이 기기의 저장 내용을 모두 본 펫담과 따로 쓴다. 본판과 내용이 같은 파일이며, 주소로만 구분한다. */
+window.PETDAM_TEST=location.pathname.endsWith("/pet-test.html");window.PETDAM_KEY=function(k){return window.PETDAM_TEST?"test-"+k:k};
+if(window.PETDAM_TEST){document.title="펫담 테스트";document.documentElement.classList.add("is-test");document.querySelector("link[rel=manifest]").href="latte-test.webmanifest";document.querySelector("link[rel=icon]").href="img/petdam-test-192.png";document.querySelector("link[rel=apple-touch-icon]").href="img/petdam-test-180.png";document.querySelector("meta[name=apple-mobile-web-app-title]").content="펫담 테스트"}</script>
+<style>.is-test header{box-shadow:inset 0 4px #e5484d}.is-test body::after{content:"테스트";position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 4px);transform:translateX(-50%);z-index:60;background:#e5484d;color:#fff;font:700 12px/1 sans-serif;padding:5px 12px;border-radius:0 0 9px 9px;pointer-events:none}@media print{.is-test body::after{display:none}}</style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{--bg:#fff;--panel:#fff;--soft:#f4f5f7;--tint:#ffe9a8;--ink:#17181c;--ink2:#626773;--line:#e6e8ec;--pop:#ffcb3d;--onpop:#17181c;--bad:#cf2a3f;--ring:#2b63e3;--font:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
@@ -210,7 +214,7 @@ window.latteRoute={pack:pack,clean:clean,unpack:unpack,meters:meters,map:map,ope
    웹은 화면이 꺼지면 위치를 받지 못하므로 화면을 켜 두게 하고, 끊긴 구간은 직선으로 잇는다. 진행 중 기록은 이 기기에 계속 저장해 새로고침해도 이어진다. */
 (function(){
 "use strict";
-var KEY="latte-walk-live",$=function(id){return document.getElementById(id)},R=window.latteRoute,D=$("track"),T=null,watch=null,wake=null,timer=0,map=null,drawn=0,ask=0,bad=0,sending=false;
+var KEY=PETDAM_KEY("latte-walk-live"),$=function(id){return document.getElementById(id)},R=window.latteRoute,D=$("track"),T=null,watch=null,wake=null,timer=0,map=null,drawn=0,ask=0,bad=0,sending=false;
 function api(){return window.latteSharedRecords}
 function store(){try{if(T)localStorage.setItem(KEY,JSON.stringify(T));else localStorage.removeItem(KEY)}catch(_){}}
 function read(){try{var t=JSON.parse(localStorage.getItem(KEY));return t&&t.id&&t.start>0&&Array.isArray(t.segs)?t:null}catch(_){return null}}
@@ -240,7 +244,7 @@ function run(){map=R.map({tiles:true,follow:true});$("trackMap").replaceChildren
 function start(pet){if(T&&!T.end){run();return}if(!navigator.geolocation){alert("이 브라우저는 위치 측정을 지원하지 않습니다.");return}if(!api()||!api().uid()){alert("로그인한 뒤 이용해 주세요.");return}
   var n=Date.now();T={id:crypto.randomUUID?crypto.randomUUID():n.toString(36)+Math.random().toString(36).slice(2),owner:api().uid(),pet:pet,start:n,off:0,pausedAt:0,end:0,m:0,segs:[[]],seen:n};store();hint("GPS 신호를 찾는 중입니다…");run()}
 /* 산책 중 사진: 이 화면 안의 카메라로 찍어 위치 측정이 끊기지 않게 한다. 찍은 사진은 먼저 기기에 넣어 두고 차례로 올린다. */
-var PK="latte-walk-photos",cam=null,face="environment",camAsk=0,mem=[],left=0,flushing=null,again=false,shotErr="";
+var PK=PETDAM_KEY("latte-walk-photos"),cam=null,face="environment",camAsk=0,mem=[],left=0,flushing=null,again=false,shotErr="";
 function camTime(){if(!$("trackCam").hidden&&T)$("camClock").textContent=clock(ms())+" · "+(T.m/1000).toFixed(2)+"km"+(T.pausedAt?" · 일시정지":" · 측정 중")}
 function camOff(){camAsk++;if(cam){cam.getTracks().forEach(function(t){t.stop()});cam=null}if($("camView"))$("camView").srcObject=null;if($("trackCam"))$("trackCam").hidden=true}
 function camOn(){if(!T||T.end)return;$("trackCam").hidden=false;$("camShoot").disabled=true;$("camNote").textContent="카메라를 여는 중입니다…";camTime();var n=++camAsk;
@@ -301,8 +305,9 @@ const KIND={dog:"강아지",cat:"고양이",rabbit:"토끼",hamster:"햄스터",
 const KEEP=30;
 
 /* ── 서버 연결: 기존 라떼 페이지와 같은 로그인 저장 이름을 써서 이미 로그인한 가족은 그대로 이어진다 ── */
+const TEST=window.PETDAM_TEST,HERE=TEST?"pet-test.html":"pet.html";
 const LATTE="1a77e000-0000-4000-8000-000000000001",NEW="memory-media",OLD="latte-public-photos",none=()=>({users:[],pets:[],items:[],comments:[],words:[],reports:[]});
-const client=window.supabase?.createClient("https://lyisquhratscikvxemjb.supabase.co","sb_publishable_p16UIHNYTVaPiC5xPka1Sw_X4hY9zFa",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:"latte-shared-gallery-auth"}});
+const client=window.supabase?.createClient(...(TEST?["https://spudvduktebkmeeucmgx.supabase.co","sb_publishable_NXMEfcVVBF_S5DUtvmFdxQ_izwz_Yt4"]:["https://lyisquhratscikvxemjb.supabase.co","sb_publishable_p16UIHNYTVaPiC5xPka1Sw_X4hY9zFa"]),{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:PETDAM_KEY("latte-shared-gallery-auth")}});
 let db=none(),me=null,user=null,boss=false,busy=0,turn=0,loginNote="",acct={},conf={},ops=null,opsBusy=false;
 /* 관리자 운영 현황: 관리자 화면을 볼 때만 1분에 한 번 읽는다 */
 async function readOps(force){if(!boss||opsBusy||!force&&ops&&Date.now()-ops.got<55000)return;opsBusy=true;const u=user?.id;try{const d=await must(client.rpc("mem_admin_stats"));if(u===user?.id)ops={...d,got:Date.now()}}catch(_){if(u===user?.id)ops={...(ops||{}),got:Date.now(),fail:true}}finally{opsBusy=false}if(route[0]==="admin"&&me&&(force||!typing()))draw()}
@@ -376,7 +381,7 @@ async function enter(u){
   if(!m.ok){await client.auth.signOut({scope:"local"}).catch(()=>{});throw Error("이용할 수 있는 계정이 아닙니다. 관리자에게 문의해 주세요.")}
   acct=m;user=u;boss=!!m.admin;await load();if(!me)throw Error("계정 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
   const old=Date.now()-KEEP*864e5;if(db.items.some(i=>i.trashed&&i.trashed<old&&canEdit(i)))change(d=>{d.items=d.items.filter(i=>!(i.trashed&&i.trashed<old&&canEdit(i)))}).catch(()=>{});
-  pushSync().then(()=>{if(pushOn&&["account","admin"].includes(route[0])&&!typing())draw()});readDevice()
+  pushSync().then(()=>{if(pushOn&&["account","admin"].includes(route[0])&&!typing())draw()});readDevice();setTimeout(appOld,600)
 }
 async function leave(note=""){turn++;myHint=undefined;user=me=null;boss=false;acct={};ops=null;db=none();forget();loginNote=note;document.querySelectorAll("dialog[open]").forEach(d=>d.close());draw();await load().catch(()=>{});draw()}
 /* 처음 열면 자기 반려동물로 바로 간다 */
@@ -395,12 +400,17 @@ const typing=()=>!!document.querySelector("dialog[open]")||/^(INPUT|TEXTAREA|SEL
 async function refresh(){if(document.hidden||!me||busy||typing())return;try{if(await load()&&!busy&&!typing())draw()}catch(_){}}
 setInterval(refresh,60000);document.addEventListener("visibilitychange",refresh);
 
+/* 아이폰 앱의 큰 업데이트: 앱 번호가 APP_NEED보다 낮으면 가족에게 TestFlight에서 먼저 업데이트하라고 알린다.
+   작은 수정은 페이지가 스스로 바뀌므로 이 숫자를 올리지 않는다. 사용자가 큰 업데이트라고 정했을 때만 올린다. */
+const APP_NEED=3,appBuild=()=>window.__petdamApp?.build||(window.webkit?.messageHandlers?.petdamPush?3:1);let oldTold=false;
+function appOld(){if(!window.__latteWalk||!me||me.admin||oldTold||appBuild()>=APP_NEED||document.querySelector("dialog[open]"))return;oldTold=true;
+  show(`<h2>펫담이 크게 바뀌었습니다</h2><p>TestFlight 앱에서 ${TEST?"펫담 테스트":"펫담"}의 ‘업데이트’를 먼저 눌러 주세요. 사진과 기록은 그대로 있습니다.</p><div class="row" style="margin-top:18px">${appBuild()>=4?'<a class="btn main" href="itms-beta://">TestFlight 열기</a>':""}<button class="btn" type="button" data-do="close">나중에</button></div>`)}
 /* ── 휴대폰 알림 ── */
-const PUSH_KEY="BGH9cDSvlK6jqmNadmlkkaPUX26f2_v53SttZRw0-fmbLAfBuWYym_daZgPhfmjE_0k-bejlPsr_mfWye0Gbl34";let pushOn=false;
+const PUSH_KEY=TEST?"BIgbPnYu-j0ZEzbNaX7zQUMMdJicY2rDoB1ESPuVMv7jxazHK5L8rWPFJIwHlwoKrCqCyxYcUpnfhy2hhBJ9xgM":"BGH9cDSvlK6jqmNadmlkkaPUX26f2_v53SttZRw0-fmbLAfBuWYym_daZgPhfmjE_0k-bejlPsr_mfWye0Gbl34";let pushOn=false;
 const pushCan=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window,pushCall=async body=>{const r=await client.functions.invoke("latte-push",{body});if(r.error)throw r.error;return r.data};
-const pushSub=async()=>{const g=await navigator.serviceWorker.getRegistration("pet.html");return g?g.pushManager.getSubscription():null};
+const pushSub=async()=>{const g=await navigator.serviceWorker.getRegistration(HERE);return g?g.pushManager.getSubscription():null};
 /* 아이폰 앱: 앱이 알림 허용을 묻고 기기 번호를 준다. 켠 적이 있을 때만 다시 등록한다. */
-const appPush=window.webkit?.messageHandlers?.petdamPush,APPPUSH="petdam-push",appFlag=v=>{try{if(v===undefined)return localStorage.getItem(APPPUSH)==="1";if(v)localStorage.setItem(APPPUSH,"1");else localStorage.removeItem(APPPUSH)}catch(_){return false}};
+const appPush=window.webkit?.messageHandlers?.petdamPush,APPPUSH=PETDAM_KEY("petdam-push"),appFlag=v=>{try{if(v===undefined)return localStorage.getItem(APPPUSH)==="1";if(v)localStorage.setItem(APPPUSH,"1");else localStorage.removeItem(APPPUSH)}catch(_){return false}};
 async function appPushSwitch(){
   if(!appPush)throw Error("TestFlight에서 펫담을 업데이트한 뒤 켜 주세요.");
   if(pushOn){const r=await appPush.postMessage("status");if(r?.token)await pushCall({action:"unsubscribe-ios",token:r.token});appFlag(false);pushOn=false;return"이 기기의 알림을 껐습니다."}
@@ -413,7 +423,7 @@ async function pushSwitch(){
   if(!pushCan())throw Error(/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent)?"아이폰은 사파리 공유 버튼에서 ‘홈 화면에 추가’를 누른 뒤, 홈 화면의 펫담 아이콘으로 열어 알림을 켜 주세요.":"이 브라우저는 알림을 지원하지 않습니다. 크롬이나 사파리로 열어 주세요.");
   if(pushOn){const s=await pushSub();if(s){await pushCall({action:"unsubscribe",endpoint:s.endpoint});await s.unsubscribe()}pushOn=false;return"이 기기의 알림을 껐습니다."}
   if(await Notification.requestPermission()!=="granted")throw Error("알림이 허용되지 않았습니다. 휴대폰이나 브라우저 설정에서 이 페이지의 알림을 허용해 주세요.");
-  const g=await navigator.serviceWorker.register("latte-sw.js",{scope:"./"});await navigator.serviceWorker.ready;
+  const g=await navigator.serviceWorker.register(TEST?"latte-test-sw.js":"latte-sw.js",{scope:TEST?"./"+HERE:"./"});for(let i=0;!g.active&&i<50;i++)await new Promise(ok=>setTimeout(ok,100));
   const s=await g.pushManager.getSubscription()||await g.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(PUSH_KEY.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0))});
   await pushCall({action:"subscribe",subscription:s.toJSON()});pushOn=true;return"이 기기로 새 사진 알림을 보내 드립니다."
 }
@@ -422,7 +432,7 @@ const tell=p=>pushCall({action:"notify",pet:p}).catch(()=>{});
 /* ── 서버를 쓰기 전에 이 기기에만 저장했던 옛 기록 ── */
 let device=[];
 const oldRecs=()=>device.filter(r=>r&&typeof r.id==="string"&&["daily","special","walk","letter"].includes(r.type)&&/^\d{4}-\d\d-\d\d$/.test(r.date)&&!db.items.some(i=>i.legacy===r.id||i.id===r.id));
-async function readDevice(){try{if(indexedDB.databases&&!(await indexedDB.databases()).some(x=>x.name==="latte-memories"))return;
+async function readDevice(){if(TEST)return;try{if(indexedDB.databases&&!(await indexedDB.databases()).some(x=>x.name==="latte-memories"))return;
   const d=await new Promise((ok,no)=>{const q=indexedDB.open("latte-memories",1);q.onupgradeneeded=()=>q.result.createObjectStore("recs",{keyPath:"id"});q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
   device=await new Promise((ok,no)=>{const q=d.transaction("recs").objectStore("recs").getAll();q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});d.close();if(["account","admin"].includes(route[0])&&oldRecs().length&&!typing())draw()}catch(_){}}
 async function bringOld(){const p=pet(LATTE);if(!p||!canWrite(p))throw Error("라떼 공간에 글을 쓸 수 있는 계정이 아닙니다.");let n=0;
@@ -431,7 +441,7 @@ async function bringOld(){const p=pet(LATTE);if(!p||!canWrite(p))throw Error("�
   return n}
 
 /* ── 자동 업데이트: 서버의 파일이 지금 화면보다 새로우면 새 버전으로 바꾼다. 쓰는 중이면 끝난 뒤에 바꾼다. ── */
-const UPD="latte-update",loadedAt=Date.parse(document.lastModified)||Date.now();let updTarget=0,updReady="",updBusy=false;
+const UPD=PETDAM_KEY("latte-update"),loadedAt=Date.parse(document.lastModified)||Date.now();let updTarget=0,updReady="",updBusy=false;
 const updRead=()=>{try{return JSON.parse(sessionStorage.getItem(UPD))||{}}catch(_){return{}}},updSafe=()=>!busy&&!typing();
 function updApply(){if(!updReady||!updSafe())return;try{sessionStorage.setItem(UPD,JSON.stringify({target:updTarget,at:Date.now(),y:Math.round(scrollY)}))}catch(_){return}const u=updReady;updReady="";location.replace(u+location.hash)}
 async function updCheck(){

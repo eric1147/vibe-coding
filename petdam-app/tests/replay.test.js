@@ -1,8 +1,8 @@
 // 실제 pet.html의 산책 스크립트에 geolocation.js를 붙여, 화면이 꺼진 동안의 점을 몰아서 전달해 본다.
 // 실행: node tests/replay.test.js [pet.html 경로]
 const fs = require("fs"), path = require("path"), vm = require("vm"), assert = require("assert");
-const html = fs.readFileSync(process.argv[2] || ["../../pet.html", "../../vibe-coding/pet.html"].map(f => path.join(__dirname, f)).find(f => fs.existsSync(f) && fs.readFileSync(f, "utf8").includes('KEY="latte-walk-live"')), "utf8");
-const walk = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).find(s => s.includes('KEY="latte-walk-live"'))?.replace(/^[\s\S]*?(?=\/\* 산책 측정)/, "");
+const html = fs.readFileSync(process.argv[2] || ["../../pet.html", "../../vibe-coding/pet.html"].map(f => path.join(__dirname, f)).find(f => fs.existsSync(f) && fs.readFileSync(f, "utf8").includes('"latte-walk-live"')), "utf8");
+const walk = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).find(s => s.includes('"latte-walk-live"'))?.replace(/^[\s\S]*?(?=\/\* 산책 측정)/, "");
 assert(walk, "pet.html에서 산책 스크립트를 찾지 못함");
 const shim = fs.readFileSync(path.join(__dirname, "../LatteWalk/geolocation.js"), "utf8");
 const meters = (a, b) => { const r = Math.PI / 180, x = (b[1] - a[1]) * r * Math.cos((a[0] + b[0]) / 2 * r), y = (b[0] - a[0]) * r; return Math.hypot(x, y) * 6371000 };
@@ -18,6 +18,7 @@ function page(storage, clock, { last = 0, inject = true } = {}) {
     document: { hidden: false, documentElement: { hasAttribute: () => false }, getElementById: el, addEventListener: (n, f) => (docEv[n] ||= []).push(f) },
     addEventListener: (n, f) => (winEv[n] ||= []).push(f), webkit: { messageHandlers: { latteWalk: { postMessage: m => posts.push(m) } } },
     latteRoute: { meters, map: () => ({ update() {} }), pack: x => x }, latteTrail: () => null, latteSharedRecords: { uid: () => "u", canWrite: () => true, save: async () => {} } };
+  g.PETDAM_KEY = k => k;
   g.window = g; vm.createContext(g);
   if (inject) vm.runInContext(shim.replace("/*LAST_QUEUED_TS*/0", String(last)), g);
   vm.runInContext(walk, g);
