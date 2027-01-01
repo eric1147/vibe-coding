@@ -1,0 +1,266 @@
+{
+ "updated": "2027-01-01",
+ "events": [
+  {
+   "name": "2027 대구펫페어",
+   "from": "2027-01-08",
+   "to": "2027-01-10",
+   "place": "대구 엑스코 서관",
+   "url": "https://daegupet.co.kr/",
+   "pet": "반려동물과 함께 들어갈 수 있습니다. 사전등록은 1월 7일까지입니다.",
+   "added": "2027-01"
+  },
+  {
+   "name": "마이펫페어 일산 1차",
+   "from": "2027-01-15",
+   "to": "2027-01-17",
+   "place": "고양 킨텍스",
+   "url": "https://www.mypetfair.co.kr/overview",
+   "pet": "",
+   "added": "2027-01"
+  },
+  {
+   "name": "부산펫쇼 시즌1",
+   "from": "2027-01-22",
+   "to": "2027-01-24",
+   "place": "부산 벡스코",
+   "url": "https://m.busanpetshow.co.kr/main",
+   "pet": "",
+   "added": "2027-01"
+  },
+  {
+   "name": "케이펫페어 대전",
+   "from": "2027-01-29",
+   "to": "2027-01-31",
+   "place": "대전컨벤션센터",
+   "url": "https://k-pet.co.kr/information/exhibition-scheduled-all/27pet_daejeon1/",
+   "pet": "목줄과 인식표를 하면 걸어서 함께 들어갈 수 있습니다. 1월 28일까지 사전등록하면 무료입니다.",
+   "added": "2027-01"
+  },
+  {
+   "name": "펫앤모어 부산(상)",
+   "from": "2027-02-19",
+   "to": "2027-02-21",
+   "place": "부산 벡스코",
+   "url": "https://ilovepets.co.kr/board/?id=sub32_1",
+   "pet": "사전등록하면 무료입니다.",
+   "added": "2027-01"
+  },
+  {
+   "name": "냥냥펀치 서울캣쇼 aT 시즌1",
+   "from": "2027-02-19",
+   "to": "2027-02-21",
+   "place": "서울 양재 aT센터",
+   "url": "http://miraefairs.co.kr/Schedule",
+   "pet": "",
+   "added": "2027-01"
+  },
+  {
+   "name": "케이펫페어 수원 시즌1",
+   "from": "2027-02-26",
+   "to": "2027-02-28",
+   "place": "수원메쎄",
+   "url": "https://k-pet.co.kr/information/exhibition-scheduled-all/",
+   "pet": "목줄과 인식표를 하면 걸어서 함께 들어갈 수 있습니다.",
+   "added": "2027-01"
+  },
+  {
+   "name": "케이펫페어 세텍",
+   "from": "2027-03-12",
+   "to": "2027-03-14",
+   "place": "서울 세텍",
+   "url": "https://k-pet.co.kr/information/exhibition-scheduled-all/",
+   "pet": "목줄과 인식표를 하면 걸어서 함께 들어갈 수 있습니다.",
+   "added": "2027-01"
+  },
+  {
+   "name": "펫쇼코리아 시즌1",
+   "from": "2027-03-19",
+   "to": "2027-03-21",
+   "place": "고양 킨텍스",
+   "url": "http://miraefairs.co.kr/Schedule",
+   "pet": "",
+   "added": "2027-01"
+  },
+  {
+   "name": "케이펫페어 광주",
+   "from": "2027-04-02",
+   "to": "2027-04-04",
+   "place": "광주 김대중컨벤션센터",
+   "url": "https://k-pet.co.kr/information/exhibition-scheduled-all/",
+   "pet": "목줄과 인식표를 하면 걸어서 함께 들어갈 수 있습니다.",
+   "added": "2027-01"
+  },
+  {
+   "name": "마이펫페어 송도",
+   "from": "2027-04-16",
+   "to": "2027-04-18",
+   "place": "인천 송도",
+   "url": "https://www.mypetfair.co.kr/overview",
+   "pet": "",
+   "added": "2027-01"
+  },
+  {
+   "name": "케이펫페어 부산",
+   "from": "2027-04-23",
+   "to": "2027-04-25",
+   "place": "부산 벡스코",
+   "url": "https://k-pet.co.kr/information/exhibition-scheduled-all/",
+   "pet": "목줄과 인식표를 하면 걸어서 함께 들어갈 수 있습니다.",
+   "added": "2027-01"
+  },
+  {
+   "name": "케이펫페어 청주",
+   "from": "2027-05-07",
+   "to": "2027-05-09",
+   "place": "청주오스코",
+   "url": "https://k-pet.co.kr/information/exhibition-scheduled-all/",
+   "pet": "목줄과 인식표를 하면 걸어서 함께 들어갈 수 있습니다.",
+   "added": "2027-01"
+  },
+  {
+   "name": "냥냥펀치 서울캣쇼 킨텍스",
+   "from": "2027-05-14",
+   "to": "2027-05-16",
+   "place": "고양 킨텍스",
+   "url": "http://miraefairs.co.kr/Schedule",
+   "pet": "",
+   "added": "2027-01"
+  },
+  {
+   "name": "수원 펫&캣쇼",
+   "from": "2027-06-04",
+   "to": "2027-06-06",
+   "place": "수원컨벤션센터",
+   "url": "http://miraefairs.co.kr/Schedule",
+   "pet": "",
+   "added": "2027-01"
+  },
+  {
+   "name": "케이펫페어 마곡",
+   "from": "2027-06-18",
+   "to": "2027-06-20",
+   "place": "서울 코엑스마곡",
+   "url": "https://k-pet.co.kr/information/exhibition-scheduled-all/",
+   "pet": "걸어서는 들어갈 수 없고 이동장, 유모차, 슬링백, 웨건 중 하나가 필요합니다.",
+   "added": "2027-01"
+  },
+  {
+   "name": "펫앤모어 대전",
+   "from": "2027-07-02",
+   "to": "2027-07-04",
+   "place": "대전컨벤션센터",
+   "url": "https://ilovepets.co.kr/board/?id=sub32_1",
+   "pet": "사전등록하면 무료입니다.",
+   "added": "2027-01"
+  },
+  {
+   "name": "펫앤모어 부산(하)",
+   "from": "2027-07-09",
+   "to": "2027-07-11",
+   "place": "부산 벡스코",
+   "url": "https://ilovepets.co.kr/board/?id=sub32_1",
+   "pet": "사전등록하면 무료입니다.",
+   "added": "2027-01"
+  },
+  {
+   "name": "케이펫페어 대구",
+   "from": "2027-07-16",
+   "to": "2027-07-18",
+   "place": "대구 엑스코 동관",
+   "url": "https://k-pet.co.kr/information/exhibition-scheduled-all/",
+   "pet": "목줄과 인식표를 하면 걸어서 함께 들어갈 수 있습니다.",
+   "added": "2027-01"
+  },
+  {
+   "name": "펫쇼코리아 시즌2",
+   "from": "2027-07-23",
+   "to": "2027-07-25",
+   "place": "고양 킨텍스",
+   "url": "http://miraefairs.co.kr/Schedule",
+   "pet": "",
+   "added": "2027-01"
+  },
+  {
+   "name": "케이펫페어 서울",
+   "from": "2027-07-30",
+   "to": "2027-08-01",
+   "place": "서울 aT센터",
+   "url": "https://k-pet.co.kr/information/exhibition-scheduled-all/",
+   "pet": "목줄과 인식표를 하면 걸어서 함께 들어갈 수 있습니다.",
+   "added": "2027-01"
+  },
+  {
+   "name": "케이펫페어 송도",
+   "from": "2027-08-13",
+   "to": "2027-08-15",
+   "place": "인천 송도컨벤시아",
+   "url": "https://k-pet.co.kr/information/exhibition-scheduled-all/",
+   "pet": "목줄과 인식표를 하면 걸어서 함께 들어갈 수 있습니다.",
+   "added": "2027-01"
+  },
+  {
+   "name": "창원 펫&캣쇼",
+   "from": "2027-08-20",
+   "to": "2027-08-22",
+   "place": "창원컨벤션센터",
+   "url": "http://miraefairs.co.kr/Schedule",
+   "pet": "",
+   "added": "2027-01"
+  },
+  {
+   "name": "마이펫페어 일산 2차",
+   "from": "2027-08-27",
+   "to": "2027-08-29",
+   "place": "고양 킨텍스",
+   "url": "https://www.mypetfair.co.kr/overview",
+   "pet": "",
+   "added": "2027-01"
+  },
+  {
+   "name": "부산캣쇼",
+   "from": "2027-09-24",
+   "to": "2027-09-26",
+   "place": "부산 벡스코",
+   "url": "http://miraefairs.co.kr/Schedule",
+   "pet": "",
+   "added": "2027-01"
+  },
+  {
+   "name": "냥냥펀치 서울캣쇼 aT 시즌2",
+   "from": "2027-10-08",
+   "to": "2027-10-10",
+   "place": "서울 양재 aT센터",
+   "url": "http://miraefairs.co.kr/Schedule",
+   "pet": "",
+   "added": "2027-01"
+  },
+  {
+   "name": "마이펫페어 광교",
+   "from": "2027-10-15",
+   "to": "2027-10-17",
+   "place": "수원 광교",
+   "url": "https://www.mypetfair.co.kr/overview",
+   "pet": "",
+   "added": "2027-01"
+  },
+  {
+   "name": "부산펫쇼 시즌2",
+   "from": "2027-10-29",
+   "to": "2027-10-31",
+   "place": "부산 벡스코",
+   "url": "http://miraefairs.co.kr/Schedule",
+   "pet": "",
+   "added": "2027-01"
+  },
+  {
+   "name": "크리스마스 서울펫쇼",
+   "from": "2027-12-17",
+   "to": "2027-12-19",
+   "place": "서울 세텍",
+   "url": "http://miraefairs.co.kr/Schedule",
+   "pet": "",
+   "added": "2027-01"
+  }
+ ]
+}

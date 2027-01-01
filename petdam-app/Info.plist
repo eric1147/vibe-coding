@@ -14,7 +14,7 @@
 		<string>산책 거리를 재려면 정확한 위치가 필요합니다.</string>
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>산책을 시작하면 끝낼 때까지 걸은 거리와 경로를 잽니다. 화면을 꺼도 계속 잽니다.</string>
+	<string>산책을 시작하면 끝낼 때까지 걸은 거리와 경로를 잽니다. 화면을 꺼도 계속 잽니다. 가까운 동물병원과 함께 갈 곳을 찾을 때도 씁니다.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>카메라로 동영상을 찍을 때 사용합니다.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>

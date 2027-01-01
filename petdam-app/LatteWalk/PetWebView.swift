@@ -134,7 +134,7 @@ struct PetWebView: UIViewRepresentable {
                 UIApplication.shared.open(url)
                 return
             }
-            if let url = action.request.url, url.scheme == "itms-beta" {   // TestFlight 열기
+            if let url = action.request.url, ["itms-beta", "tel"].contains(url.scheme ?? "") {   // TestFlight 열기, 병원에 전화
                 decisionHandler(.cancel)
                 UIApplication.shared.open(url)
                 return
