@@ -38,21 +38,21 @@
    "added": "2027-01"
   },
   {
-   "name": "펫앤모어 부산(상)",
-   "from": "2027-02-19",
-   "to": "2027-02-21",
-   "place": "부산 벡스코",
-   "url": "https://ilovepets.co.kr/board/?id=sub32_1",
-   "pet": "사전등록하면 무료입니다.",
-   "added": "2027-01"
-  },
-  {
    "name": "냥냥펀치 서울캣쇼 aT 시즌1",
    "from": "2027-02-19",
    "to": "2027-02-21",
    "place": "서울 양재 aT센터",
    "url": "http://miraefairs.co.kr/Schedule",
    "pet": "",
+   "added": "2027-01"
+  },
+  {
+   "name": "펫앤모어 부산(상)",
+   "from": "2027-02-19",
+   "to": "2027-02-21",
+   "place": "부산 벡스코",
+   "url": "https://ilovepets.co.kr/board/?id=sub32_1",
+   "pet": "사전등록하면 무료입니다.",
    "added": "2027-01"
   },
   {
