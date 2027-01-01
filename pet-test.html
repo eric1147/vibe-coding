@@ -438,9 +438,9 @@ setInterval(refresh,60000);document.addEventListener("visibilitychange",refresh)
 
 /* 아이폰 앱의 큰 업데이트: 앱 번호가 APP_NEED보다 낮으면 가족에게 TestFlight에서 먼저 업데이트하라고 알린다.
    작은 수정은 페이지가 스스로 바뀌므로 이 숫자를 올리지 않는다. 사용자가 큰 업데이트라고 정했을 때만 올린다. */
-const APP_NEED=3,appBuild=()=>window.__petdamApp?.build||(window.webkit?.messageHandlers?.petdamPush?3:1);let oldTold=false;
+const APP_NEED=5,appBuild=()=>window.__petdamApp?.build||(window.webkit?.messageHandlers?.petdamPush?3:1);let oldTold=false;
 function appOld(){if(!window.__latteWalk||!me||me.admin||oldTold||appBuild()>=APP_NEED||document.querySelector("dialog[open]"))return;oldTold=true;
-  show(`<h2>펫담이 크게 바뀌었습니다</h2><p>TestFlight 앱에서 ${TEST?"펫담 테스트":"펫담"}의 ‘업데이트’를 먼저 눌러 주세요. 사진과 기록은 그대로 있습니다.</p><div class="row" style="margin-top:18px">${appBuild()>=4?'<a class="btn main" href="itms-beta://">TestFlight 열기</a>':""}<button class="btn" type="button" data-do="close">나중에</button></div>`)}
+  show(`<h2>펫담 새 버전이 나왔습니다</h2><p>화면 위아래의 하늘색이 흰색으로 바뀌었습니다. TestFlight 앱에서 ${TEST?"펫담 테스트":"펫담"}의 ‘업데이트’를 먼저 눌러 주세요. 사진과 기록은 그대로 있습니다.</p><p class="muted">같은 화면에서 ‘자동 업데이트’를 켜 두면 다음부터는 새 버전이 저절로 설치됩니다.</p><div class="row" style="margin-top:18px">${appBuild()>=4?'<a class="btn main" href="itms-beta://">TestFlight 열기</a>':""}<button class="btn" type="button" data-do="close">나중에</button></div>`)}
 /* ── 휴대폰 알림 ── */
 const PUSH_KEY=TEST?"BIgbPnYu-j0ZEzbNaX7zQUMMdJicY2rDoB1ESPuVMv7jxazHK5L8rWPFJIwHlwoKrCqCyxYcUpnfhy2hhBJ9xgM":"BGH9cDSvlK6jqmNadmlkkaPUX26f2_v53SttZRw0-fmbLAfBuWYym_daZgPhfmjE_0k-bejlPsr_mfWye0Gbl34";let pushOn=false;
 const pushCan=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window,pushCall=async body=>{const r=await client.functions.invoke("latte-push",{body});if(r.error)throw r.error;return r.data};
